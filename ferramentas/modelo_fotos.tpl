@@ -269,6 +269,7 @@
   .insta-grade a:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
   @media (hover: hover) { .insta-grade a:hover img { transform: scale(1.04); } .insta-grade a:hover .legenda { opacity: 1; } }
   .insta-rodape { margin-top: 24px; text-align: center; }
+  .insta-rodape .botao.contorno { color: var(--texto); border-color: color-mix(in srgb, var(--texto) 35%, transparent); }
   @media (max-width: 600px) { .insta-grade { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
 </style>
 </head>
