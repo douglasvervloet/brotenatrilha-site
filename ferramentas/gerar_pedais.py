@@ -2151,6 +2151,8 @@ def injetar_na_home(caminho, bloco):
 def escrever_sitemap(caminho, pedais):
     hoje = datetime.now().strftime("%Y-%m-%d")
     urls = [("https://brotenatrilha.com.br/", hoje), ("https://brotenatrilha.com.br/pedais/", hoje)] + ESTATICAS
+    if os.path.exists(os.path.join("fotos", "index.html")):   # a página de fotos do Instagram só existe depois do robô do Instagram
+        urls.append(("https://brotenatrilha.com.br/fotos/", hoje))
     urls += [(f"https://brotenatrilha.com.br/pedais/{a}/", hoje) for a in anos_dos_pedais(pedais)[1:]]
     urls += [(f"https://brotenatrilha.com.br/pedais/{p['_slug']}/", p["start_date_local"][:10]) for p in pedais]
     corpo = "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)

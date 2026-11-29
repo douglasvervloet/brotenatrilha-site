@@ -302,6 +302,14 @@ def aplicar(doc, atual, trilha):
 
 
 def main(raiz):
+    global MENU, RODAPE_LINKS
+    if os.path.exists(os.path.join(raiz, "instagram", "publicacoes.json")) and os.path.exists(os.path.join(raiz, "fotos", "index.html")):
+        # a aba Fotos só entra no menu quando o robô do Instagram já gerou a página (sem o token ela não existe)
+        if not any(p == "fotos" for p, _, _ in MENU):
+            i = [p for p, _, _ in MENU].index("ferramentas") + 1
+            MENU = MENU[:i] + [("fotos", "/fotos/", "Fotos")] + MENU[i:]
+            j = [h for h, _ in RODAPE_LINKS].index("/ferramentas/") + 1
+            RODAPE_LINKS = RODAPE_LINKS[:j] + [("/fotos/", "Fotos")] + RODAPE_LINKS[j:]
     anos = sorted({m.group(1) for d in os.listdir(os.path.join(raiz, "pedais")) for m in [re.match(r"(\d{4})-\d{2}-\d{2}-", d)] if m}, reverse=True)
     ano_mais_novo = anos[0] if anos else str(ANO)
     feitas = 0

@@ -1,0 +1,41 @@
+# Uma vez por dia, lê as últimas publicações do Instagram @brotenatrilha e atualiza a seção "No Instagram" da página inicial
+# (ferramentas/gerar_instagram.py): guarda as miniaturas em instagram/ e renova o token (vale 60 dias; a renovação dá mais 60).
+# Segredo: INSTAGRAM_TOKEN (criado por ferramentas/instagram_token.ps1). Sem ele o robô não faz nada e a seção não aparece.
+name: Fotos do Instagram
+
+on:
+  schedule:
+    - cron: "40 11 * * *"   # todo dia às 11:40 UTC (08:40 em Brasília)
+  workflow_dispatch:         # também dá para rodar na mão, na aba Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - name: Ler as publicações e montar a seção
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: python ferramentas/gerar_instagram.py index.html instagram fotos/index.html
+
+      - name: Gravar se mudou
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A instagram fotos index.html
+          git diff --cached --quiet || (git commit -m "Atualiza as fotos do Instagram" && git pull --rebase origin main && git push)
