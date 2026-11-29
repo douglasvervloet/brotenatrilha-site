@@ -1,6 +1,6 @@
 # Uma vez por dia, lê as últimas publicações do Instagram @brotenatrilha e atualiza a seção "No Instagram" da página inicial
-# (ferramentas/gerar_instagram.py): guarda as miniaturas em instagram/ e renova o token (vale 60 dias; a renovação dá mais 60).
-# Segredo: INSTAGRAM_TOKEN (criado por ferramentas/instagram_token.ps1). Sem ele o robô não faz nada e a seção não aparece.
+# (ferramentas/gerar_instagram.py): guarda as miniaturas em instagram/. Segredos: INSTAGRAM_TOKEN (token de usuário do sistema do login
+# unificado da Meta, não expira) e INSTAGRAM_USER_ID (id da conta do Instagram). Sem ele o robô não faz nada e a seção não aparece.
 name: Fotos do Instagram
 
 on:
@@ -31,6 +31,7 @@ jobs:
       - name: Ler as publicações e montar a seção
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
         run: python ferramentas/gerar_instagram.py index.html instagram fotos/index.html
 
       - name: Gravar se mudou

@@ -1,14 +1,15 @@
 """Guarda no próprio site as publicações do Instagram @brotenatrilha e monta a seção "No Instagram" da página inicial (as 6 últimas) e a
 página /fotos/ (todas).
 
-Usa a API do Instagram com login do Instagram (conta profissional): renova o token (vale 60 dias, a renovação dá mais 60), lê as mídias
-(/me/media, página por página) e grava cada miniatura em instagram/<id>.webp (horizontal 16:9, 800 x 450 px), para as páginas não dependerem
+Usa a API do Instagram (conta profissional). Com INSTAGRAM_USER_ID (login unificado da Meta: token de usuário do sistema, que não expira)
+lê {id}/media em graph.facebook.com; sem ele, o login do Instagram antigo (token de 60 dias, renovado a cada rodada) lê /me/media em
+graph.instagram.com. Lê as mídias (página por página) e grava cada miniatura em instagram/<id>.webp (horizontal 16:9, 800 x 450 px), para as páginas não dependerem
 dos endereços de imagem do Instagram (que expiram). A seção da inicial fica entre os marcadores <!--INSTAGRAM--> e <!--/INSTAGRAM--> do
 index.html; a página /fotos/ é feita de ferramentas/modelo_fotos.tpl. Sem token ou sem mídias, nada aparece. O token vem do segredo
 INSTAGRAM_TOKEN (ferramentas/instagram_token.ps1) e nunca é gravado em arquivo.
 
 Uso:  python ferramentas/gerar_instagram.py [index.html] [PASTA_DAS_MINIATURAS] [PAGINA_DE_FOTOS]        (precisa do Pillow)
-Variáveis: INSTAGRAM_TOKEN; NA_INICIAL (padrão 6); TETO (padrão 1000 publicações); INSTAGRAM_API (só para teste).
+Variáveis: INSTAGRAM_TOKEN; INSTAGRAM_USER_ID (login unificado); NA_INICIAL (padrão 6); TETO (padrão 1000 publicações); INSTAGRAM_API (só para teste).
 """
 import html
 import io
@@ -22,7 +23,8 @@ import urllib.request
 
 from PIL import Image
 
-API = os.environ.get("INSTAGRAM_API", "https://graph.instagram.com").rstrip("/")
+USUARIO = os.environ.get("INSTAGRAM_USER_ID", "").strip()   # com ele: login unificado (graph.facebook.com, token que não expira)
+API = os.environ.get("INSTAGRAM_API", "https://graph.facebook.com/v23.0" if USUARIO else "https://graph.instagram.com").rstrip("/")
 PERFIL = "https://www.instagram.com/brotenatrilha/"
 LARGURA, ALTURA = 800, 450   # miniatura horizontal 16:9 (as fotos do canal são horizontais)
 AGENTE = "brotenatrilha.com.br (contato@brotenatrilha.com.br)"
@@ -61,7 +63,7 @@ def renovar(token):
 
 def ler_midias(token, teto):
     """Todas as mídias, da mais nova para a mais antiga, seguindo as páginas da API (100 por vez) até o teto."""
-    url = f"{API}/me/media?fields={CAMPOS}&limit=100&access_token={urllib.parse.quote(token)}"
+    url = f"{API}/{USUARIO or 'me'}/media?fields={CAMPOS}&limit=100&access_token={urllib.parse.quote(token)}"
     midias = []
     while url and len(midias) < teto:
         pagina = pedir_json(url)
@@ -153,7 +155,8 @@ def main():
     if not token:
         print("Segredo INSTAGRAM_TOKEN ainda não cadastrado: nada a fazer (a seção e a página de fotos ficam de fora).")
         return 0
-    token = renovar(token)
+    if not USUARIO:   # o token do login unificado não vence; só o do login do Instagram é renovado
+        token = renovar(token)
     try:
         midias = ler_midias(token, int(os.environ.get("TETO", "1000")))
     except RuntimeError as e:
