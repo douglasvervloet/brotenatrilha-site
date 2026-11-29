@@ -6,7 +6,14 @@
     <description>Os pedais mais novos do canal Brote na Trilha, com o mapa, a altimetria e as subidas de cada um.</description>
     <language>pt-BR</language>
     <atom:link href="https://brotenatrilha.com.br/pedais/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 22 Nov 2026 17:02:30 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 11:30:05 +0000</lastBuildDate>
+    <item>
+      <title>Longão pela Grande Vitória</title>
+      <link>https://brotenatrilha.com.br/pedais/2026-11-28-longao-pela-grande-vitoria/</link>
+      <guid isPermaLink="false">pedal-21155047621</guid>
+      <pubDate>Sun, 29 Nov 2026 11:30:05 +0000</pubDate>
+      <description>28 de novembro de 2026: 106,5 km, 712 m de subida, 4h18 de pedal.</description>
+    </item>
     <item>
       <title>Tentando pedalar no trilho do trem</title>
       <link>https://brotenatrilha.com.br/pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/</link>
@@ -209,13 +216,6 @@
       <guid isPermaLink="false">pedal-17084429574</guid>
       <pubDate>Sun, 18 Jan 2026 14:00:02 +0000</pubDate>
       <description>17 de janeiro de 2026: 111,5 km, 1.010 m de subida, 6h02 de pedal.</description>
-    </item>
-    <item>
-      <title>Perdidos tentando chegar ao Buda</title>
-      <link>https://brotenatrilha.com.br/pedais/2025-12-20-perdidos-tentando-chegar-ao-buda/</link>
-      <guid isPermaLink="false">pedal-16795296388</guid>
-      <pubDate>Sun, 21 Dec 2025 17:22:11 +0000</pubDate>
-      <description>20 de dezembro de 2025: 107,9 km, 1.054 m de subida, 5h28 de pedal.</description>
     </item>
   </channel>
 </rss>
