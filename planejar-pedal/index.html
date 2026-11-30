@@ -56,6 +56,8 @@
   .mapa.mover #rota circle.ponto { cursor: inherit; }          /* sem o Desenhar, os pontos não mudam: o cursor é o de arrastar o mapa */
   #rota text { font-family: inherit; }
   .barra { z-index: 4; position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; max-width: calc(100% - 80px); }
+  .barra, .barra .linha1, .barra .linha2 { pointer-events: none; }      /* a caixa da barra é maior que os botões: o espaço vazio deixa o toque passar (para o mapa e para os balões das alternativas) */
+  .barra .bt, .barra .painel-chaves { pointer-events: auto; }
   .linha1 { display: flex; gap: 8px; flex-wrap: wrap; }
   .bt { font: inherit; font-weight: 700; font-size: .9rem; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .35); background: rgba(12, 23, 17, .85); color: #fff; cursor: pointer; }
   @media (hover: hover) { .bt:hover:not(:disabled) { border-color: var(--ambar); } }      /* no toque o :hover fica preso depois do toque e parecia "ligado" */
@@ -1209,6 +1211,8 @@
     }
     // O tipo de bike (medido no Valhalla, 2026-11-30): o padrão é o MTB (decisão do usuário). Só o Speed muda o caminho de verdade (com avoid_bad_surfaces 1 foge da terra, mesmo com
     // desvio de até 6 vezes; abaixo de 1 não tem efeito); Gravel e MTB quase não mudam entre si. O BRouter e o OSRM, de reserva, não conhecem o tipo.
+    // Velocidade no plano de cada bike com a mesma potência do MTB a 24 km/h (a base do ajuste com 50 pedais do canal): pela física, com CdA e rolamento típicos (gravel 0,36 e 0,0055; speed 0,32 e 0,005) dá 25,6 e 26,8 km/h. Estimativa: as três bikes do Strava do canal são MTB, não há pedal de gravel nem speed para medir.
+    var VEL_PLANO = { mtb: 24, gravel: 26, speed: 27 };
     var BIKES = { speed: { bicycle_type: "Road", use_roads: 0.8, avoid_bad_surfaces: 1 }, gravel: { bicycle_type: "Cross", use_roads: 0.5 }, mtb: { bicycle_type: "Mountain", use_roads: 0.2, avoid_bad_surfaces: 0 } }, bike = "mtb";
     function opcoesDaBicicleta() {                                 // "Ignorar mão única" só existe no Valhalla; o BRouter e o OSRM sempre respeitam a mão
       var o = {};
@@ -2033,7 +2037,13 @@
             if (d > longe) { longe = d; ponto = x.caminho[i]; }
           }
           x.ondeFica = ponto;
-          return comAltitude(amostrar(x.caminho)).then(function (pts) { x.ganho = ganhoComLimiar(altitudes(perfilDe(pts)), LIMIAR_DO_GANHO); }, function () { x.ganho = null; });
+          var amostras = amostrar(x.caminho, PASSO_TERRENO);          // o piso pelas vias do site (R2): rápido, sem Overpass; sem dado suficiente, a etiqueta fica sem o piso
+          var piso = viasDoSite(amostras).then(function (segs) {
+            var tipos = classificarTerreno(amostras, segs), conhecidos = tipos.filter(function (t) { return t !== "Sem informação"; }).length, terra = tipos.filter(function (t) { return t === "Terra"; }).length;
+            x.terra = conhecidos >= amostras.length / 2 ? Math.round(100 * terra / conhecidos) : null;
+          }, function () { x.terra = null; });
+          var altitude = comAltitude(amostrar(x.caminho)).then(function (pts) { x.ganho = ganhoComLimiar(altitudes(perfilDe(pts)), LIMIAR_DO_GANHO); }, function () { x.ganho = null; });
+          return Promise.all([altitude, piso]);
         })).then(function () {
           if (minha !== versaoAlternativas) return;
           escolhidas.forEach(function (x, i) { x.cor = CORES_ALTERNATIVAS[i]; x.dif = x.km - kmAtual; });
@@ -2052,25 +2062,31 @@
           '<polyline class="alt" data-k="' + k + '" points="' + pts + base + ' stroke="transparent" stroke-width="22"/>';
       }).join("");
     }
-    function etiquetasDasAlternativas(ocupados) {                    // uma etiqueta por alternativa, perto de onde ela mais se afasta da rota; nunca cobre outra etiqueta (nem a do km da rota): procura o lugar livre mais próximo
+    function etiquetasDasAlternativas(ocupados) {                    // um balão de duas linhas por alternativa (km e diferença; subida e terra), perto de onde ela mais se afasta da rota; nunca cobre outro balão, o km da rota nem os botões: procura o lugar livre mais próximo
       if (!alternativas) return "";
-      var postas = (ocupados || []).slice();
+      var ALTURA = 38, postas = (ocupados || []).slice(), base = desenho.getBoundingClientRect();
+      [].forEach.call(document.querySelectorAll(".barra .bt, .barra .painel-chaves:not([hidden]), .zoom .bt"), function (e) {      // os botões do mapa (barra de cima, painel aberto e zoom)
+        var r = e.getBoundingClientRect(); if (r.width) postas.push({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height });
+      });
       return alternativas.map(function (x, k) {
-        var q = paraTela(x.ondeFica), sinal = x.dif >= 0 ? "+" : "−", texto = fmt(x.km, 1) + " km (" + sinal + fmt(Math.abs(x.dif), 1) + ")" + (x.ganho === null ? "" : " · ↑" + Math.round(x.ganho) + " m"), largura = Math.round(texto.length * 7.3 + 34);
-        var cobre = function (cx, cy) { return postas.filter(function (r) { return !(cx + largura + 6 < r.x || r.x + r.w + 6 < cx || cy + 30 + 4 < r.y || r.y + 30 + 4 < cy); }).length; };
+        var sinal = x.dif >= 0 ? "+" : "−", q = paraTela(x.ondeFica);
+        var linha1 = fmt(x.km, 1) + " km (" + sinal + fmt(Math.abs(x.dif), 1) + ")";
+        var linha2 = [x.ganho === null ? "" : "↑" + Math.round(x.ganho) + " m", x.terra == null ? "" : x.terra + "% terra"].filter(Boolean).join(" · ");
+        var largura = Math.round(Math.max(linha1.length * 7.4, linha2.length * 6.4) + 12);
+        var cobre = function (cx, cy) { return postas.filter(function (r) { return !(cx + largura + 6 < r.x || r.x + r.w + 6 < cx || cy + ALTURA + 4 < r.y || r.y + (r.h || 30) + 4 < cy); }).length; };
         var candidatas = [], passo = largura / 2 + 12;
         [0, 1, -1, 2, -2].forEach(function (h) {
-          [0, 36, -36, 72, -72, 108, -108, 144, -144].forEach(function (v) {
-            candidatas.push({ x: Math.max(4, Math.min(q.x - largura / 2 + h * passo, L() - largura - 4)), y: Math.max(4, Math.min(q.y - 15 + v, A() - 34)), d: Math.hypot(h * passo, v) });
+          [0, 42, -42, 84, -84, 126, -126].forEach(function (v) {
+            candidatas.push({ x: Math.max(4, Math.min(q.x - largura / 2 + h * passo, L() - largura - 4)), y: Math.max(4, Math.min(q.y - ALTURA / 2 + v, A() - ALTURA - 4)), d: Math.hypot(h * passo, v) });
           });
         });
         candidatas.sort(function (a, b) { return a.d - b.d; });       // as mais perto do ponto primeiro
         var melhor = null;
         candidatas.some(function (c) { c.n = cobre(c.x, c.y); if (!melhor || c.n < melhor.n) melhor = c; return c.n === 0; });
-        postas.push({ x: melhor.x, y: melhor.y, w: largura });
-        var ex = melhor.x, ey = melhor.y;
-        return '<g class="alt" data-k="' + k + '" transform="translate(' + ex.toFixed(1) + "," + ey.toFixed(1) + ')"><rect width="' + largura + '" height="30" rx="15" fill="rgba(12,23,17,.94)" stroke="' + x.cor + '" stroke-width="3"/>' +
-          '<circle cx="15" cy="15" r="5" fill="' + x.cor + '"/><text x="' + (largura / 2 + 7) + '" y="20" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">' + texto + "</text></g>";
+        postas.push({ x: melhor.x, y: melhor.y, w: largura, h: ALTURA });
+        return '<g class="alt" data-k="' + k + '" transform="translate(' + melhor.x.toFixed(1) + "," + melhor.y.toFixed(1) + ')"><rect width="' + largura + '" height="' + ALTURA + '" rx="12" fill="rgba(12,23,17,.94)" stroke="' + x.cor + '" stroke-width="3"/>' +
+          '<text x="' + largura / 2 + '" y="' + (linha2 ? 16 : 24) + '" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">' + linha1 + "</text>" +
+          (linha2 ? '<text x="' + largura / 2 + '" y="30" text-anchor="middle" fill="#d9e6dc" font-size="12" font-weight="600">' + linha2 + "</text>" : "") + "</g>";
       }).join("");
     }
     function pontosDeParada(caminho, atual) {                        // os pontos da alternativa onde ela mais se afasta da rota atual (e a cada ~2,5 km nos desvios longos)
@@ -3053,9 +3069,12 @@
         if (b.getAttribute("aria-pressed") === "true") return;
         [].forEach.call(document.querySelectorAll(".bike button"), function (o) { o.setAttribute("aria-pressed", String(o === b)); });
         bike = b.dataset.bike;
+        var vel = document.getElementById("luz-vel");
+        if (!vel.dataset.editado) { vel.value = String(VEL_PLANO[bike]); atualizarLuz(); }      // o tempo estimado acompanha a bike, até a pessoa digitar a velocidade dela
         refazerTrechosPelasRuas();
       });
     });
+    document.getElementById("luz-vel").addEventListener("input", function () { this.dataset.editado = "1"; });      // digitada à mão: a troca de bike não mexe mais nela
 
     // ---- camada "Pontos de interesse": mirantes, praias, cachoeiras, locais históricos... a até 1 km da rota; a foto e o texto vêm da Wikipédia, só ao abrir o ponto ----
     var TIPOS_INTERESSE = ["", "Mirante", "Cachoeira", "Praia", "Atração ou museu", "Histórico ou igreja", "Caverna", "Parque ou reserva", "Pico"], DISTANCIA_INTERESSE = 1000;
