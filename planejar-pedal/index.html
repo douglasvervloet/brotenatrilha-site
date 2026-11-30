@@ -61,6 +61,10 @@
   @media (hover: hover) { .bt:hover:not(:disabled) { border-color: var(--ambar); } }      /* no toque o :hover fica preso depois do toque e parecia "ligado" */
   .bt:disabled { opacity: .45; cursor: default; }
   .bt[aria-pressed="true"] { border-color: var(--ambar); }
+  .bt.procurando { position: relative; }      /* procurando alternativas: o ícone some e um anel gira no lugar dele */
+  .bt.procurando svg.ic { opacity: 0; }
+  .bt.procurando::after { content: ""; position: absolute; left: 16px; top: 50%; width: 15px; height: 15px; margin-top: -9px; border: 3px solid rgba(255, 255, 255, .3); border-top-color: var(--ambar); border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
   #b-desenhar[aria-pressed="true"] { background: var(--ambar); color: #2a1a00; }                    /* Desenhar ligado: cheio de âmbar; desligado: escuro e apagado (o toque no mapa só move) */
   #b-desenhar[aria-pressed="false"] { opacity: .7; border-color: rgba(255, 255, 255, .35); }
   .grudar { display: flex; align-items: center; gap: 10px; font: inherit; font-weight: 700; font-size: .9rem; min-height: 40px; padding: 0 16px 0 10px; border-radius: 999px; cursor: pointer;
@@ -107,6 +111,7 @@
     .linha1 { flex-wrap: nowrap; gap: 5px; width: 241px; max-width: 100%; }      /* seis botões de 36 px sempre numa linha: se faltar largura (tela estreita), encolhem um pouco */
     .linha1 .bt { display: inline-flex; align-items: center; justify-content: center; flex: 0 1 36px; min-width: 28px; min-height: 36px; padding: 0; font-size: 0; }
     .linha1 .bt svg.ic { margin: 0; width: 17px; height: 17px; }
+    .linha1 .bt.procurando::after { left: 50%; margin-left: -9px; }
     .barra { max-width: calc(100% - 68px); }
     .linha2 .bt { padding: 0 9px; font-size: .84rem; }
     .linha2 .bt svg.ic { margin-right: 5px; }
@@ -891,7 +896,9 @@
         if (primeiro && comRetorno) svg += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="14" fill="none" stroke="#c8452c" stroke-width="4" pointer-events="none"/>';
         svg += '<circle class="ponto" data-i="' + i + '" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + raio + '" fill="' + cor + '" stroke="' + borda + '" stroke-width="' + (primeiro || ehUltimo ? 3 : 2) + '"/>';
       });
+      var ocupados = [];                                             // onde já há etiqueta (km do fim, retorno, início e fim): as das alternativas não podem cobrir
       var etiqueta = function (x, y, largura, texto, borda) {
+        ocupados.push({ x: x, y: y, w: largura });
         return '<g transform="translate(' + x.toFixed(1) + "," + y.toFixed(1) + ')" pointer-events="none"><rect width="' + largura + '" height="30" rx="15" fill="rgba(12,23,17,.9)" stroke="' + borda + '" stroke-opacity="' + (borda === "#fff" ? ".4" : "1") + '"' + (borda === "#fff" ? "" : ' stroke-width="2"') + '/>' +
           '<text x="' + (largura / 2) + '" y="20" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">' + texto + "</text></g>";
       };
@@ -923,7 +930,7 @@
           svg += etiquetaLivre(f, 14, -34, 92, fmt(comprimento(linhaCompleta()) / 1000, 1) + " km", "#fff");
         }
       }
-      svg += etiquetasDasAlternativas();
+      svg += etiquetasDasAlternativas(ocupados);
       svg += dicaDoApoio();
       desenho.innerHTML = svg;
       desenharLocalizacao();
@@ -1982,8 +1989,10 @@
     }
     function avisoAlternativas(texto) { var e = document.getElementById("status-grudar"); e.textContent = texto; e.hidden = !texto; }
     function avisoQueSome(texto) { avisoAlternativas(texto); setTimeout(function () { if (!alternativas && !buscandoAlternativas) estado(); }, 5000); }
+    function procurandoAlternativas(sim) { var b = document.getElementById("b-alternativas"); b.classList.toggle("procurando", sim); b.setAttribute("aria-busy", String(sim)); }      // o anel girando no botão enquanto as rotas vêm dos serviços
     function cancelarAlternativas() {
       var tinha = alternativas !== null || buscandoAlternativas;
+      procurandoAlternativas(false);
       versaoAlternativas++;                                          // uma busca em andamento deixa de valer
       alternativas = null; buscandoAlternativas = false;
       document.getElementById("b-alternativas").setAttribute("aria-pressed", "false");
@@ -1999,7 +2008,7 @@
       var a = rota[0], b = rota[rota.length - 1];
       if (metrosEntre(a, b) < 300) { avisoQueSome("O início e o fim estão no mesmo lugar: não há alternativa a mostrar."); return; }
       var minha = ++versaoAlternativas, atual = linhaDaIda(), candidatas = [];
-      buscandoAlternativas = true;
+      buscandoAlternativas = true; procurandoAlternativas(true);
       document.getElementById("b-alternativas").setAttribute("aria-pressed", "true");
       avisoAlternativas("Procurando rotas alternativas…");
       var cadeia = viaValhallaAlternativas(a, b).then(function (r) { candidatas = candidatas.concat(r.alternativas); }, function () { /* sem alternativas do Valhalla */ });
@@ -2028,7 +2037,7 @@
         })).then(function () {
           if (minha !== versaoAlternativas) return;
           escolhidas.forEach(function (x, i) { x.cor = CORES_ALTERNATIVAS[i]; x.dif = x.km - kmAtual; });
-          alternativas = escolhidas; buscandoAlternativas = false;
+          alternativas = escolhidas; buscandoAlternativas = false; procurandoAlternativas(false);
           avisoAlternativas("Toque na rota que quiser usar. Esc ou um toque no mapa fecha.");
           desenharRota();
         });
@@ -2043,19 +2052,23 @@
           '<polyline class="alt" data-k="' + k + '" points="' + pts + base + ' stroke="transparent" stroke-width="22"/>';
       }).join("");
     }
-    function etiquetasDasAlternativas() {                            // uma etiqueta por alternativa, onde ela mais se afasta da rota; se uma cobrir a outra, desce ou sobe até ter lugar
+    function etiquetasDasAlternativas(ocupados) {                    // uma etiqueta por alternativa, perto de onde ela mais se afasta da rota; nunca cobre outra etiqueta (nem a do km da rota): procura o lugar livre mais próximo
       if (!alternativas) return "";
-      var postas = [];
+      var postas = (ocupados || []).slice();
       return alternativas.map(function (x, k) {
         var q = paraTela(x.ondeFica), sinal = x.dif >= 0 ? "+" : "−", texto = fmt(x.km, 1) + " km (" + sinal + fmt(Math.abs(x.dif), 1) + ")" + (x.ganho === null ? "" : " · ↑" + Math.round(x.ganho) + " m"), largura = Math.round(texto.length * 7.3 + 34);
-        var ex = Math.max(4, Math.min(q.x - largura / 2, L() - largura - 4)), ey = 0;
-        var livre = function (y) { return postas.every(function (r) { return ex + largura + 6 < r.x || r.x + r.w + 6 < ex || y + 30 + 4 < r.y || r.y + 30 + 4 < y; }); };
-        [0, 36, -36, 72, -72, 108, -108].some(function (desvio) {
-          var y = Math.max(4, Math.min(q.y - 15 + desvio, A() - 34));
-          if (livre(y)) { ey = y; return true; }
-          return false;
-        }) || (ey = Math.max(4, Math.min(q.y - 15, A() - 34)));
-        postas.push({ x: ex, y: ey, w: largura });
+        var cobre = function (cx, cy) { return postas.filter(function (r) { return !(cx + largura + 6 < r.x || r.x + r.w + 6 < cx || cy + 30 + 4 < r.y || r.y + 30 + 4 < cy); }).length; };
+        var candidatas = [], passo = largura / 2 + 12;
+        [0, 1, -1, 2, -2].forEach(function (h) {
+          [0, 36, -36, 72, -72, 108, -108, 144, -144].forEach(function (v) {
+            candidatas.push({ x: Math.max(4, Math.min(q.x - largura / 2 + h * passo, L() - largura - 4)), y: Math.max(4, Math.min(q.y - 15 + v, A() - 34)), d: Math.hypot(h * passo, v) });
+          });
+        });
+        candidatas.sort(function (a, b) { return a.d - b.d; });       // as mais perto do ponto primeiro
+        var melhor = null;
+        candidatas.some(function (c) { c.n = cobre(c.x, c.y); if (!melhor || c.n < melhor.n) melhor = c; return c.n === 0; });
+        postas.push({ x: melhor.x, y: melhor.y, w: largura });
+        var ex = melhor.x, ey = melhor.y;
         return '<g class="alt" data-k="' + k + '" transform="translate(' + ex.toFixed(1) + "," + ey.toFixed(1) + ')"><rect width="' + largura + '" height="30" rx="15" fill="rgba(12,23,17,.94)" stroke="' + x.cor + '" stroke-width="3"/>' +
           '<circle cx="15" cy="15" r="5" fill="' + x.cor + '"/><text x="' + (largura / 2 + 7) + '" y="20" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">' + texto + "</text></g>";
       }).join("");
@@ -2090,7 +2103,7 @@
       ultimo.caminho = x.caminho.slice(anterior + 1); ultimo.fixo = true; ultimo.reta = false; ultimo.livre = false; ultimo.pedidoPara = null;
       nova.push(ultimo);
       rota = nova;
-      alternativas = null; buscandoAlternativas = false; versaoAlternativas++;
+      alternativas = null; buscandoAlternativas = false; versaoAlternativas++; procurandoAlternativas(false);
       document.getElementById("b-alternativas").setAttribute("aria-pressed", "false");
       mudou(); desenharRota();
       avisoQueSome("Rota trocada: " + fmt(x.km, 1) + " km. Desfazer volta à anterior.");
