@@ -2309,7 +2309,7 @@
         idaEVolta = /&iv=1/.test(m[2]);
         document.getElementById("b-ida-volta").setAttribute("aria-pressed", String(idaEVolta));
         enquadrarRota(); mudou();
-        setTimeout(function () { ligarOpcoesDoLink(m[2]); }, 0);      // depois do resto da página carregar: as chaves só têm efeito quando os botões já estão prontos
+        setTimeout(function () { ligarOpcoesDoLink(m[2]); pedirPendentes(); }, 0);      // depois do resto da página carregar: as chaves só têm efeito quando os botões já estão prontos; o link leva só os pontos, então os trechos sem caminho seguem as ruas (sem isso abriam em linha reta)
         return true;
       } catch (x) { return false; }                                // um link que não é nosso: ignora
     }
