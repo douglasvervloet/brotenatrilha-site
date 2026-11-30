@@ -51,6 +51,8 @@
   #quadros img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; -webkit-user-drag: none; }
   #rota { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #rota circle.ponto { pointer-events: auto; cursor: pointer; }
+  #rota polyline.alt { pointer-events: stroke; cursor: pointer; }
+  #rota g.alt, #rota g.alt * { pointer-events: auto; cursor: pointer; }
   .mapa.mover #rota circle.ponto { cursor: inherit; }          /* sem o Desenhar, os pontos não mudam: o cursor é o de arrastar o mapa */
   #rota text { font-family: inherit; }
   .barra { z-index: 4; position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; max-width: calc(100% - 80px); }
@@ -98,14 +100,13 @@
     .mapa .pilha-baixo { display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: absolute; left: 12px; right: 64px; bottom: 30px; z-index: 1; pointer-events: none; }
     .mapa .pilha-baixo > * { position: static !important; width: auto; }
     .mapa .pilha-baixo .vento-mapa { font-size: .78rem; padding: 6px 12px; }
-    .mapa .pilha-baixo .dica { max-width: none; font-size: .8rem; padding: 6px 12px; order: -1; }
-    .mapa.com-dica .leg-terreno, .mapa.com-dica .vento-mapa, .mapa.com-dica .leg-piso, .mapa.com-dica .leg-ciclovia { display: none; }      /* com a dica aberta (ela é temporária) as legendas saem da frente */
     .mapa .pilha-baixo .vento-mapa svg { width: 26px; height: 26px; flex: none; } }      /* celular: a legenda do terreno vira uma faixa embaixo e não cobre a coluna de botões da direita */
   @media (max-width: 760px) and (pointer: coarse) { .mapa { height: var(--altura-mapa, min(56vh, 520px)); min-height: 340px; } }
   @media (pointer: coarse) and (max-height: 520px) { .mapa { height: 88vh; min-height: 260px; } }      /* celular deitado: o mapa cabe na altura da tela */      /* svh: a altura "pequena" da tela não muda quando a barra do navegador some ao rolar (dvh mudava e o mapa crescia e encolhia) */      /* celular: o mapa não toma a tela inteira, sobra página para rolar com o dedo (no mapa o dedo move o mapa) */
   @media (max-width: 560px) {                                       /* celular: a primeira linha da barra só com ícones (cabe em uma linha) e os botões de baixo, dois por linha */
-    .linha1 .bt { display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 0; font-size: 0; }
-    .linha1 .bt svg.ic { margin: 0; width: 18px; height: 18px; }
+    .linha1 { flex-wrap: nowrap; gap: 5px; width: 241px; max-width: 100%; }      /* seis botões de 36 px sempre numa linha: se faltar largura (tela estreita), encolhem um pouco */
+    .linha1 .bt { display: inline-flex; align-items: center; justify-content: center; flex: 0 1 36px; min-width: 28px; min-height: 36px; padding: 0; font-size: 0; }
+    .linha1 .bt svg.ic { margin: 0; width: 17px; height: 17px; }
     .barra { max-width: calc(100% - 68px); }
     .linha2 .bt { padding: 0 9px; font-size: .84rem; }
     .linha2 .bt svg.ic { margin-right: 5px; }
@@ -286,6 +287,10 @@
   .painel-chaves .grudar[aria-pressed="true"] i::after { left: 15px; }
   .painel-chaves .grudar svg.ic { width: 16px; height: 16px; }
   .painel-chaves .grudar small { margin-left: auto; }
+  .painel-chaves .bike { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 4px 8px 6px; font-size: .86rem; font-weight: 700; }      /* com letra grande, os botões descem para a linha de baixo */
+  .painel-chaves .bike span { margin-right: auto; }
+  .painel-chaves .bike button { font: inherit; font-weight: 700; font-size: .78rem; min-height: 30px; padding: 0 9px; border-radius: 999px; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .35); cursor: pointer; }
+  .painel-chaves .bike button[aria-pressed="true"] { background: #1f8448; border-color: #fff; }
   .cartao-interesse { position: absolute; z-index: 6; width: 290px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 6px; background: rgba(12, 23, 17, .96); border: 1px solid rgba(255, 255, 255, .35); border-radius: 16px; padding: 12px 14px 14px; color: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
   .cartao-interesse[hidden] { display: none; }
   .cartao-interesse .fechar { position: absolute; right: 8px; top: 6px; border: 0; background: transparent; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; opacity: .8; }
@@ -302,8 +307,6 @@
   .dica-gestos.ativa { opacity: 1; }
   .zoom { z-index: 4; position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; }
   .zoom .bt { width: 44px; padding: 0; font-size: 1.4rem; line-height: 1; }
-  .dica[hidden] { display: none; }
-  .dica { z-index: 3; position: absolute; left: 12px; bottom: 12px; background: rgba(12, 23, 17, .93); color: #fff; border-radius: 12px; padding: 8px 14px; font-size: .85rem; max-width: 62%; pointer-events: none; }
   .credito-mapa { position: absolute; right: 8px; bottom: 6px; font-size: .72rem; color: #fff; opacity: .85; text-shadow: 0 1px 2px #000; max-width: 36%; text-align: right; pointer-events: none; }
   .aviso { margin-top: 12px; padding: 10px 16px; border-radius: 12px; background: rgba(232, 163, 61, .16); font-size: .9rem; }
   .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 18px; }
@@ -366,7 +369,7 @@
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 24px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
   footer a { color: #fff; }
-  @media (max-width: 560px) { .dica { max-width: calc(100% - 24px); bottom: 34px; } .credito-mapa { max-width: 100%; } .grafico text { font-size: 26px; } }
+  @media (max-width: 560px) { .credito-mapa { max-width: 100%; } .grafico text { font-size: 26px; } }
 </style>
 <script>
   // quem não está num fuso do Brasil vê os avisos de que os dados do mapa são do Brasil (.so-fora); nada é enviado
@@ -408,6 +411,7 @@
         <button class="bt" type="button" id="b-refazer" disabled title="Refazer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>Refazer</button>
         <button class="bt" type="button" id="b-limpar" disabled title="Limpar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Limpar</button>
         <button class="bt" type="button" id="b-ida-volta" aria-pressed="false" title="Repete a ida ao contrário, de volta ao início"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg>Ida e volta</button>
+        <button class="bt" type="button" id="b-alternativas" aria-pressed="false" disabled title="Rotas alternativas do início ao fim, em outras cores"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Alternativas</button>
       </div>
       <div class="linha2">
         <button class="bt" type="button" id="b-grupo-desenho" aria-expanded="false" aria-controls="painel-desenho" title="Grudar nas ruas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Desenho<span class="contagem-grupo" hidden>0</span></button>
@@ -416,6 +420,7 @@
       <div class="painel-chaves" id="painel-desenho" hidden>
         <h4>Desenho</h4>
         <button class="grudar" type="button" id="b-grudar" aria-pressed="true"><i></i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></svg>Grudar nas ruas <small>BETA</small></button>
+        <div class="bike" role="group" aria-label="Tipo de bicicleta"><span>Bike</span><button type="button" id="b-bike-mtb" data-bike="mtb" aria-pressed="true" title="MTB: aceita terra e trilha, foge das vias com mais carros">MTB</button><button type="button" id="b-bike-gravel" data-bike="gravel" aria-pressed="false" title="Gravel: asfalto e terra boa">Gravel</button><button type="button" id="b-bike-speed" data-bike="speed" aria-pressed="false" title="Speed: evita estrada de terra, mesmo que o caminho fique mais longo">Speed</button></div>
         <button class="grudar" type="button" id="b-evitar" aria-pressed="false" title="Com Grudar nas ruas: a rota prefere ciclovias e caminhos e foge de rodovias e vias principais, quando há outro caminho"><i></i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/><path d="M3 3l18 18"/></svg>Usar ciclovia / evitar rodovia</button>
         <button class="grudar" type="button" id="b-mao" aria-pressed="false" title="Com Grudar nas ruas: a rota ignora a mão única, inclusive a contramão. Perigoso e proibido no trânsito; só o serviço Valhalla faz isso"><i></i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/><path d="M4 4l16 16"/></svg>Ignorar mão única</button>
       </div>
@@ -432,7 +437,7 @@
         <small class="data-dados" id="data-dos-dados"></small>
       </div>
     </div>
-    <div class="zoom"><button class="bt" type="button" id="b-mais" aria-label="Aproximar" title="Aproximar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="bt" type="button" id="b-menos" aria-label="Afastar" title="Afastar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="bt" type="button" id="b-local" aria-label="Minha localização" title="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="bt" type="button" id="b-info" aria-label="Como usar o mapa" aria-expanded="false" title="Como usar o mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.6v.01"/></svg></button><button class="bt" type="button" id="b-estilo" aria-label="Estilo do mapa" aria-expanded="false" title="Estilo do mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button><button class="bt" type="button" id="b-max" aria-label="Mapa em tela cheia" title="Mapa em tela cheia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="zoom"><button class="bt" type="button" id="b-mais" aria-label="Aproximar" title="Aproximar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="bt" type="button" id="b-menos" aria-label="Afastar" title="Afastar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="bt" type="button" id="b-local" aria-label="Minha localização" title="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="bt" type="button" id="b-estilo" aria-label="Estilo do mapa" aria-expanded="false" title="Estilo do mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><button class="bt" type="button" id="b-max" aria-label="Mapa em tela cheia" title="Mapa em tela cheia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="dica-gestos" id="dica-gestos" aria-hidden="true">Use dois dedos para mover o mapa</div>
     <div class="estilos" id="painel-estilos" role="group" aria-label="Estilo do mapa" hidden><h4>Estilo do mapa</h4><div class="grade"><button type="button" class="op" data-estilo="relevo" aria-pressed="true"><img src="estilo-relevo.webp" width="150" height="100" alt="">Relevo</button><button type="button" class="op" data-estilo="ruas" aria-pressed="false"><img src="estilo-ruas.webp" width="150" height="100" alt="">Ruas</button><button type="button" class="op" data-estilo="escuro" aria-pressed="false"><img src="estilo-escuro.webp" width="150" height="100" alt="">Escuro</button></div><small>Cada estilo pede os quadros do mapa a um servidor aberto diferente.</small></div>
     <div class="toast" id="aviso-local" role="status" aria-live="polite" hidden></div>
@@ -441,7 +446,6 @@
       <div class="botoes"><button type="button" id="pedal-voz" aria-pressed="false">Voz</button><button type="button" id="pedal-centro">Centralizar</button><button type="button" id="pedal-parar">Parar</button></div>
     </div>
     <div class="pilha-baixo">
-    <div class="dica" id="dica" hidden>Clique para adicionar um ponto; clique na linha para inserir um no meio. Arraste um ponto para ajustar; clique nele para mais opções.</div>
         <div class="leg-piso" id="leg-piso" hidden></div>
     <div class="leg-ciclovia" id="leg-ciclovia" hidden></div>
     <div class="leg-terreno" id="leg-terreno" hidden></div>
@@ -863,6 +867,7 @@
       var p = rota.map(paraTela), idaLinha = linhaDaIda(), idaTela = idaLinha.map(paraTela), kms = kmsDaLinha(idaLinha), kmIda = kms[kms.length - 1];
       var svg = campoDeVento();                                    // as setas do vento, fracas, por baixo da rota
       svg += tracosDosPedais();
+      svg += linhasDasAlternativas();                              // as rotas alternativas, por baixo da rota atual
       svg += tracado(idaTela, kms, 4);
       if (grudar) for (var k = 1; k < rota.length; k++) {                                         // os trechos livres (sem seguir as ruas), pontilhados
         if (rota[k].livre) svg += '<polyline points="' + p[k - 1].x.toFixed(1) + "," + p[k - 1].y.toFixed(1) + " " + p[k].x.toFixed(1) + "," + p[k].y.toFixed(1) +
@@ -918,6 +923,7 @@
           svg += etiquetaLivre(f, 14, -34, 92, fmt(comprimento(linhaCompleta()) / 1000, 1) + " km", "#fff");
         }
       }
+      svg += etiquetasDasAlternativas();
       svg += dicaDoApoio();
       desenho.innerHTML = svg;
       desenharLocalizacao();
@@ -949,6 +955,7 @@
       document.getElementById("b-refazer").disabled = !depois.length;
       document.getElementById("b-limpar").disabled = !rota.length;
       document.getElementById("b-link").disabled = rota.length < 2;
+      document.getElementById("b-alternativas").disabled = rota.length < 2 || !grudar;      // as alternativas seguem as ruas: com o início e o fim e o "Grudar nas ruas" ligado
       document.getElementById("b-salvar").disabled = rota.length < 2;
       rotuloDoSalvar();
       document.getElementById("b-pedalar").disabled = rota.length < 2 && !pedal;
@@ -1040,8 +1047,8 @@
       dedos[e.pointerId] = { x: e.clientX, y: e.clientY };
       if (Object.keys(dedos).length === 1) {
         var i = e.target.dataset ? e.target.dataset.i : undefined;
-        var alvoApoio = e.target.closest ? e.target.closest(".apoio") : null, alvoTraco = e.target.closest ? e.target.closest(".traco") : null, alvoInteresse = e.target.closest ? e.target.closest(".interesse") : null;
-        gesto = { tipo: i !== undefined && modoDesenhar ? "ponto" : "mapa", i: Number(i), apoio: alvoApoio ? Number(alvoApoio.dataset.a) : null, traco: alvoTraco ? Number(alvoTraco.dataset.t) : null, interesse: alvoInteresse ? Number(alvoInteresse.dataset.j) : null, x0: e.clientX, y0: e.clientY, moveu: false };
+        var alvoApoio = e.target.closest ? e.target.closest(".apoio") : null, alvoTraco = e.target.closest ? e.target.closest(".traco") : null, alvoInteresse = e.target.closest ? e.target.closest(".interesse") : null, alvoAlt = e.target.closest ? e.target.closest(".alt") : null;
+        gesto = { tipo: i !== undefined && modoDesenhar ? "ponto" : "mapa", i: Number(i), apoio: alvoApoio ? Number(alvoApoio.dataset.a) : null, traco: alvoTraco ? Number(alvoTraco.dataset.t) : null, interesse: alvoInteresse ? Number(alvoInteresse.dataset.j) : null, alt: alvoAlt ? Number(alvoAlt.dataset.k) : null, x0: e.clientX, y0: e.clientY, moveu: false };
       } else if (Object.keys(dedos).length === 2) {
         gesto = { tipo: "pinca", d0: distanciaDosDedos(), moveu: true, meio: null };
       }
@@ -1085,6 +1092,8 @@
       if (!g || g.tipo === "pinca") { if (!Object.keys(dedos).length) gesto = null; return; }
       gesto = null;
       if (g.moveu) { if (g.tipo === "ponto") pedirPendentes(); return; }
+      if (g.tipo === "mapa" && g.alt !== null && g.alt !== undefined) { escolherAlternativa(g.alt); return; }
+      if (g.tipo === "mapa" && alternativas) { cancelarAlternativas(); return; }                   // um toque no mapa vazio fecha as alternativas, sem acrescentar ponto
       if (g.tipo === "mapa" && g.apoio === null && g.interesse !== null && g.interesse !== undefined) { abrirCartaoDeInteresse(g.interesse, local(e)); return; }
       if (g.tipo === "mapa" && g.apoio === null && g.traco !== null && g.traco !== undefined) { abrirMenuDoTraco(g.traco, local(e)); return; }
       if (g.tipo === "mapa" && g.apoio !== null) { apoioAberto = apoioAberto === g.apoio ? null : g.apoio; desenharRota(); return; }
@@ -1106,8 +1115,6 @@
       ultimoZoom = agora;
       dar_zoom(e.deltaY < 0 ? 1 : -1, local(e));
     }, { passive: false });
-    function mostrarDica(mostrar) { var d = document.getElementById("dica"); d.hidden = !mostrar; caixa.classList.toggle("com-dica", mostrar); document.getElementById("b-info").setAttribute("aria-expanded", String(mostrar)); }
-    document.getElementById("b-info").addEventListener("click", function () { mostrarDica(document.getElementById("dica").hidden); });
     document.getElementById("b-mais").addEventListener("click", function () { dar_zoom(1, { x: L() / 2, y: A() / 2 }); });
     document.getElementById("b-menos").addEventListener("click", function () { dar_zoom(-1, { x: L() / 2, y: A() / 2 }); });
     document.getElementById("b-desfazer").addEventListener("click", desfazer);
@@ -1116,6 +1123,7 @@
     document.getElementById("b-grudar").addEventListener("click", function () {
       grudar = !grudar;
       this.setAttribute("aria-pressed", String(grudar));
+      cancelarAlternativas(); botoes();
       desenharRota(); agendar(); pedirPendentes();
     });
     document.getElementById("b-desenhar").addEventListener("click", function () {
@@ -1123,10 +1131,9 @@
       this.setAttribute("aria-pressed", String(modoDesenhar));
       caixa.classList.toggle("mover", !modoDesenhar);
       if (!modoDesenhar) fecharMenuDoPonto();                      // desligado, nenhum ponto pode ser mudado (nem pelo menu que estava aberto)
-      document.getElementById("dica").textContent = modoDesenhar ? "Clique para adicionar um ponto; clique na linha para inserir um no meio. Arraste um ponto para ajustar; clique nele para mais opções." : "Modo de mover: arraste o mapa. Ligue “Desenhar” para acrescentar pontos.";
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { fecharMenuDoPonto(); fecharMenuDoTraco(); fecharPopup(); mostrarDica(false); limparSelecaoDoGrafico(); fecharGrupos(); fecharCartaoDeInteresse(); }
+      if (e.key === "Escape") { cancelarAlternativas(); fecharMenuDoPonto(); fecharMenuDoTraco(); fecharPopup(); limparSelecaoDoGrafico(); fecharGrupos(); fecharCartaoDeInteresse(); }
       if (!(e.ctrlKey || e.metaKey) || /input|select|textarea/i.test((e.target.tagName || ""))) return;
       if (e.key === "z" || e.key === "Z") { e.preventDefault(); if (e.shiftKey) refazer(); else desfazer(); }
       if (e.key === "y" || e.key === "Y") { e.preventDefault(); refazer(); }
@@ -1193,8 +1200,13 @@
       var ctl = new AbortController(), tempo = setTimeout(function () { ctl.abort(); }, 9000);
       return fetch(url, { signal: ctl.signal }).then(function (r) { clearTimeout(tempo); if (!r.ok) throw new Error("http " + r.status); return r.json(); });
     }
+    // O tipo de bike (medido no Valhalla, 2026-11-30): o padrão é o MTB (decisão do usuário). Só o Speed muda o caminho de verdade (com avoid_bad_surfaces 1 foge da terra, mesmo com
+    // desvio de até 6 vezes; abaixo de 1 não tem efeito); Gravel e MTB quase não mudam entre si. O BRouter e o OSRM, de reserva, não conhecem o tipo.
+    var BIKES = { speed: { bicycle_type: "Road", use_roads: 0.8, avoid_bad_surfaces: 1 }, gravel: { bicycle_type: "Cross", use_roads: 0.5 }, mtb: { bicycle_type: "Mountain", use_roads: 0.2, avoid_bad_surfaces: 0 } }, bike = "mtb";
     function opcoesDaBicicleta() {                                 // "Ignorar mão única" só existe no Valhalla; o BRouter e o OSRM sempre respeitam a mão
-      var o = { bicycle_type: "Hybrid", use_roads: evitarRodovias ? 0 : 0.8 };
+      var o = {};
+      Object.keys(BIKES[bike]).forEach(function (k) { o[k] = BIKES[bike][k]; });
+      if (evitarRodovias) o.use_roads = 0;
       if (ignorarMao) o.ignore_oneways = true;
       return o;
     }
@@ -1227,7 +1239,25 @@
     }
     function caminhoPelasRuas(a, b) {                                // [{lat, lon}] ou null se nenhum serviço respondeu
       function respeitaMao(caminho) { caminho.respeitaMao = true; return caminho; }                // veio de um serviço que não ignora a mão única
-      return viaValhalla(a, b).catch(function () { return viaBrouter(a, b).then(respeitaMao); }).catch(function () { return viaOsrm(a, b).then(respeitaMao); }).catch(function () { return null; });
+      return viaValhalla(a, b).catch(function () { contarServico("valhalla-falhou"); return viaBrouter(a, b).then(respeitaMao); })
+        .catch(function () { contarServico("brouter-falhou"); return viaOsrm(a, b).then(respeitaMao); })
+        .catch(function () { contarServico("osrm-falhou"); return null; });
+    }
+    var contouServico = {};
+    function contarServico(nome) {                                   // só o NOME do serviço que falhou vai ao contador, no máximo uma vez a cada 5 minutos por aba (os três são comunitários: dá o aviso de que algum caiu)
+      var agora = Date.now();
+      if (contouServico[nome] && agora - contouServico[nome] < 300000) return;
+      contouServico[nome] = agora;
+      contarUso("rota-" + nome);
+    }
+    function viaValhallaAlternativas(a, b) {                        // o caminho principal e até duas alternativas do Valhalla entre dois pontos: { principal, alternativas: [caminho...] }
+      var ctl = new AbortController(), tempo = setTimeout(function () { ctl.abort(); }, 15000);
+      var corpo = { locations: [{ lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }], costing: "bicycle", costing_options: { bicycle: opcoesDaBicicleta() }, alternates: 2 };
+      return fetch(URL_VALHALLA, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: ctl.signal })
+        .then(function (r) { clearTimeout(tempo); if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (d) {
+          return { principal: decodificar(d.trip.legs[0].shape, 1e6), alternativas: (d.alternates || []).map(function (x) { return decodificar(x.trip.legs[0].shape, 1e6); }) };
+        });
     }
     function caminhosPelasRuas(pontos) {                           // uma lista de caminhos, um por trecho (null onde nenhum serviço respondeu)
       function umAUm() {                                           // se o pedido de vários pontos falhar: trecho a trecho, com os três serviços
@@ -1238,7 +1268,7 @@
       }
       return pontos.length < 3 ? umAUm() : viaValhallaVarios(pontos).catch(umAUm);
     }
-    function chaveDoTrecho(a, b) { return [a.lat, a.lon, b.lat, b.lon].map(function (v) { return v.toFixed(5); }).join(",") + (evitarRodovias ? "|evitar" : "") + (ignorarMao ? "|mao" : ""); }      // a opção entra na chave: o cache não mistura os dois jeitos
+    function chaveDoTrecho(a, b) { return [a.lat, a.lon, b.lat, b.lon].map(function (v) { return v.toFixed(5); }).join(",") + (evitarRodovias ? "|evitar" : "") + (ignorarMao ? "|mao" : "") + "|" + bike; }      // a opção entra na chave: o cache não mistura os dois jeitos
     function pedirPendentes() {                                      // pede o caminho de cada trecho que ainda não tem (só com "Grudar nas ruas" ligado)
       if (grudar) {
         for (var i = 1; i < rota.length; i++) {
@@ -1764,7 +1794,7 @@
       while (i < s.length) { la += proximo(); lo += proximo(); saida.push({ lat: la / (escala || 1e5), lon: lo / (escala || 1e5) }); }
       return saida;
     }
-    var OPCOES_DO_LINK = { "b-evitar": "e", "b-mao": "m", "b-terreno": "t", "b-apoios": "a", "b-km": "k", "b-piso": "p", "b-ciclovias": "c", "b-pedais": "d", "b-interesses": "i", "b-avisos": "v" };      // as chaves do mapa que o link leva, só as ligadas
+    var OPCOES_DO_LINK = { "b-bike-speed": "r", "b-bike-gravel": "g", "b-bike-mtb": "b", "b-evitar": "e", "b-mao": "m", "b-terreno": "t", "b-apoios": "a", "b-km": "k", "b-piso": "p", "b-ciclovias": "c", "b-pedais": "d", "b-interesses": "i", "b-avisos": "v" };      // as chaves do mapa que o link leva, só as ligadas
     function opcoesDoLink() {
       return (grudar ? "" : "n") + Object.keys(OPCOES_DO_LINK).filter(function (id) { return document.getElementById(id).getAttribute("aria-pressed") === "true"; }).map(function (id) { return OPCOES_DO_LINK[id]; }).join("");      // "n": sem Grudar nas ruas (ele vem ligado)
     }
@@ -1930,6 +1960,142 @@
         mudou(); pedirPendentes();
       });
     });
+    // ---- rotas alternativas, como no Waze: do início ao fim da rota, em outras cores; o toque numa delas troca a rota ----
+    // As candidatas vêm do Valhalla (até duas, no tipo de bike escolhido) e do BRouter (perfil trekking, até quatro); ficam as que
+    // diferem de verdade da rota atual e entre si (menos de 80% do caminho em comum), no máximo três. Medido: o BRouter achou
+    // caminhos bem diferentes em quase todo trecho, o Valhalla só em 2 de 5.
+    var CORES_ALTERNATIVAS = ["#2f80ed", "#a855f7", "#f59e0b"], alternativas = null, buscandoAlternativas = false, versaoAlternativas = 0;
+    function afastamentoDoCaminho(p, caminho) {                      // metros do ponto à linha (aproximação plana, basta para uns poucos km)
+      var melhor = Infinity;
+      for (var i = 1; i < caminho.length; i++) {
+        var a = caminho[i - 1], b = caminho[i], k = Math.cos(a.lat * Math.PI / 180) * 111320;
+        var bx = (b.lon - a.lon) * k, by = (b.lat - a.lat) * 110540, px = (p.lon - a.lon) * k, py = (p.lat - a.lat) * 110540, dd = bx * bx + by * by;
+        var t = dd ? Math.max(0, Math.min(1, (px * bx + py * by) / dd)) : 0;
+        melhor = Math.min(melhor, Math.hypot(px - t * bx, py - t * by));
+      }
+      return melhor;
+    }
+    function fracaoEmComum(caminho, outro) {                         // quanto do caminho passa a menos de 40 m do outro (0 a 1)
+      var passo = Math.max(1, Math.floor(caminho.length / 120)), n = 0, perto = 0;
+      for (var i = 0; i < caminho.length; i += passo) { n++; if (afastamentoDoCaminho(caminho[i], outro) < 40) perto++; }
+      return n ? perto / n : 1;
+    }
+    function avisoAlternativas(texto) { var e = document.getElementById("status-grudar"); e.textContent = texto; e.hidden = !texto; }
+    function avisoQueSome(texto) { avisoAlternativas(texto); setTimeout(function () { if (!alternativas && !buscandoAlternativas) estado(); }, 5000); }
+    function cancelarAlternativas() {
+      var tinha = alternativas !== null || buscandoAlternativas;
+      versaoAlternativas++;                                          // uma busca em andamento deixa de valer
+      alternativas = null; buscandoAlternativas = false;
+      document.getElementById("b-alternativas").setAttribute("aria-pressed", "false");
+      if (tinha) { estado(); desenharRota(); }
+    }
+    function viaBrouterNumero(a, b, k) {                             // a k-ésima alternativa do BRouter (0 é a melhor dele)
+      return buscarJson(URL_BROUTER.replace("alternativeidx=0", "alternativeidx=" + k).replace("{a}", a.lon.toFixed(6) + "," + a.lat.toFixed(6)).replace("{b}", b.lon.toFixed(6) + "," + b.lat.toFixed(6))).then(function (d) {
+        return d.features[0].geometry.coordinates.map(function (q) { return { lat: q[1], lon: q[0] }; });
+      });
+    }
+    function buscarAlternativas() {
+      if (rota.length < 2 || !grudar) return;
+      var a = rota[0], b = rota[rota.length - 1];
+      if (metrosEntre(a, b) < 300) { avisoQueSome("O início e o fim estão no mesmo lugar: não há alternativa a mostrar."); return; }
+      var minha = ++versaoAlternativas, atual = linhaDaIda(), candidatas = [];
+      buscandoAlternativas = true;
+      document.getElementById("b-alternativas").setAttribute("aria-pressed", "true");
+      avisoAlternativas("Procurando rotas alternativas…");
+      var cadeia = viaValhallaAlternativas(a, b).then(function (r) { candidatas = candidatas.concat(r.alternativas); }, function () { /* sem alternativas do Valhalla */ });
+      [0, 1, 2, 3].forEach(function (k) {                            // o BRouter, uma de cada vez: o serviço é comunitário
+        cadeia = cadeia.then(function () { if (minha === versaoAlternativas) return viaBrouterNumero(a, b, k).then(function (c) { candidatas.push(c); }, function () { /* essa não veio */ }); });
+      });
+      cadeia.then(function () {
+        if (minha !== versaoAlternativas) return null;
+        var escolhidas = [], kmAtual = comprimento(atual) / 1000;
+        candidatas.forEach(function (c) {
+          if (escolhidas.length >= 3 || c.length < 2) return;
+          if (comprimento([a].concat(c, [b])) / 1000 > kmAtual * 1.5 + 1) return;                   // uma volta muito maior que a rota atual não é uma alternativa
+          var referencias = [atual].concat(escolhidas.map(function (x) { return x.caminho; }));
+          if (referencias.every(function (r) { return fracaoEmComum(c, r) < 0.8; })) escolhidas.push({ caminho: c });
+        });
+        if (!escolhidas.length) { cancelarAlternativas(); avisoQueSome("Não achei outra rota entre o início e o fim."); return null; }
+        return Promise.all(escolhidas.map(function (x) {             // o comprimento e o ganho de altitude de cada uma, para comparar
+          x.km = comprimento([a].concat(x.caminho, [b])) / 1000;        // com a ligação até o início e o fim que a pessoa clicou, como na rota atual
+          var longe = 0, ponto = x.caminho[0];                       // a etiqueta fica onde ela mais se afasta da rota atual
+          for (var i = 0; i < x.caminho.length; i += Math.max(1, Math.floor(x.caminho.length / 200))) {
+            var d = afastamentoDoCaminho(x.caminho[i], atual);
+            if (d > longe) { longe = d; ponto = x.caminho[i]; }
+          }
+          x.ondeFica = ponto;
+          return comAltitude(amostrar(x.caminho)).then(function (pts) { x.ganho = ganhoComLimiar(altitudes(perfilDe(pts)), LIMIAR_DO_GANHO); }, function () { x.ganho = null; });
+        })).then(function () {
+          if (minha !== versaoAlternativas) return;
+          escolhidas.forEach(function (x, i) { x.cor = CORES_ALTERNATIVAS[i]; x.dif = x.km - kmAtual; });
+          alternativas = escolhidas; buscandoAlternativas = false;
+          avisoAlternativas("Toque na rota que quiser usar. Esc ou um toque no mapa fecha.");
+          desenharRota();
+        });
+      }).catch(function () { cancelarAlternativas(); avisoQueSome("Não consegui buscar as alternativas agora."); });
+    }
+    function linhasDasAlternativas() {
+      if (!alternativas) return "";
+      return alternativas.map(function (x, k) {
+        var pts = x.caminho.map(paraTela).map(function (q) { return q.x.toFixed(1) + "," + q.y.toFixed(1); }).join(" "), base = '" fill="none" stroke-linejoin="round" stroke-linecap="round"';
+        return '<polyline points="' + pts + base + ' stroke="#fff" stroke-width="9" stroke-opacity=".9" pointer-events="none"/>' +
+          '<polyline points="' + pts + base + ' stroke="' + x.cor + '" stroke-width="5.5" pointer-events="none"/>' +
+          '<polyline class="alt" data-k="' + k + '" points="' + pts + base + ' stroke="transparent" stroke-width="22"/>';
+      }).join("");
+    }
+    function etiquetasDasAlternativas() {                            // uma etiqueta por alternativa, onde ela mais se afasta da rota; se uma cobrir a outra, desce ou sobe até ter lugar
+      if (!alternativas) return "";
+      var postas = [];
+      return alternativas.map(function (x, k) {
+        var q = paraTela(x.ondeFica), sinal = x.dif >= 0 ? "+" : "−", texto = fmt(x.km, 1) + " km (" + sinal + fmt(Math.abs(x.dif), 1) + ")" + (x.ganho === null ? "" : " · ↑" + Math.round(x.ganho) + " m"), largura = Math.round(texto.length * 7.3 + 34);
+        var ex = Math.max(4, Math.min(q.x - largura / 2, L() - largura - 4)), ey = 0;
+        var livre = function (y) { return postas.every(function (r) { return ex + largura + 6 < r.x || r.x + r.w + 6 < ex || y + 30 + 4 < r.y || r.y + 30 + 4 < y; }); };
+        [0, 36, -36, 72, -72, 108, -108].some(function (desvio) {
+          var y = Math.max(4, Math.min(q.y - 15 + desvio, A() - 34));
+          if (livre(y)) { ey = y; return true; }
+          return false;
+        }) || (ey = Math.max(4, Math.min(q.y - 15, A() - 34)));
+        postas.push({ x: ex, y: ey, w: largura });
+        return '<g class="alt" data-k="' + k + '" transform="translate(' + ex.toFixed(1) + "," + ey.toFixed(1) + ')"><rect width="' + largura + '" height="30" rx="15" fill="rgba(12,23,17,.94)" stroke="' + x.cor + '" stroke-width="3"/>' +
+          '<circle cx="15" cy="15" r="5" fill="' + x.cor + '"/><text x="' + (largura / 2 + 7) + '" y="20" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">' + texto + "</text></g>";
+      }).join("");
+    }
+    function pontosDeParada(caminho, atual) {                        // os pontos da alternativa onde ela mais se afasta da rota atual (e a cada ~2,5 km nos desvios longos)
+      var passo = Math.max(1, Math.floor(caminho.length / 400)), trechos = [], t = null, indices = [];
+      for (var i = 0; i < caminho.length; i += passo) {
+        var d = afastamentoDoCaminho(caminho[i], atual);
+        if (d > 60) {
+          if (!t) t = { ini: i, fim: i, melhor: i, d: d };
+          t.fim = i;
+          if (d > t.d) { t.d = d; t.melhor = i; }
+        } else if (t) { trechos.push(t); t = null; }
+      }
+      if (t) trechos.push(t);
+      trechos.forEach(function (x) {
+        indices.push(x.melhor);
+        var n = Math.floor(comprimento(caminho.slice(x.ini, x.fim + 1)) / 2500);
+        for (var j = 1; j <= n; j++) indices.push(x.ini + Math.round((x.fim - x.ini) * j / (n + 1)));
+      });
+      indices.sort(function (u, v) { return u - v; });
+      indices = indices.filter(function (v, i) { return i === 0 || v - indices[i - 1] > 5; });
+      while (indices.length > 10) indices = indices.filter(function (v, i) { return i % 2 === 0; });         // no máximo dez pontos novos
+      return indices;
+    }
+    function escolherAlternativa(k) {                                // a rota passa a ser a escolhida: o início e o fim ficam, e pontos sobre ela guardam o caminho (o link e o Desfazer já os levam)
+      var x = alternativas && alternativas[k];
+      if (!x) return;
+      var atual = linhaDaIda(), indices = pontosDeParada(x.caminho, atual), primeiro = rota[0], ultimo = rota[rota.length - 1], nova = [primeiro], anterior = -1;
+      guardar();
+      indices.forEach(function (i) { nova.push({ lat: x.caminho[i].lat, lon: x.caminho[i].lon, caminho: x.caminho.slice(anterior + 1, i), fixo: true }); anterior = i; });
+      ultimo.caminho = x.caminho.slice(anterior + 1); ultimo.fixo = true; ultimo.reta = false; ultimo.livre = false; ultimo.pedidoPara = null;
+      nova.push(ultimo);
+      rota = nova;
+      alternativas = null; buscandoAlternativas = false; versaoAlternativas++;
+      document.getElementById("b-alternativas").setAttribute("aria-pressed", "false");
+      mudou(); desenharRota();
+      avisoQueSome("Rota trocada: " + fmt(x.km, 1) + " km. Desfazer volta à anterior.");
+    }
+    document.getElementById("b-alternativas").addEventListener("click", function () { if (alternativas || buscandoAlternativas) cancelarAlternativas(); else buscarAlternativas(); });
     document.getElementById("menu-remover").addEventListener("click", function () {
       var i = menuDoPonto;
       fecharMenuDoPonto();
@@ -2841,7 +3007,7 @@
     });
     function contarChaves() {                                      // quantas chaves de cada grupo estão ligadas
       GRUPOS.forEach(function (g) {
-        var n = document.querySelectorAll("#" + g[1] + ' [aria-pressed="true"]').length, botao = document.getElementById(g[0]), c = botao.querySelector(".contagem-grupo");
+        var n = [].filter.call(document.querySelectorAll("#" + g[1] + ' [aria-pressed="true"]'), function (b) { return !b.closest(".bike"); }).length, botao = document.getElementById(g[0]), c = botao.querySelector(".contagem-grupo");
         c.textContent = String(n); c.hidden = !n;
         botao.classList.toggle("ativo", n > 0);
       });
@@ -2851,6 +3017,7 @@
 
     // ---- "Evitar rodovias": os trechos pelas ruas são pedidos de novo com o Valhalla evitando as vias principais ----
     function refazerTrechosPelasRuas() {
+      cancelarAlternativas();
       versaoDoEstilo++;
       for (var i = 1; i < rota.length; i++) {                      // os trechos que vieram de um serviço de rotas (não o caminho original de um GPX, nem os livres) são refeitos
         if (!rota[i].fixo && !rota[i].livre) { rota[i].caminho = null; rota[i].reta = false; rota[i].pedidoPara = null; }
@@ -2867,6 +3034,14 @@
       ignorarMao = !ignorarMao;
       this.setAttribute("aria-pressed", String(ignorarMao));
       refazerTrechosPelasRuas();
+    });
+    [].forEach.call(document.querySelectorAll(".bike button"), function (b) {      // tipo de bike: um de três, sempre um ligado (o MTB é o padrão)
+      b.addEventListener("click", function () {
+        if (b.getAttribute("aria-pressed") === "true") return;
+        [].forEach.call(document.querySelectorAll(".bike button"), function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        bike = b.dataset.bike;
+        refazerTrechosPelasRuas();
+      });
     });
 
     // ---- camada "Pontos de interesse": mirantes, praias, cachoeiras, locais históricos... a até 1 km da rota; a foto e o texto vêm da Wikipédia, só ao abrir o ponto ----
@@ -3053,7 +3228,7 @@
       { alvo: "#b-max", titulo: "Tela cheia e dois dedos", texto: "No celular, um dedo rola a página e dois dedos movem o mapa. Este botão amplia o mapa para a tela toda (um dedo move); toque nele de novo para sair." },
       { alvo: "#b-grupo-desenho", titulo: "Grudar nas ruas", texto: "Com a chave ligada, a rota segue as ruas entre os pontos. Dá para usar ciclovia e evitar rodovia (veja onde ficam na camada Ciclovias) ou deixar um trecho em linha reta pelo menu de um ponto (clique nele)." },
       { alvo: "#b-grupo-camadas", titulo: "Camadas do mapa", texto: "Terreno (asfalto, terra e calçamento), apoios (água, mercado, posto), marcos de km, piso das ruas, ciclovias, pedais do canal e pontos de interesse com foto." },
-      { alvo: ".linha1", titulo: "Desfazer, refazer e ida e volta", texto: "Errou um ponto? Desfaça. A ida e volta repete a rota ao contrário, de volta ao início." },
+      { alvo: ".linha1", titulo: "Desfazer, refazer e ida e volta", texto: "Errou um ponto? Desfaça. A ida e volta repete a rota ao contrário, de volta ao início. Alternativas mostra outras rotas do início ao fim, em outras cores: toque na que quiser." },
       { alvo: "#resultado", titulo: "Os números", texto: "Depois de desenhar, abaixo do mapa aparecem a distância, o ganho de altitude, as subidas com categoria e a luz do dia (nascer e pôr do sol)." },
       { alvo: "#grafico", titulo: "Altimetria", texto: "Arraste no gráfico para escolher um trecho: a extensão, o ganho e a inclinação dele aparecem logo abaixo." },
       { alvo: "#b-previsao", titulo: "Previsão do tempo", texto: "Ligue para ver temperatura, sensação térmica, vento e chuva nas horas do pedal. O vento aparece no mapa, e o percurso mostra quanto é a favor, de lado e contra." },
@@ -3306,6 +3481,7 @@
     var USOS = { "b-exemplo": "exemplo", "b-max": "tela-cheia", "b-imagem": "salvar-imagem", "b-roadbook": "roadbook", "b-gpx": "baixar-gpx", "b-link": "copiar-link", "b-previsao": "previsao",
       "b-terreno": "camada-terreno", "b-apoios": "camada-apoios", "b-km": "camada-marcos-km", "b-piso": "camada-piso", "b-pedais": "camada-pedais", "b-interesses": "camada-interesses", "b-avisos": "camada-avisos",
       "b-grudar": "grudar-nas-ruas", "b-evitar": "usar-ciclovia-evitar-rodovia", "b-ciclovias": "camada-ciclovias", "b-passeio": "como-usar", "busca-ok": "buscar-lugar", "b-abrir-gpx": "abrir-gpx", "b-minhas": "minhas-rotas", "b-salvar": "salvar-rota", "traco-abrir": "abrir-pedal-do-canal" };
+    USOS["b-alternativas"] = "rotas-alternativas"; USOS["b-bike-speed"] = "bike-speed"; USOS["b-bike-gravel"] = "bike-gravel"; USOS["b-bike-mtb"] = "bike-mtb";
     function contarUso(nome) {
       try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "uso/planejar-pedal/" + nome, title: "Planejar pedal: " + nome, event: true }); } catch (x) { /* o contador é opcional */ }
     }
