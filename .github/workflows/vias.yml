@@ -41,9 +41,9 @@ jobs:
         run: |
           if [ -z "$AWS_ACCESS_KEY_ID" ]; then echo "::error::Sem R2_ACCESS_KEY_ID nos segredos: os dados não podem ser publicados."; exit 1; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 

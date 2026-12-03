@@ -33,7 +33,7 @@ jobs:
         if: env.CF_TOKEN == ''
         run: echo "::notice::Sem CLOUDFLARE_API_TOKEN nos segredos do repositório; o deploy foi pulado."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.CF_TOKEN != ''
         with:
           ref: main                # no workflow_run, o último commit do main (o do robô)
@@ -49,7 +49,7 @@ jobs:
 
       - name: Publicar no Cloudflare Pages
         if: env.CF_TOKEN != ''
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
