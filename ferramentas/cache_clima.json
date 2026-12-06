@@ -5577,5 +5577,109 @@
 "vento": 12.3
 }
 ]
+},
+"21238640941": {
+"chuva_mm": 0.1,
+"fim": {
+"chuva": 0,
+"codigo": 3,
+"dir": 173,
+"hora": "10:42",
+"nuvens": 100,
+"rajada": 27.7,
+"sens": 26.6,
+"temp": 25.4,
+"vento": 11.3
+},
+"inicio": {
+"chuva": 0,
+"codigo": 3,
+"dir": 199,
+"hora": "05:52",
+"nuvens": 100,
+"rajada": 23.0,
+"sens": 24.5,
+"temp": 22.8,
+"vento": 9.9
+},
+"janela": [
+5.87,
+10.7
+],
+"ok": true,
+"serie": [
+{
+"chuva": 0,
+"dir": 187,
+"h": 4,
+"rajada": 25.2,
+"sens": 24.3,
+"temp": 23.1,
+"vento": 12.7
+},
+{
+"chuva": 0,
+"dir": 196,
+"h": 5,
+"rajada": 25.2,
+"sens": 24.3,
+"temp": 22.8,
+"vento": 11.4
+},
+{
+"chuva": 0,
+"dir": 199,
+"h": 6,
+"rajada": 23.0,
+"sens": 24.5,
+"temp": 22.8,
+"vento": 9.9
+},
+{
+"chuva": 0,
+"dir": 202,
+"h": 7,
+"rajada": 25.2,
+"sens": 24.7,
+"temp": 23.3,
+"vento": 11.3
+},
+{
+"chuva": 0,
+"dir": 193,
+"h": 8,
+"rajada": 26.6,
+"sens": 25.2,
+"temp": 23.7,
+"vento": 11.3
+},
+{
+"chuva": 0.1,
+"dir": 160,
+"h": 9,
+"rajada": 28.4,
+"sens": 25.9,
+"temp": 24.8,
+"vento": 12.5
+},
+{
+"chuva": 0,
+"dir": 166,
+"h": 10,
+"rajada": 28.4,
+"sens": 26.5,
+"temp": 25.2,
+"vento": 11.3
+},
+{
+"chuva": 0,
+"dir": 173,
+"h": 11,
+"rajada": 27.7,
+"sens": 26.6,
+"temp": 25.4,
+"vento": 11.3
+}
+]
 }
 }
