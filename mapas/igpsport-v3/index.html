@@ -191,6 +191,9 @@
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (!r.ok || !d.url) throw new Error(d.erro || "o servidor não respondeu");
           aviso.textContent = "O download vai começar. O link vale por 6 horas, se precisar retomar.";
+          // conta o download como evento no GoatCounter (se o script dele carregou)
+          if (window.goatcounter && window.goatcounter.count)
+            window.goatcounter.count({ path: "download-" + botao.dataset.arquivo, title: "Download do mapa", event: true });
           location.href = d.url;
         });
       }).catch(function (e) {
