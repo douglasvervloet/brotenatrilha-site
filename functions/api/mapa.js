@@ -7,7 +7,7 @@
 
 const VALIDADE = 6 * 3600;                    // segundos que o link assinado vale (dá para retomar um download lento)
 const POR_MINUTO = 5, POR_HORA = 10;          // links por endereço
-const NOME_VALIDO = /^[A-Z0-9]{6,40}\.map$/;
+export const NOME_VALIDO = /^[A-Za-z0-9_-]{6,60}\.(map|zip)$/;   // um mapa (.map) ou um pacote de mapas por estado (.zip)
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 function resposta(dados, status = 200) {

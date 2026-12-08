@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mapas por estado para iGPSPORT iGS630, BSC300 e BSC300T (V1) | Brote na Trilha</title>
+<meta name="description" content="Mapas por estado para iGPSPORT iGS630, BSC300 e BSC300T (família V1), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<link rel="canonical" href="https://brotenatrilha.com.br/mapas/igpsport-v1/">
+<meta name="theme-color" content="#1f8448">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Brote na Trilha">
+<meta property="og:title" content="Mapas por estado para iGPSPORT iGS630, BSC300 e BSC300T (V1) | Brote na Trilha">
+<meta property="og:description" content="Mapas por estado para iGPSPORT iGS630, BSC300 e BSC300T (família V1), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<meta property="og:url" content="https://brotenatrilha.com.br/mapas/igpsport-v1/">
+<meta property="og:image" content="https://brotenatrilha.com.br/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="../../favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icone-512.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<style>
+  :root { --verde: #1f8448; --verde-escuro: #176a39; --verde-fundo: #0f4a28; --ambar: #e8a33d; --fundo: #f6f3ea; --cartao: #fff; --texto: #1c2a22; --suave: #4d5e53; --linha: #dcd8c9; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #0f1a13; --cartao: #172a1e; --texto: #e9f0ea; --suave: #a9bbae; --linha: #284534; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; border-radius: 4px; }
+  .miolo { width: min(1080px, 100% - 32px); margin-inline: auto; }
+  header { background: linear-gradient(180deg, var(--verde), var(--verde-fundo)); color: #fff; padding: 18px 0 38px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; opacity: .9; }
+  header a:hover { opacity: 1; text-decoration: underline; }
+  h1 { margin: 22px 0 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.5px; }
+  header h1 { display: flex; align-items: center; gap: 14px; }
+  header h1 .icone { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .16); color: #fff; }
+  header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
+  main { padding: 30px 0 56px; }
+  h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .numeros div { flex: 1 1 150px; background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
+  .numeros div.nome { flex-basis: max-content; max-width: 100%; }   /* o nome do arquivo cabe inteiro numa linha; só quebra em tela estreita */
+  .numeros span { display: block; font-size: .8rem; color: var(--suave); }
+  .numeros b { font-size: 1.1rem; overflow-wrap: anywhere; }
+  @media (max-width: 480px) { .numeros div.nome b { font-size: .92rem; } }   /* no celular o nome cabe numa linha */
+  .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
+  .hash code { display: block; font-size: .82rem; color: var(--texto); word-break: break-all; background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 2px 0 8px; }
+  .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
+  .botao:hover { background: var(--verde-escuro); }
+  button.botao { font: inherit; font-weight: 800; cursor: pointer; }
+  button.botao:disabled { opacity: .6; cursor: wait; }
+  .situacao { margin: 8px 0 0; font-size: .92em; min-height: 1.3em; }
+  .botao svg { width: 18px; height: 18px; flex: none; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linha); }
+  figcaption { color: var(--suave); font-size: .9rem; margin-top: 8px; }
+  .passos { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+  .passos li { counter-increment: p; display: flex; gap: 14px; align-items: flex-start; }
+  .passos li::before { content: counter(p); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 800; }
+  .passos b { display: block; }
+  .passos span { color: var(--suave); font-size: .95rem; }
+  .passos code, .painel code { font-size: .88rem; }
+  .tabela-rolavel { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--linha); text-align: left; }
+  th { font-size: .85rem; color: var(--suave); }
+  tr.fora td { color: var(--suave); }
+  ul.lista { margin: 0; padding-left: 20px; }
+  ul.lista li { margin: 4px 0; }
+  .aviso { border-left: 4px solid var(--ambar); padding: 10px 16px; background: var(--cartao); border-radius: 0 12px 12px 0; margin-top: 22px; }
+  .estados { columns: 3 170px; margin: 0; padding: 0; list-style: none; font-size: .92rem; }
+  .estados li { break-inside: avoid; padding: 2px 0; }
+  .estados code { color: var(--suave); }
+  .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
+  footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
+  footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  footer a { color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="miolo">
+    <a href="../../">&larr; Brote na Trilha</a>
+    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Mapas por estado para iGPSPORT (V1)</h1>
+    <p>Para iGS630, BSC300 e BSC300T: o Brasil em 27 mapas, um por estado, do OpenStreetMap, com as rodovias que faltam no mapa oficial.</p>
+  </div>
+</header>
+<main class="miolo">
+  <!-- EM PREPARAÇÃO: quando o zip estiver no R2, trocar este painel pelo do download (nome, tamanho, data, botão data-arquivo, MD5/SHA-256),
+       tirar o noindex do cabeçalho, pôr a página no sitemap (gerar_pedais.py) e ligar o quadro em /mapas/ -->
+  <div class="painel">
+    <b>Brasil, um mapa por estado (27 arquivos num .zip)</b>
+    <p style="margin:8px 0 0">Em preparação: os mapas estão sendo gerados. Esta página ganha o botão de download quando eles estiverem prontos e conferidos.</p>
+  </div>
+
+  <h2>O que tem no mapa</h2>
+  <div class="painel">
+    <ul class="lista"><li><b>Vias:</b> rodovias, ruas, estradas de terra, trilhas e ciclovias, com o nome de cada via.</li><li><b>Rodovias expressas:</b> as vias marcadas como <code>motorway</code> no OpenStreetMap, que o mapa oficial deixa de fora, entram como rodovia principal.</li><li><b>Água:</b> lagos, lagoas, represas e o litoral. Sem rios em linha nem pontos de interesse, como no oficial: o mesmo conteúdo que o iGS630 já mostra.</li><li><b>Dados mais novos</b> que os do mapa oficial (abril de 2026).</li></ul>
+  </div>
+
+  <h2>Aparelhos compatíveis</h2>
+  <div class="painel">
+    <div class="tabela-rolavel"><table>
+      <tr><th>Aparelho</th><th>Situação</th></tr>
+      <tr><td>iGS630</td><td>Mesmo formato do oficial, não testado</td></tr>
+      <tr><td>BSC300</td><td>Mesmo formato do oficial, não testado</td></tr>
+      <tr><td>BSC300T</td><td>Mesmo formato do oficial, não testado</td></tr>
+      <tr class="fora"><td>iGS630S</td><td>Também lê este mapa, mas tem o <a href="../igpsport-v2/">mapa V2</a>, com rios</td></tr>
+      <tr class="fora"><td>BiNavi, BiNavi Air, iGS800 e BSC500</td><td>Não serve: use o <a href="../igpsport/">mapa do Brasil V3</a></td></tr>
+      <tr class="fora"><td>BiNavi Ultra</td><td>Não serve: usa outro formato de mapa</td></tr>
+    </table></div>
+    <p class="nota" style="margin:10px 0 0">Na dúvida sobre qual é o seu modelo, veja as fotos de todos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">Suporte do Produto da iGPSPORT</a>.</p>
+  </div>
+
+  <h2>Os estados</h2>
+  <div class="painel">
+    <p style="margin:0 0 10px">O nome de cada mapa começa pelo código do estado, igual ao do mapa oficial (ex.: <code>BR2400…map</code> é o Espírito Santo):</p>
+    <ul class="estados"><li><code>BR0100</code> Distrito Federal</li><li><code>BR0200</code> Goiás</li><li><code>BR0300</code> Mato Grosso</li><li><code>BR0400</code> Mato Grosso do Sul</li><li><code>BR0500</code> Acre</li><li><code>BR0600</code> Amapá</li><li><code>BR0700</code> Amazonas</li><li><code>BR0800</code> Pará</li><li><code>BR0900</code> Rondônia</li><li><code>BR1000</code> Roraima</li><li><code>BR1100</code> Tocantins</li><li><code>BR1200</code> Alagoas</li><li><code>BR1300</code> Bahia</li><li><code>BR1400</code> Ceará</li><li><code>BR1500</code> Maranhão</li><li><code>BR1600</code> Paraíba</li><li><code>BR1700</code> Pernambuco</li><li><code>BR1800</code> Piauí</li><li><code>BR1900</code> Rio Grande do Norte</li><li><code>BR2000</code> Sergipe</li><li><code>BR2100</code> Paraná</li><li><code>BR2200</code> Rio Grande do Sul</li><li><code>BR2300</code> Santa Catarina</li><li><code>BR2400</code> Espírito Santo</li><li><code>BR2500</code> Minas Gerais</li><li><code>BR2600</code> Rio de Janeiro</li><li><code>BR2700</code> São Paulo</li></ul>
+  </div>
+
+  <h2>Como instalar</h2>
+  <div class="painel">
+    <ol class="passos">
+      <li><div><b>Ligue o GPS no computador</b><span>Ele aparece como uma unidade de disco.</span></div></li>
+      <li><div><b>Guarde os mapas oficiais</b><span>Copie para o computador a pasta <code>iGPSPORT\Maps</code> inteira. Com essa cópia você volta ao oficial quando quiser.</span></div></li>
+      <li><div><b>Descompacte o .zip no computador</b><span>Saem os 27 mapas (<code>BR0100…map</code> a <code>BR2700…map</code>) e o <code>MD5.txt</code>.</span></div></li>
+      <li><div><b>Apague os mapas oficiais dos estados que vai trocar</b><span>Em <code>iGPSPORT\Maps</code>, apague o <code>.map</code> de cada estado que vai trocar (o que começa pelo mesmo código, ex.: <code>BR2400</code>). Não apague o <code>BR0000…map</code>: é a visão geral do Brasil.</span></div></li>
+      <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code></b><span>Todos os 27 ou só os estados que você usa, conforme o espaço livre no aparelho.</span></div></li>
+      <li><div><b>Confira a cópia</b><span>No PowerShell: <code>Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code> (troque o E: pela letra do GPS). Cada resultado tem que ser igual ao do <code>MD5.txt</code>.</span></div></li>
+      <li><div><b>Desconecte e ligue o GPS</b></div></li>
+    </ol>
+  </div>
+
+  <div class="aviso">
+    <b>Mapa não oficial, use por sua conta.</b> Não é da iGPSPORT nem tem suporte dela, e ainda não foi testado num iGS630, BSC300 ou BSC300T: teste antes de sair para pedalar.
+    
+    Para voltar ao oficial, copie de volta a pasta que você guardou no passo 2 (ou baixe os mapas no site da iGPSPORT).
+    Se a conexão USB cair durante a cópia, o arquivo pode chegar corrompido: confira sempre o MD5.
+  </div>
+
+  <p class="nota">Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>, sob a licença ODbL; extrato do Brasil da <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>. Conteúdo do mapa pelo perfil “igs630” do projeto <a href="https://github.com/TKlerx/igpsport-map-updater" target="_blank" rel="noopener">igpsport-map-updater</a> (TKlerx). Gerado com o osmosis e o Mapsforge map-writer. iGPSPORT é marca da iGPSPORT.</p>
+</main>
+<footer>
+  <div class="miolo">
+    <span>© <span id="ano">2026</span> Brote na Trilha</span>
+    <span><a href="../../privacidade/">Política de privacidade</a> · <a href="../../">Voltar ao site</a></span>
+  </div>
+</footer>
+<script>
+  document.getElementById("ano").textContent = new Date().getFullYear();
+</script>
+<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

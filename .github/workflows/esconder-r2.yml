@@ -34,7 +34,7 @@ jobs:
         env:
           ORIGEM: ${{ inputs.origem }}
         run: |
-          case "$ORIGEM" in mapas/igpsport/*.map) ;; *) echo "::error::Só mapas em mapas/igpsport/."; exit 1;; esac
+          case "$ORIGEM" in mapas/igpsport/*.map|mapas/igpsport/*.zip) ;; *) echo "::error::Só mapas (.map ou .zip) em mapas/igpsport/."; exit 1;; esac
           pasta=$(openssl rand -hex 16)
           echo "::add-mask::$pasta"
           destino="mapas/igpsport/$pasta/$(basename "$ORIGEM")"

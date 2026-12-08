@@ -2,7 +2,7 @@
 // Lê o arquivo do R2 (vínculo DADOS) na pasta escondida e aceita pedidos parciais (Range), para o download poder ser retomado.
 // Fica fora de /api/ de propósito: o limite de pedidos de /api/ barraria os gerenciadores de download que abrem várias conexões.
 
-import { assinar, chaveNoR2 } from "../api/mapa.js";
+import { assinar, chaveNoR2, NOME_VALIDO } from "../api/mapa.js";
 
 let chaves = {};                               // arquivo → chave no R2, guardado enquanto o processo da função estiver vivo
 
@@ -13,7 +13,7 @@ function erro(texto, status) {
 async function entregar({ request, env, params }, soCabecalho) {
   const arquivo = String(params.arquivo || ""), url = new URL(request.url);
   const expira = Number(url.searchParams.get("e")), sig = String(url.searchParams.get("s") || "");
-  if (!env.TURNSTILE_SECRET || !/^[A-Z0-9]{6,40}\.map$/.test(arquivo)) return erro("Link inválido.", 404);
+  if (!env.TURNSTILE_SECRET || !NOME_VALIDO.test(arquivo)) return erro("Link inválido.", 404);
   if (!(expira > Date.now() / 1000)) return erro("Este link expirou: volte à página e clique em Baixar de novo.", 410);
   if (sig !== (await assinar(env, arquivo, expira))) return erro("Link inválido.", 403);
 
@@ -24,7 +24,7 @@ async function entregar({ request, env, params }, soCabecalho) {
   if (!objeto) { delete chaves[arquivo]; return erro("Arquivo não encontrado.", 404); }
 
   const cab = new Headers({
-    "Content-Type": "application/octet-stream",
+    "Content-Type": arquivo.endsWith(".zip") ? "application/zip" : "application/octet-stream",
     "Content-Disposition": 'attachment; filename="' + arquivo + '"',
     "Accept-Ranges": "bytes",
     "ETag": objeto.httpEtag,
