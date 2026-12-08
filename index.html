@@ -530,7 +530,6 @@
 
   // Escolher uma playlist troca o que o player mostra e o link "Abrir no YouTube"
   const capaDaLista = (b) => "capas-playlists/" + b.dataset.lista + ".webp?v=" + (b.dataset.versao || "");      // ?v= muda quando a capa muda (cache de 7 dias)
-  fundoDoPlayer(document.querySelector("#player-playlist .tocar"), capaDaLista(document.querySelector(".chip[aria-pressed=true]")));
   const botoes = document.querySelectorAll(".chip");
   const player = document.getElementById("player-playlist");
   const abrir = document.getElementById("abrir-playlist");
@@ -548,6 +547,9 @@
       abrir.href = "https://www.youtube.com/playlist?list=" + lista;
     });
   });
+  // Começa numa playlist cujo vídeo mais novo não é o último vídeo do canal (que já aparece no player de cima)
+  const inicial = [...botoes].find((b) => b.dataset.versao !== idUltimo) || botoes[0];
+  inicial.click();
 </script>
   <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
