@@ -63,6 +63,7 @@
   .passos li::before { content: counter(p); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 800; }
   .passos b { display: block; }
   .passos span { color: var(--suave); font-size: .95rem; }
+  .passos .sub { display: block; color: var(--suave); font-size: .95rem; margin-top: 4px; }
   .passos code, .painel code { font-size: .88rem; }
   .tabela-rolavel { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; }
@@ -136,7 +137,7 @@
       <li><div><b>Faça backup da pasta <code>iGPSPORT\Maps</code>.</b></div></li>
       <li><div><b>Apague do GPS o mapa oficial do Brasil.</b><span>O arquivo que começa com <code>BR0000</code>.</span></div></li>
       <li><div><b>Copie o mapa novo para <code>iGPSPORT\Maps</code>.</b><span>Leva uns 30 minutos.</span></div></li>
-      <li><div><b>Confira o MD5 do arquivo com o do site.</b><span>No Windows, abra o PowerShell (menu Iniciar, digite PowerShell) e rode o comando abaixo, trocando <code>E:</code> pela letra do GPS:<br><code>Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code><br>Compare o MD5 gerado com o do site. Se estiver diferente, copie o arquivo novamente.</span></div></li>
+      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<br><code>Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer o MD5 na coluna <code>Hash</code>. Compare com o MD5 do quadro de download, no topo desta página.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague o arquivo do GPS e copie de novo.</span></div></li>
       <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
