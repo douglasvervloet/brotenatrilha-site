@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="max-image-preview:large">
 <title>Mapas GPS para ciclistas | Brote na Trilha</title>
-<meta name="description" content="Mapas para aparelhos GPS de bicicleta, gerados do OpenStreetMap: Brasil inteiro para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500; por estado para iGS630, BSC300T e BSC300 (V1); em breve, para iGS630S (V2).">
+<meta name="description" content="Mapas para aparelhos GPS de bicicleta, gerados do OpenStreetMap: Brasil inteiro para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500; por estado para iGS630S, iGS630, BSC300T e BSC300 (V1 e V2).">
 <link rel="canonical" href="https://brotenatrilha.com.br/mapas/">
 <meta name="theme-color" content="#1f8448">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Brote na Trilha">
 <meta property="og:title" content="Mapas GPS para ciclistas | Brote na Trilha">
-<meta property="og:description" content="Mapas para aparelhos GPS de bicicleta, gerados do OpenStreetMap: Brasil inteiro para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500; por estado para iGS630, BSC300T e BSC300 (V1); em breve, para iGS630S (V2).">
+<meta property="og:description" content="Mapas para aparelhos GPS de bicicleta, gerados do OpenStreetMap: Brasil inteiro para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500; por estado para iGS630S, iGS630, BSC300T e BSC300 (V1 e V2).">
 <meta property="og:url" content="https://brotenatrilha.com.br/mapas/">
 <meta property="og:image" content="https://brotenatrilha.com.br/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
@@ -72,8 +72,6 @@
   .cartao.breve:hover .icone { background: #e3efe6; color: var(--verde); }
   .cartao .texto span.aparelhos { display: block; color: var(--texto); font-weight: 600; font-size: .92rem; margin-bottom: 2px; }
   .cartao .amostra { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--linha); margin: 8px 0 10px; }
-  .aparelhos + .selo-breve { margin: 6px 0 0; }      /* "em breve" embaixo dos aparelhos */
-  .selo-breve { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: rgba(232, 163, 61, .2); font-size: .75rem; font-weight: 700; vertical-align: 2px; }
   .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
@@ -92,8 +90,7 @@
   <h2 style="margin-top:0">iGPSPORT</h2>
   <div class="cartoes">
     <a class="cartao" href="igpsport-v3/"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Brasil inteiro (V3)</b><img class="amostra" src="amostra-v3.webp?v=2" width="576" height="324" loading="lazy" alt="Amostra do mapa V3: vegetação, lagoas e estradas."><span class="aparelhos">Aparelhos: BiNavi, BiNavi Air, iGS800 e BSC500</span></span></a>
-    <a class="cartao" href="igpsport-v2/"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Brasil por estado (V2)</b><img class="amostra" src="amostra-v2.webp?v=2" width="576" height="324" loading="lazy" alt="Amostra do mapa V2: lagoas, rios e estradas."><span class="aparelhos">Aparelhos: iGS630S</span><span class="selo-breve">em breve</span></span></a>
-    <a class="cartao" href="igpsport-v1/"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Brasil por estado (V1)</b><img class="amostra" src="amostra-v1.webp?v=2" width="576" height="324" loading="lazy" alt="Amostra do mapa V1: lagoas e estradas."><span class="aparelhos">Aparelhos: iGS630, BSC300T e BSC300</span></span></a>
+    <a class="cartao" href="igpsport-v1/"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Brasil por estado (V1 e V2)</b><img class="amostra" src="amostra-v1.webp?v=2" width="576" height="324" loading="lazy" alt="Amostra do mapa V1 e V2: lagoas e estradas."><span class="aparelhos">Aparelhos: iGS630S, iGS630, BSC300T e BSC300</span></span></a>
   </div>
   <p class="nota">Mapas não oficiais. Faça backup antes de trocar.</p>
 </main>

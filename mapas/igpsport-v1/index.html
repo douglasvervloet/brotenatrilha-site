@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapas por estado para iGPSPORT iGS630, BSC300T e BSC300 (V1) | Brote na Trilha</title>
-<meta name="description" content="Mapas por estado para iGPSPORT iGS630, BSC300T e BSC300 (família V1), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<title>Mapas por estado para iGPSPORT iGS630S, iGS630, BSC300T e BSC300 (V1 e V2) | Brote na Trilha</title>
+<meta name="description" content="Mapas por estado para iGPSPORT iGS630S, iGS630, BSC300T e BSC300 (famílias V1 e V2), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
 <link rel="canonical" href="https://brotenatrilha.com.br/mapas/igpsport-v1/">
 <meta name="theme-color" content="#1f8448">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Brote na Trilha">
-<meta property="og:title" content="Mapas por estado para iGPSPORT iGS630, BSC300T e BSC300 (V1) | Brote na Trilha">
-<meta property="og:description" content="Mapas por estado para iGPSPORT iGS630, BSC300T e BSC300 (família V1), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<meta property="og:title" content="Mapas por estado para iGPSPORT iGS630S, iGS630, BSC300T e BSC300 (V1 e V2) | Brote na Trilha">
+<meta property="og:description" content="Mapas por estado para iGPSPORT iGS630S, iGS630, BSC300T e BSC300 (famílias V1 e V2), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
 <meta property="og:url" content="https://brotenatrilha.com.br/mapas/igpsport-v1/">
 <meta property="og:image" content="https://brotenatrilha.com.br/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
@@ -90,8 +90,8 @@
 <header>
   <div class="miolo">
     <a href="../../">&larr; Brote na Trilha</a>
-    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Brasil por estado (V1)</h1>
-    <p>Aparelhos: <span class="aparelhos">iGS630, BSC300T e BSC300</span></p>
+    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Brasil por estado (V1 e V2)</h1>
+    <p>Aparelhos: <span class="aparelhos">iGS630S, iGS630, BSC300T e BSC300</span></p>
   </div>
 </header>
 <main class="miolo">
@@ -113,9 +113,9 @@
   <h2>Aparelhos</h2>
   <div class="painel">
     <div class="tabela-rolavel"><table>
+      <tr><td>iGS630S</td><td>Compatível; não testado</td></tr>
       <tr><td>iGS630, BSC300T, BSC300</td><td>Compatível; não testado</td></tr>
       <tr class="fora"><td>BiNavi, BiNavi Air, iGS800, BSC500</td><td>Use o <a href="../igpsport-v3/">mapa V3</a></td></tr>
-      <tr class="fora"><td>iGS630S</td><td>Use o <a href="../igpsport-v2/">mapa V2</a></td></tr>
     </table></div>
     <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
   </div>
@@ -141,7 +141,7 @@
       <li><div><b>Conecte o GPS no computador.</b></div></li>
       <li><div><b>Faça backup da pasta <code>iGPSPORT\Maps</code>.</b></div></li>
       <li><div><b>Descompacte o .zip.</b></div></li>
-      <li><div><b>Apague do GPS os mapas oficiais dos estados.</b><span>Mesmo código no início do nome (ex.: <code>BR2400</code> = ES). Não apague o <code>BR0000</code>.</span></div></li>
+      <li><div><b>Apague do GPS os mapas oficiais dos estados.</b><span>Mesmo código no início do nome (ex.: <code>BR2400</code> = ES). Não apague o <code>BR0000</code>. No iGS630S, não mexa na pasta <code>Router</code> (rotas).</span></div></li>
       <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code>.</b></div></li>
       <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer uma linha por estado, com o MD5 na coluna <code>Hash</code>. Compare cada um com o MD5 do mesmo estado em Estados e MD5, mais abaixo.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
       <li><div><b>Só se existir <code>map_md5_list.cfg</code> em <code>iGPSPORT\Maps</code> (alguns iGS630 antigos): atualize-o.</b><span class="sub">Antes, guarde uma cópia do <code>map_md5_list.cfg</code> original junto com o backup. Depois escolha o arquivo do GPS, baixe o novo e troque no GPS.</span><button type="button" class="botao botao-cfg" id="cfg-botao">Atualizar map_md5_list.cfg</button><input type="file" id="cfg-arquivo" accept=".cfg" hidden><span class="sub" id="cfg-aviso" role="status"></span></div></li>
@@ -155,7 +155,7 @@
   </div>
 
   <div class="aviso">
-    <b>Mapa não oficial</b>, sem suporte da iGPSPORT. Ainda não testado num iGS630, BSC300T ou BSC300. Para voltar, restaure o backup. Sem backup? Baixe o oficial no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">site da iGPSPORT</a> ou com o <a href="https://mapper-igpsport.asilent.dev/" target="_blank" rel="noopener">Mapper</a>.
+    <b>Mapa não oficial</b>, sem suporte da iGPSPORT. Ainda não testado num iGS630S, iGS630, BSC300T ou BSC300. Para voltar, restaure o backup. Sem backup? Baixe o oficial no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">site da iGPSPORT</a> ou com o <a href="https://mapper-igpsport.asilent.dev/" target="_blank" rel="noopener">Mapper</a>.
   </div>
 
   <p class="nota">Gerado com dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (© colaboradores do OpenStreetMap, ODbL), baixados da <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>. Baseado no projeto <a href="https://github.com/TKlerx/igpsport-map-updater" target="_blank" rel="noopener">TKlerx/igpsport-map-updater</a>, do GitHub.</p>

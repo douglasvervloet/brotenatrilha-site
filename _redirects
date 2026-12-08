@@ -11,6 +11,10 @@
 /mapas/igpsport/ /mapas/igpsport-v3/ 301
 /mapas/igpsport /mapas/igpsport-v3/ 301
 /mapas/igpsport/* /mapas/igpsport-v3/:splat 301
+# O V2 (iGS630S) juntou com o V1: a iGPSPORT usa o mesmo mapa nos dois
+/mapas/igpsport-v2/ /mapas/igpsport-v1/ 301
+/mapas/igpsport-v2 /mapas/igpsport-v1/ 301
+/mapas/igpsport-v2/* /mapas/igpsport-v1/ 301
 # Pedal cujo título do vídeo mudou depois de a página ir ao ar
 /pedais/2026-11-21-tentando-pedalar-no-trilho-no-trem/ /pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/ 301
 /pedais/2026-11-21-tentando-pedalar-no-trilho-no-trem /pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/ 301
