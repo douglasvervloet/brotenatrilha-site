@@ -57,7 +57,7 @@
   .numeros div { background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
   .numeros span { display: block; font-size: .8rem; color: var(--suave); }
   .numeros b { font-size: 1.3rem; }
-  .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }   /* auto-fit: os cartões ocupam a largura toda (dois = metade cada) */
   .cartao { display: block; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; text-decoration: none; }
   .cartao:hover { border-color: var(--verde); }
   .cartao b { font-size: 1.15rem; display: block; margin-bottom: 4px; }
