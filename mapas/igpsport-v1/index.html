@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Mapas por estado para iGPSPORT iGS630, BSC300T e BSC300 (V1) | Brote na Trilha</title>
 <meta name="description" content="Mapas por estado para iGPSPORT iGS630, BSC300T e BSC300 (família V1), gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
 <link rel="canonical" href="https://brotenatrilha.com.br/mapas/igpsport-v1/">
@@ -77,9 +76,10 @@
   ul.lista { margin: 0; padding-left: 20px; }
   ul.lista li { margin: 4px 0; }
   .aviso { border-left: 4px solid var(--ambar); padding: 10px 16px; background: var(--cartao); border-radius: 0 12px 12px 0; margin-top: 22px; }
-  .estados { columns: 3 170px; margin: 0; padding: 0; list-style: none; font-size: .92rem; }
+  .estados { columns: 2 280px; margin: 0; padding: 0; list-style: none; font-size: .92rem; }
   .estados li { break-inside: avoid; padding: 2px 0; }
   .estados code { color: var(--suave); }
+  .estados .md5 { display: block; font-family: ui-monospace, monospace; font-size: .8rem; color: var(--suave); overflow-wrap: anywhere; }
   .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
@@ -95,11 +95,19 @@
   </div>
 </header>
 <main class="miolo">
-  <!-- EM PREPARAÇÃO: quando o zip estiver no R2, trocar este painel pelo do download (nome, tamanho, data, botão data-arquivo, MD5/SHA-256),
-       tirar o noindex do cabeçalho e pôr a página no sitemap (gerar_pedais.py) -->
   <div class="painel">
     <b>27 mapas, um por estado, num .zip</b>
-    <p style="margin:8px 0 0">Em preparação.</p>
+    <div class="numeros">
+      <div class="nome"><span>Arquivo</span><b>mapas-igpsport-v1-20261208.zip</b></div>
+      <div><span>Tamanho</span><b>538 MB</b></div>
+      <div><span>Dados do OpenStreetMap de</span><b>06/12/2026</b></div>
+    </div>
+    <button type="button" class="botao" data-arquivo="mapas-igpsport-v1-20261208.zip">Baixar os mapas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+    <p class="situacao" role="status" aria-live="polite"></p>
+    <div class="hash">
+      MD5 do .zip<code>7d254898dbdd826ac3b75f66e149902f</code>
+      SHA-256 do .zip<code>19c2eac7e297dde6f577e0d18233c40555b15a21c884364b82272104117c8db7</code>
+    </div>
   </div>
 
   <h2>Aparelhos</h2>
@@ -135,15 +143,15 @@
       <li><div><b>Descompacte o .zip.</b></div></li>
       <li><div><b>Apague do GPS os mapas oficiais dos estados.</b><span>Mesmo código no início do nome (ex.: <code>BR2400</code> = ES). Não apague o <code>BR0000</code>.</span></div></li>
       <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code>.</b></div></li>
-      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer uma linha por estado, com o MD5 na coluna <code>Hash</code>. Compare cada um com o MD5 do mesmo estado aqui no site.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
+      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer uma linha por estado, com o MD5 na coluna <code>Hash</code>. Compare cada um com o MD5 do mesmo estado em Estados e MD5, mais abaixo.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
       <li><div><b>Só se existir <code>map_md5_list.cfg</code> em <code>iGPSPORT\Maps</code> (alguns iGS630 antigos): atualize-o.</b><span class="sub">Antes, guarde uma cópia do <code>map_md5_list.cfg</code> original junto com o backup. Depois escolha o arquivo do GPS, baixe o novo e troque no GPS.</span><button type="button" class="botao botao-cfg" id="cfg-botao">Atualizar map_md5_list.cfg</button><input type="file" id="cfg-arquivo" accept=".cfg" hidden><span class="sub" id="cfg-aviso" role="status"></span></div></li>
       <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
 
-  <h2>Códigos dos estados</h2>
+  <h2>Estados e MD5</h2>
   <div class="painel">
-    <ul class="estados"><li><code>BR0100</code> Distrito Federal</li><li><code>BR0200</code> Goiás</li><li><code>BR0300</code> Mato Grosso</li><li><code>BR0400</code> Mato Grosso do Sul</li><li><code>BR0500</code> Acre</li><li><code>BR0600</code> Amapá</li><li><code>BR0700</code> Amazonas</li><li><code>BR0800</code> Pará</li><li><code>BR0900</code> Rondônia</li><li><code>BR1000</code> Roraima</li><li><code>BR1100</code> Tocantins</li><li><code>BR1200</code> Alagoas</li><li><code>BR1300</code> Bahia</li><li><code>BR1400</code> Ceará</li><li><code>BR1500</code> Maranhão</li><li><code>BR1600</code> Paraíba</li><li><code>BR1700</code> Pernambuco</li><li><code>BR1800</code> Piauí</li><li><code>BR1900</code> Rio Grande do Norte</li><li><code>BR2000</code> Sergipe</li><li><code>BR2100</code> Paraná</li><li><code>BR2200</code> Rio Grande do Sul</li><li><code>BR2300</code> Santa Catarina</li><li><code>BR2400</code> Espírito Santo</li><li><code>BR2500</code> Minas Gerais</li><li><code>BR2600</code> Rio de Janeiro</li><li><code>BR2700</code> São Paulo</li></ul>
+    <ul class="estados"><li data-arquivo="BR01002612062B93FP00M00D.map" data-md5="f2ee261b59bcaecce7a60e98dfda55db"><code>BR0100</code> Distrito Federal<span class="md5">f2ee261b59bcaecce7a60e98dfda55db</span></li><li data-arquivo="BR02002612062843DO04N04O.map" data-md5="cc82fc743df47c97d41cf56580274a12"><code>BR0200</code> Goiás<span class="md5">cc82fc743df47c97d41cf56580274a12</span></li><li data-arquivo="BR030026120622T3AF07806Y.map" data-md5="820648dc2562f69930f35db83327246d"><code>BR0300</code> Mato Grosso<span class="md5">820648dc2562f69930f35db83327246d</span></li><li data-arquivo="BR04002612062503GS04L04O.map" data-md5="458549b0fc38fe654d89bdff8e6fc8da"><code>BR0400</code> Mato Grosso do Sul<span class="md5">458549b0fc38fe654d89bdff8e6fc8da</span></li><li data-arquivo="BR05002612061V03AA04N02L.map" data-md5="a30fc9927d4e41e8a7f4c87e840c013b"><code>BR0500</code> Acre<span class="md5">a30fc9927d4e41e8a7f4c87e840c013b</span></li><li data-arquivo="BR060026120627332T03J03R.map" data-md5="0c316850af433abf13fcf5acb110f326"><code>BR0600</code> Amapá<span class="md5">0c316850af433abf13fcf5acb110f326</span></li><li data-arquivo="BR07002612061V434D0B707N.map" data-md5="449d4bf43a3990cbb6b26eca540b010d"><code>BR0700</code> Amazonas<span class="md5">449d4bf43a3990cbb6b26eca540b010d</span></li><li data-arquivo="BR080026120624J34408707X.map" data-md5="d5a20bab0e5e6040742dd75019322508"><code>BR0800</code> Pará<span class="md5">d5a20bab0e5e6040742dd75019322508</span></li><li data-arquivo="BR09002612061ZJ3AU04G03O.map" data-md5="8e6f86717d17a3f0ce79cca611deec7f"><code>BR0900</code> Rondônia<span class="md5">8e6f86717d17a3f0ce79cca611deec7f</span></li><li data-arquivo="BR100026120620S32F03S04C.map" data-md5="d73f927bb5521cb2669ee68ec89bf4b1"><code>BR1000</code> Roraima<span class="md5">d73f927bb5521cb2669ee68ec89bf4b1</span></li><li data-arquivo="BR110026120629P39103705C.map" data-md5="b8f897ee2b702f408be22978904a1a8b"><code>BR1100</code> Tocantins<span class="md5">b8f897ee2b702f408be22978904a1a8b</span></li><li data-arquivo="BR12002612062HL3BD023017.map" data-md5="054e3332142aec4ae76f53a4f6c01b1f"><code>BR1200</code> Alagoas<span class="md5">054e3332142aec4ae76f53a4f6c01b1f</span></li><li data-arquivo="BR13002612062CC3B605Y06F.map" data-md5="43d632ccb5e01453b0ac5d2d3631e60f"><code>BR1300</code> Bahia<span class="md5">43d632ccb5e01453b0ac5d2d3631e60f</span></li><li data-arquivo="BR14002612062FL37E02R03D.map" data-md5="8efa7bbf059fdee00f84466c8685928f"><code>BR1400</code> Ceará<span class="md5">8efa7bbf059fdee00f84466c8685928f</span></li><li data-arquivo="BR15002612062AY36904H061.map" data-md5="e7dad4cde8c9e69ea3d44475b97ccf53"><code>BR1500</code> Maranhão<span class="md5">e7dad4cde8c9e69ea3d44475b97ccf53</span></li><li data-arquivo="BR16002612062H939L02O01G.map" data-md5="e9cd9c94b959df7abeb069dccad8934a"><code>BR1600</code> Paraíba<span class="md5">e9cd9c94b959df7abeb069dccad8934a</span></li><li data-arquivo="BR17002612062FM35207Q06Q.map" data-md5="dc8dcd892b7ec2f42f404770a4ee6b0f"><code>BR1700</code> Pernambuco<span class="md5">dc8dcd892b7ec2f42f404770a4ee6b0f</span></li><li data-arquivo="BR18002612062CO37E03L05C.map" data-md5="dad4a24695a58f8ea73e80b15b3cdc79"><code>BR1800</code> Piauí<span class="md5">dad4a24695a58f8ea73e80b15b3cdc79</span></li><li data-arquivo="BR19002612062HE383035024.map" data-md5="ff4a1538dd43a23598b739ea9d9ab097"><code>BR1900</code> Rio Grande do Norte<span class="md5">ff4a1538dd43a23598b739ea9d9ab097</span></li><li data-arquivo="BR20002612062HL3BT01901C.map" data-md5="d5035262dd68ce6ad89261b5a58f7a92"><code>BR2000</code> Sergipe<span class="md5">d5035262dd68ce6ad89261b5a58f7a92</span></li><li data-arquivo="BR21002612062793KE04A02X.map" data-md5="612b6c6f7235cdeb765b96ead29264d4"><code>BR2100</code> Paraná<span class="md5">612b6c6f7235cdeb765b96ead29264d4</span></li><li data-arquivo="BR220026120625C3NK055050.map" data-md5="e7f99b9cd23f1944a2f0b6fbede27ec8"><code>BR2200</code> Rio Grande do Sul<span class="md5">e7f99b9cd23f1944a2f0b6fbede27ec8</span></li><li data-arquivo="BR230026120627Q3MR03N02I.map" data-md5="2fcb2c09ea93c84b12b6fae519005620"><code>BR2300</code> Santa Catarina<span class="md5">2fcb2c09ea93c84b12b6fae519005620</span></li><li data-arquivo="BR24002612062FA3H901K02E.map" data-md5="35554d86f5b8483f57ec6ed1f2bea266"><code>BR2400</code> Espírito Santo<span class="md5">35554d86f5b8483f57ec6ed1f2bea266</span></li><li data-arquivo="BR250026120629I3EV07305T.map" data-md5="d491e629c7f810fbf28abe8088930806"><code>BR2500</code> Minas Gerais<span class="md5">d491e629c7f810fbf28abe8088930806</span></li><li data-arquivo="BR26002612062DE3J702P020.map" data-md5="7dd79467c5cdbe672fe38969aad05ed3"><code>BR2600</code> Rio de Janeiro<span class="md5">7dd79467c5cdbe672fe38969aad05ed3</span></li><li data-arquivo="BR27002612062873IJ05O03X.map" data-md5="14ec106524b36a1e5b27e3233dfdd13f"><code>BR2700</code> São Paulo<span class="md5">14ec106524b36a1e5b27e3233dfdd13f</span></li></ul>
   </div>
 
   <div class="aviso">
@@ -160,6 +168,54 @@
 </footer>
 <script>
   document.getElementById("ano").textContent = new Date().getFullYear();
+
+  // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
+  var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
+  var turnstileCarregado = null;
+  function passeTurnstile() {
+    if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok) {
+      var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true;
+      sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { ok(false); }; document.head.appendChild(sc);
+    });
+    return turnstileCarregado.then(function (carregou) {
+      if (!carregou) return "";
+      return new Promise(function (ok) {
+        var caixa = document.createElement("div"), feito = false;
+        caixa.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(caixa);
+        function fim(passe) {
+          if (feito) return; feito = true;
+          setTimeout(function () { try { turnstile.remove(id); } catch (x) { /* já saiu */ } caixa.remove(); }, 0);
+          ok(passe || "");
+        }
+        var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { fim(""); } });
+        setTimeout(function () { fim(""); }, 10000);
+      });
+    });
+  }
+
+  document.querySelectorAll("button[data-arquivo]").forEach(function (botao) {
+    var aviso = botao.nextElementSibling;
+    botao.addEventListener("click", function () {
+      botao.disabled = true; aviso.textContent = "Verificando o navegador…";
+      passeTurnstile().then(function (passe) {
+        if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
+        return fetch("/api/mapa", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ arquivo: botao.dataset.arquivo, t: passe }) });
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d.url) throw new Error(d.erro || "o servidor não respondeu");
+          aviso.textContent = "O download vai começar. O link vale por 6 horas, se precisar retomar.";
+          // conta o download como evento no GoatCounter (se o script dele carregou)
+          if (window.goatcounter && window.goatcounter.count)
+            window.goatcounter.count({ path: "download-" + botao.dataset.arquivo, title: "Download do mapa", event: true });
+          location.href = d.url;
+        });
+      }).catch(function (e) {
+        aviso.textContent = "Não deu para baixar: " + e.message + ".";
+      }).then(function () { botao.disabled = false; });
+    });
+  });
+
 
   // Atualiza o map_md5_list.cfg do GPS (alguns iGS630 antigos validam os mapas por ele), como o map_md5_cfg.py do
   // TKlerx/igpsport-map-updater: troca a linha de cada estado pela do mapa novo e acerta o MAP_NUM. Tudo no navegador.
