@@ -1,4 +1,4 @@
-// Download dos mapas para GPS (mapas/igpsport/), protegido contra robôs.
+// Download dos mapas para GPS (mapas/igpsport-v1/, -v2/, -v3/), protegido contra robôs.
 // POST /api/mapa (JSON {arquivo, t}): confere o Turnstile e o limite por endereço, conta o download no D1 ("downloads")
 // e devolve um link assinado /mapa/<arquivo>?e=<expira>&s=<assinatura>, que vale por algumas horas (functions/mapa/[arquivo].js
 // entrega o arquivo do R2, com retomada). O arquivo fica no R2 numa pasta de nome aleatório, que nunca aparece no site.

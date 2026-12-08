@@ -1,5 +1,5 @@
 # Envia para o R2 (bucket brotenatrilha-dados, servido em dados.brotenatrilha.com.br) um arquivo grande demais para o Git,
-# como os mapas para GPS (mapas/igpsport/). O arquivo vai antes como anexo de uma Release do repositório
+# como os mapas para GPS (mapas/igpsport-v3/ e afins). O arquivo vai antes como anexo de uma Release do repositório
 # (aceita até 2 GB); este workflow o baixa da Release, envia ao R2 (o aws divide em partes sozinho) e confere o tamanho.
 # Depois do envio, a Release pode ser apagada. Segredos: R2_ACCESS_KEY_ID e R2_SECRET_ACCESS_KEY. Roda só na mão, em "Actions".
 name: Enviar arquivo grande ao R2
