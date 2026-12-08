@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="max-image-preview:large">
+<title>Mapa do Brasil para iGPSPORT BiNavi | Brote na Trilha</title>
+<meta name="description" content="Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial (como o Contorno do Mestre Álvaro).">
+<link rel="canonical" href="https://brotenatrilha.com.br/ferramentas/mapas-igpsport/">
+<meta name="theme-color" content="#1f8448">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Brote na Trilha">
+<meta property="og:title" content="Mapa do Brasil para iGPSPORT BiNavi | Brote na Trilha">
+<meta property="og:description" content="Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<meta property="og:url" content="https://brotenatrilha.com.br/ferramentas/mapas-igpsport/">
+<meta property="og:image" content="https://brotenatrilha.com.br/ferramentas/mapas-igpsport/contorno-mestre-alvaro.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="629">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="../../favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icone-512.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Mapa do Brasil para iGPSPORT BiNavi", "url": "https://brotenatrilha.com.br/ferramentas/mapas-igpsport/", "inLanguage": "pt-BR", "description": "Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.", "isPartOf": {"@type": "WebSite", "name": "Brote na Trilha", "url": "https://brotenatrilha.com.br/"}}</script>
+<style>
+  :root { --verde: #1f8448; --verde-escuro: #176a39; --verde-fundo: #0f4a28; --ambar: #e8a33d; --fundo: #f6f3ea; --cartao: #fff; --texto: #1c2a22; --suave: #4d5e53; --linha: #dcd8c9; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #0f1a13; --cartao: #172a1e; --texto: #e9f0ea; --suave: #a9bbae; --linha: #284534; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; border-radius: 4px; }
+  .miolo { width: min(1080px, 100% - 32px); margin-inline: auto; }
+  header { background: linear-gradient(180deg, var(--verde), var(--verde-fundo)); color: #fff; padding: 18px 0 38px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; opacity: .9; }
+  header a:hover { opacity: 1; text-decoration: underline; }
+  h1 { margin: 22px 0 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.5px; }
+  header h1 { display: flex; align-items: center; gap: 14px; }
+  header h1 .icone { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .16); color: #fff; }
+  header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
+  main { padding: 30px 0 56px; }
+  h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .numeros div { background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
+  .numeros span { display: block; font-size: .8rem; color: var(--suave); }
+  .numeros b { font-size: 1.1rem; overflow-wrap: anywhere; }
+  .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
+  .hash code { display: block; font-size: .82rem; color: var(--texto); word-break: break-all; background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 2px 0 8px; }
+  .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
+  .botao:hover { background: var(--verde-escuro); }
+  .botao svg { width: 18px; height: 18px; flex: none; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linha); }
+  figcaption { color: var(--suave); font-size: .9rem; margin-top: 8px; }
+  .passos { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+  .passos li { counter-increment: p; display: flex; gap: 14px; align-items: flex-start; }
+  .passos li::before { content: counter(p); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 800; }
+  .passos b { display: block; }
+  .passos span { color: var(--suave); font-size: .95rem; }
+  .passos code, .painel code { font-size: .88rem; }
+  .tabela-rolavel { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--linha); text-align: left; }
+  th { font-size: .85rem; color: var(--suave); }
+  tr.fora td { color: var(--suave); }
+  ul.lista { margin: 0; padding-left: 20px; }
+  ul.lista li { margin: 4px 0; }
+  .aviso { border-left: 4px solid var(--ambar); padding: 10px 16px; background: var(--cartao); border-radius: 0 12px 12px 0; margin-top: 22px; }
+  .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
+  footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
+  footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  footer a { color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="miolo">
+    <a href="../../">&larr; Brote na Trilha</a>
+    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Mapa do Brasil para iGPSPORT</h1>
+    <p>Para BiNavi, BiNavi Air, iGS800 e BSC500: o Brasil inteiro, do OpenStreetMap, com as rodovias que faltam no mapa oficial.</p>
+  </div>
+</header>
+<main class="miolo">
+  <div class="painel">
+    <b>Brasil (BR00)</b>
+    <div class="numeros">
+      <div><span>Arquivo</span><b>BR00002612061UZ32A0TB0RI.map</b></div>
+      <div><span>Tamanho</span><b>1,33 GB</b></div>
+      <div><span>Dados do OpenStreetMap de</span><b>06/12/2026</b></div>
+    </div>
+    <a class="botao" href="https://dados.brotenatrilha.com.br/mapas/igpsport/BR00002612061UZ32A0TB0RI.map">Baixar o mapa<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+    <div class="hash">
+      MD5<code>e71845e48c11daeb0b8a53f5ef16782f</code>
+      SHA-256<code>6a55becc4c6b6cb6af52cc007a805019d751583749f018146cea6e9fec6de590</code>
+    </div>
+  </div>
+
+  <h2>O que muda em relação ao oficial</h2>
+  <div class="painel">
+    <figure>
+      <picture>
+        <source srcset="contorno-mestre-alvaro.webp" type="image/webp">
+        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" loading="lazy" alt="Serra (ES), mesmo trecho nos dois mapas: à esquerda o oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno (BR-101) destacado em vermelho cortando o centro da imagem.">
+      </picture>
+      <figcaption>Serra (ES): à esquerda o mapa oficial (20/06/2026), à direita este, com o que não existe no oficial destacado em vermelho: o Contorno do Mestre Álvaro (BR-101, aberto em dezembro de 2023).</figcaption>
+    </figure>
+    <ul class="lista" style="margin-top:16px">
+      <li><b>Rodovias expressas:</b> o mapa oficial deixa de fora todas as vias marcadas como <code>motorway</code> no OpenStreetMap, como o Contorno do Mestre Álvaro, a Avenida Brasil, a Ponte Rio–Niterói e trechos da BR-101 e da Régis Bittencourt. Aqui elas entram, desenhadas como rodovia principal.</li>
+      <li><b>Dados mais novos:</b> do OpenStreetMap de dezembro de 2026, contra junho de 2026 no oficial.</li>
+      <li><b>Nomes de bairros</b> e alguns detalhes a mais; o resto (ruas, trilhas, matas, rios e pontos de interesse) segue o mesmo padrão do oficial.</li>
+    </ul>
+  </div>
+
+  <h2>Aparelhos compatíveis</h2>
+  <div class="painel">
+    <p style="margin:0 0 10px">Serve nos aparelhos que usam o mesmo pacote de mapas oficial da iGPSPORT (o <code>BR00.zip</code> da página de mapas de cada um):</p>
+    <div class="tabela-rolavel"><table>
+      <tr><th>Aparelho</th><th>Situação</th></tr>
+      <tr><td>BiNavi Air</td><td>Testado (firmware V1.09.001)</td></tr>
+      <tr><td>BiNavi</td><td>Mesmo formato, não testado</td></tr>
+      <tr><td>iGS800</td><td>Mesmo formato, não testado</td></tr>
+      <tr><td>BSC500</td><td>Mesmo formato, não testado</td></tr>
+      <tr class="fora"><td>BiNavi Ultra</td><td>Não serve: usa outro formato de mapa</td></tr>
+      <tr class="fora"><td>iGS630S</td><td>Não serve: usa mapas por estado, em outro formato</td></tr>
+      <tr class="fora"><td>iGS630, BSC300 e BSC300T</td><td>Não serve: usam outro formato de mapa</td></tr>
+      <tr class="fora"><td>iGS620</td><td>Não serve: usa outro formato de mapa</td></tr>
+    </table></div>
+  </div>
+
+  <h2>Como instalar</h2>
+  <div class="painel">
+    <ol class="passos">
+      <li><div><b>Ligue o GPS no computador</b><span>Ele aparece como uma unidade de disco.</span></div></li>
+      <li><div><b>Guarde o mapa oficial</b><span>Copie para o computador o mapa principal que está em <code>iGPSPORT\Maps</code> (o <code>BR00…map</code> maior, sem C nem A0 no nome). O GPS vai apagá-lo, e com essa cópia você volta ao oficial quando quiser.</span></div></li>
+      <li><div><b>Copie o arquivo para <code>iGPSPORT\Maps</code></b><span>Não apague nada: as curvas de nível (<code>BR0000C.map</code>), a visão geral (<code>BR00A0…map</code>) e as rotas (<code>Router</code>) continuam as oficiais. A cópia é lenta (cerca de 30 minutos).</span></div></li>
+      <li><div><b>Confira a cópia</b><span>No PowerShell: <code>Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code> (troque o E: pela letra do GPS). O resultado tem que ser igual ao MD5 acima.</span></div></li>
+      <li><div><b>Desconecte e ligue o GPS</b><span>Ao ligar, ele apaga sozinho o mapa BR00 mais antigo (o oficial) e passa a usar este.</span></div></li>
+    </ol>
+  </div>
+
+  <div class="aviso">
+    <b>Mapa não oficial, use por sua conta.</b> Não é da iGPSPORT nem tem suporte dela. Testado só no BiNavi Air: nos outros compatíveis, teste antes de sair para pedalar.
+    A navegação continua usando as rotas oficiais, que não conhecem as rodovias novas: o mapa mostra a estrada, mas a rota calculada pode não passar por ela.
+    Para voltar ao oficial, copie de volta o mapa que você guardou no passo 2 (ou baixe o pacote do Brasil no site da iGPSPORT).
+    Se a conexão USB cair durante a cópia, o arquivo pode chegar corrompido: confira sempre o MD5.
+  </div>
+
+  <p class="nota">Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>, sob a licença ODbL; extrato do Brasil da <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>. Gerado com o osmosis e o Mapsforge map-writer. iGPSPORT, BiNavi e BiNavi Air são marcas da iGPSPORT.</p>
+</main>
+<footer>
+  <div class="miolo">
+    <span>© <span id="ano">2026</span> Brote na Trilha</span>
+    <span><a href="../../privacidade/">Política de privacidade</a> · <a href="../../">Voltar ao site</a></span>
+  </div>
+</footer>
+<script>
+  document.getElementById("ano").textContent = new Date().getFullYear();
+</script>
+<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
