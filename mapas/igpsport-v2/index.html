@@ -63,6 +63,9 @@
   .passos b { display: block; }
   .passos span { color: var(--suave); font-size: .95rem; }
   .passos .sub { display: block; color: var(--suave); font-size: .95rem; margin-top: 4px; }
+  .passos li > div { min-width: 0; }      /* deixa o texto quebrar no celular em vez de alargar a página */
+  .passos code { overflow-wrap: anywhere; }
+  .passos code.comando { display: block; margin-top: 4px; padding: 6px 10px; border-radius: 8px; background: var(--fundo); color: var(--texto); word-break: break-all; }
   .passos code, .painel code { font-size: .88rem; }
   .tabela-rolavel { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; }
@@ -131,7 +134,7 @@
       <li><div><b>Descompacte o .zip.</b></div></li>
       <li><div><b>Apague do GPS os mapas oficiais dos estados.</b><span>Mesmo código no início do nome (ex.: <code>BR2400</code> = ES). Não apague o <code>BR0000</code>. Não mexa na pasta <code>Router</code> (rotas).</span></div></li>
       <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code>.</b></div></li>
-      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<br><code>Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer uma linha por estado, com o MD5 na coluna <code>Hash</code>. Compare cada um com o MD5 do mesmo estado aqui no site.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
+      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer uma linha por estado, com o MD5 na coluna <code>Hash</code>. Compare cada um com o MD5 do mesmo estado aqui no site.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
       <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
