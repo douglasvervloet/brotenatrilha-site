@@ -16,9 +16,9 @@ SITE = "https://brotenatrilha.com.br"
 ANO = datetime.date.today().year
 # o menu: (página, endereço, rótulo); "pedais" vale para tudo debaixo de /pedais/ (pedais, cidades, mapa, anos)
 MENU = [("videos", "/#videos", "Vídeos"), ("pedais", "/pedais/", "Pedais"),       # Subidas fica dentro de Pedais (decisão do usuário)
-        ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("mapas", "/mapas/", "Mapas GPS"), ("analises", "/analises/", "Análises"),
+        ("analises", "/analises/", "Análises"), ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("mapas", "/mapas/", "Mapas GPS"),
         ("ferramentas", "/ferramentas/", "Ferramentas"), ("sobre", "/sobre/", "Sobre")]
-RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/planejar-pedal/", "Planejar pedal"), ("/mapas/", "Mapas GPS"), ("/analises/", "Análises"),
+RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/analises/", "Análises"), ("/planejar-pedal/", "Planejar pedal"), ("/mapas/", "Mapas GPS"),
                 ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"),
                 ("https://www.youtube.com/@BroteNaTrilha", "Canal no YouTube")]
 
