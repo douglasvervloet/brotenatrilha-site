@@ -400,11 +400,11 @@
       <h2 class="titulo">Playlists</h2>
       <p class="lead">Os vídeos do canal separados por assunto. Escolha uma e assista aqui mesmo.</p>
       <div class="escolha" role="group" aria-label="Escolha uma playlist">
-        <button class="chip" type="button" data-lista="PLEWtj7-TH0v4" aria-pressed="true">Grande Vitória</button>
-        <button class="chip" type="button" data-lista="PLIGmJYHhgisg" aria-pressed="false">Eventos</button>
-        <button class="chip" type="button" data-lista="PLJ6ffg4cVGAU" aria-pressed="false">Pelo Espírito Santo</button>
-        <button class="chip" type="button" data-lista="PLOHdygxxt5OA" aria-pressed="false">Análises</button>
-        <button class="chip" type="button" data-lista="PLYHTgWKh1DvA" aria-pressed="false">Cachoeiras</button>
+        <button class="chip" type="button" data-lista="PLEWtj7-TH0v4" data-versao="ZxnDwo0Sn6k" aria-pressed="true">Grande Vitória</button>
+        <button class="chip" type="button" data-lista="PLIGmJYHhgisg" data-versao="mFnyB5BJN98" aria-pressed="false">Eventos</button>
+        <button class="chip" type="button" data-lista="PLJ6ffg4cVGAU" data-versao="zVjIx-x7Thg" aria-pressed="false">Pelo Espírito Santo</button>
+        <button class="chip" type="button" data-lista="PLOHdygxxt5OA" data-versao="qjft8-I4z9s" aria-pressed="false">Análises</button>
+        <button class="chip" type="button" data-lista="PLYHTgWKh1DvA" data-versao="ltleUn-8I04" aria-pressed="false">Cachoeiras</button>
       </div>
       <div class="player facade" id="player-playlist" data-src="https://www.youtube-nocookie.com/embed/videoseries?list=PLEWtj7-TH0v4" data-titulo="Playlist do Brote na Trilha">
         <button type="button" class="tocar" aria-label="Tocar a playlist"><span class="seta"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="rotulo">Tocar a playlist Grande Vitória</span></button>
@@ -529,7 +529,8 @@
   if (idUltimo) fundoDoPlayer(document.querySelector("#player-ultimos .tocar"), "pedais/capas/" + idUltimo + ".webp");
 
   // Escolher uma playlist troca o que o player mostra e o link "Abrir no YouTube"
-  fundoDoPlayer(document.querySelector("#player-playlist .tocar"), "capas-playlists/" + document.querySelector(".chip[aria-pressed=true]").dataset.lista + ".webp");
+  const capaDaLista = (b) => "capas-playlists/" + b.dataset.lista + ".webp?v=" + (b.dataset.versao || "");      // ?v= muda quando a capa muda (cache de 7 dias)
+  fundoDoPlayer(document.querySelector("#player-playlist .tocar"), capaDaLista(document.querySelector(".chip[aria-pressed=true]")));
   const botoes = document.querySelectorAll(".chip");
   const player = document.getElementById("player-playlist");
   const abrir = document.getElementById("abrir-playlist");
@@ -542,7 +543,7 @@
       if (iframe) iframe.src = player.dataset.src;                       // o player já está aberto: troca a lista
       else {
         player.querySelector(".rotulo").textContent = "Tocar a playlist " + botao.textContent;
-        fundoDoPlayer(player.querySelector(".tocar"), "capas-playlists/" + lista + ".webp");      // a capa do vídeo mais novo da playlist escolhida
+        fundoDoPlayer(player.querySelector(".tocar"), capaDaLista(botao));      // a capa do vídeo mais novo da playlist escolhida
       }
       abrir.href = "https://www.youtube.com/playlist?list=" + lista;
     });

@@ -2,6 +2,8 @@
 
 As playlists vêm do próprio index.html (os botões com data-lista). O vídeo mais novo é o de data de publicação mais recente no feed público da playlist
 (sem chave de API). A página inicial usa a imagem de fundo do player antes de o visitante tocar, sem pedir nada ao YouTube.
+O id do vídeo vai no botão (data-versao) e entra no endereço da capa (?v=): a capa fica 7 dias em cache (_headers), então sem
+isso a Cloudflare seguia mostrando a capa antiga depois de um vídeo novo (achado em 08/12/2026).
 
 Uso:  python ferramentas/gerar_capas_playlists.py [index.html] [PASTA_DE_SAIDA]        (precisa do Pillow)
 """
@@ -62,15 +64,23 @@ def main():
     listas = re.findall(r'data-lista="([^"]+)"', open(home, encoding="utf-8").read())
     os.makedirs(saida, exist_ok=True)
     feitas = 0
+    versoes = {}
     for lista in dict.fromkeys(listas):
         try:
             video, data = video_mais_novo(lista)
             capa_16_9(video).save(os.path.join(saida, f"{lista}.webp"), "WEBP", quality=80, method=6)
+            versoes[lista] = video
             feitas += 1
             print(f"  playlist {lista}: capa do vídeo {video} ({data[:10]})")
         except Exception as erro:                      # sem a capa nova, fica a que já existe (ou o fundo liso)
             print(f"  playlist {lista}: sem capa nova - {erro}")
     print(f"  capas das playlists: {feitas} de {len(set(listas))}")
+    # o id do vídeo da capa em cada botão (data-versao), para o endereço da capa mudar quando ela muda
+    doc = open(home, encoding="utf-8").read()
+    for lista, video in versoes.items():
+        doc = re.sub(r'data-lista="' + re.escape(lista) + r'"(?: data-versao="[^"]*")?',
+                     lambda m, lista=lista, video=video: f'data-lista="{lista}" data-versao="{video}"', doc)
+    open(home, "w", encoding="utf-8", newline="").write(doc)
     return 0
 
 
