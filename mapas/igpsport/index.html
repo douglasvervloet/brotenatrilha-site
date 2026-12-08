@@ -83,7 +83,7 @@
   <div class="miolo">
     <a href="../../">&larr; Brote na Trilha</a>
     <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Mapa do Brasil para iGPSPORT</h1>
-    <p>Para BiNavi, BiNavi Air, iGS800 e BSC500: o Brasil inteiro, do OpenStreetMap, com as rodovias que faltam no mapa oficial.</p>
+    <p>BiNavi, BiNavi Air, iGS800 e BSC500. Gerado do OpenStreetMap.</p>
   </div>
 </header>
 <main class="miolo">
@@ -102,57 +102,49 @@
     </div>
   </div>
 
-  <h2>O que muda em relação ao oficial</h2>
+  <h2>O que muda</h2>
   <div class="painel">
     <figure>
       <picture>
         <source srcset="contorno-mestre-alvaro.webp" type="image/webp">
-        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" loading="lazy" alt="Serra (ES), mesmo trecho nos dois mapas: à esquerda o oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno (BR-101) destacado em vermelho cortando o centro da imagem.">
+        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" loading="lazy" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
       </picture>
-      <figcaption>Serra (ES): à esquerda o mapa oficial (20/06/2026), à direita este, com o que não existe no oficial destacado em vermelho: o Contorno do Mestre Álvaro (BR-101, aberto em dezembro de 2023).</figcaption>
+      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
     </figure>
     <ul class="lista" style="margin-top:16px">
-      <li><b>Rodovias expressas:</b> o mapa oficial deixa de fora todas as vias marcadas como <code>motorway</code> no OpenStreetMap, como o Contorno do Mestre Álvaro, a Avenida Brasil, a Ponte Rio–Niterói e trechos da BR-101 e da Régis Bittencourt. Aqui elas entram, desenhadas como rodovia principal.</li>
-      <li><b>Dados mais novos:</b> do OpenStreetMap de dezembro de 2026, contra junho de 2026 no oficial.</li>
-      <li><b>Nomes de bairros</b> e alguns detalhes a mais; o resto (ruas, trilhas, matas, rios e pontos de interesse) segue o mesmo padrão do oficial.</li>
+      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…).</li>
+      <li>Dados de dezembro de 2026 (oficial: junho de 2026).</li>
     </ul>
   </div>
 
-  <h2>Aparelhos compatíveis</h2>
+  <h2>Aparelhos</h2>
   <div class="painel">
-    <p style="margin:0 0 10px">Serve nos aparelhos que usam o mesmo pacote de mapas oficial da iGPSPORT (o <code>BR00.zip</code> da página de mapas de cada um):</p>
     <div class="tabela-rolavel"><table>
-      <tr><th>Aparelho</th><th>Situação</th></tr>
-      <tr><td>BiNavi Air</td><td>Testado (firmware V1.09.001)</td></tr>
-      <tr><td>BiNavi</td><td>Mesmo formato, não testado</td></tr>
-      <tr><td>iGS800</td><td>Mesmo formato, não testado</td></tr>
-      <tr><td>BSC500</td><td>Mesmo formato, não testado</td></tr>
-      <tr class="fora"><td>BiNavi Ultra</td><td>Não serve: usa outro formato de mapa</td></tr>
-      <tr class="fora"><td>iGS630S</td><td>Não serve: usa mapas por estado (V2), em preparação aqui</td></tr>
-      <tr class="fora"><td>iGS630, BSC300 e BSC300T</td><td>Não serve: usam mapas por estado (V1), em preparação aqui</td></tr>
+      <tr><td>BiNavi Air</td><td>Testado</td></tr>
+      <tr><td>BiNavi, iGS800, BSC500</td><td>Não testado</td></tr>
+      <tr class="fora"><td>iGS630S</td><td>Use o mapa por estado (V2)</td></tr>
+      <tr class="fora"><td>iGS630, BSC300, BSC300T</td><td>Use o mapa por estado (V1)</td></tr>
+      <tr class="fora"><td>BiNavi Ultra</td><td>Não compatível</td></tr>
     </table></div>
-    <p class="nota" style="margin:10px 0 0">Na dúvida sobre qual é o seu modelo, veja as fotos de todos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">Suporte do Produto da iGPSPORT</a>.</p>
+    <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
   </div>
 
   <h2>Como instalar</h2>
   <div class="painel">
     <ol class="passos">
-      <li><div><b>Ligue o GPS no computador</b><span>Ele aparece como uma unidade de disco.</span></div></li>
-      <li><div><b>Guarde o mapa oficial</b><span>Copie para o computador o mapa principal que está em <code>iGPSPORT\Maps</code> (o <code>BR00…map</code> maior, sem C nem A0 no nome). O GPS vai apagá-lo, e com essa cópia você volta ao oficial quando quiser.</span></div></li>
-      <li><div><b>Copie o arquivo para <code>iGPSPORT\Maps</code></b><span>Não apague nada: as curvas de nível (<code>BR0000C.map</code>), a visão geral (<code>BR00A0…map</code>) e as rotas (<code>Router</code>) continuam as oficiais. A cópia é lenta (cerca de 30 minutos).</span></div></li>
-      <li><div><b>Confira a cópia</b><span>No PowerShell: <code>Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code> (troque o E: pela letra do GPS). O resultado tem que ser igual ao MD5 acima.</span></div></li>
-      <li><div><b>Desconecte e ligue o GPS</b><span>Ao ligar, ele apaga sozinho o mapa BR00 mais antigo (o oficial) e passa a usar este.</span></div></li>
+      <li><div><b>Conecte o GPS no computador.</b></div></li>
+      <li><div><b>Faça backup da pasta <code>iGPSPORT\Maps</code>.</b></div></li>
+      <li><div><b>Copie o mapa para <code>iGPSPORT\Maps</code>.</b><span>Não apague nada. Leva uns 30 minutos.</span></div></li>
+      <li><div><b>Confira o MD5.</b><span><code>Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code></span></div></li>
+      <li><div><b>Reinicie o GPS.</b><span>Ele apaga sozinho o mapa oficial antigo.</span></div></li>
     </ol>
   </div>
 
   <div class="aviso">
-    <b>Mapa não oficial, use por sua conta.</b> Não é da iGPSPORT nem tem suporte dela. Testado só no BiNavi Air: nos outros compatíveis, teste antes de sair para pedalar.
-    A navegação continua usando as rotas oficiais, que não conhecem as rodovias novas: o mapa mostra a estrada, mas a rota calculada pode não passar por ela.
-    Para voltar ao oficial, copie de volta o mapa que você guardou no passo 2 (ou baixe o pacote do Brasil no site da iGPSPORT).
-    Se a conexão USB cair durante a cópia, o arquivo pode chegar corrompido: confira sempre o MD5.
+    <b>Mapa não oficial</b>, sem suporte da iGPSPORT. As rotas continuam as oficiais. Para voltar, restaure o backup.
   </div>
 
-  <p class="nota">Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>, sob a licença ODbL; extrato do Brasil da <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>. Gerado com o osmosis e o Mapsforge map-writer. iGPSPORT, BiNavi e BiNavi Air são marcas da iGPSPORT.</p>
+  <p class="nota">Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> (ODbL), via <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>.</p>
 </main>
 <footer>
   <div class="miolo">

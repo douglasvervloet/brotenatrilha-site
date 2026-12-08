@@ -85,61 +85,56 @@
   <div class="miolo">
     <a href="../../">&larr; Brote na Trilha</a>
     <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Mapas por estado para iGPSPORT (V2)</h1>
-    <p>Para o iGS630S: o Brasil em 27 mapas, um por estado, do OpenStreetMap, com rios e córregos e as rodovias que faltam no mapa oficial.</p>
+    <p>iGS630S. Gerado do OpenStreetMap.</p>
   </div>
 </header>
 <main class="miolo">
   <!-- EM PREPARAÇÃO: quando o zip estiver no R2, trocar este painel pelo do download (nome, tamanho, data, botão data-arquivo, MD5/SHA-256),
-       tirar o noindex do cabeçalho, pôr a página no sitemap (gerar_pedais.py) e ligar o quadro em /mapas/ -->
+       tirar o noindex do cabeçalho e pôr a página no sitemap (gerar_pedais.py) -->
   <div class="painel">
-    <b>Brasil, um mapa por estado (27 arquivos num .zip)</b>
-    <p style="margin:8px 0 0">Em preparação: os mapas estão sendo gerados. Esta página ganha o botão de download quando eles estiverem prontos e conferidos.</p>
+    <b>27 mapas, um por estado, num .zip</b>
+    <p style="margin:8px 0 0">Em preparação.</p>
   </div>
 
-  <h2>O que tem no mapa</h2>
+  <h2>O que tem</h2>
   <div class="painel">
-    <ul class="lista"><li><b>Vias:</b> rodovias, ruas, estradas de terra, trilhas e ciclovias, com o nome de cada via.</li><li><b>Rodovias expressas:</b> as vias marcadas como <code>motorway</code> no OpenStreetMap, que o mapa oficial deixa de fora, entram como rodovia principal.</li><li><b>Água:</b> lagos, lagoas, represas e o litoral, e também <b>rios, canais e córregos</b>, que o mapa oficial não tem.</li><li><b>Dados mais novos</b> que os do mapa oficial (abril de 2026). Sem pontos de interesse, como no oficial.</li></ul>
+    <ul class="lista"><li>Vias, lagos e litoral, como o oficial.</li><li>Rios, canais e córregos.</li><li>Rodovias expressas que o oficial não tem.</li><li>Dados mais novos que o oficial (abril de 2026).</li></ul>
   </div>
 
-  <h2>Aparelhos compatíveis</h2>
+  <h2>Aparelhos</h2>
   <div class="painel">
     <div class="tabela-rolavel"><table>
-      <tr><th>Aparelho</th><th>Situação</th></tr>
-      <tr><td>iGS630S</td><td>Mesmo formato do oficial; mapas com rios deste tipo já usados num iGS630S</td></tr>
-      <tr class="fora"><td>iGS630, BSC300 e BSC300T</td><td>Use o <a href="../igpsport-v1/">mapa V1</a>, sem rios em linha</td></tr>
-      <tr class="fora"><td>BiNavi, BiNavi Air, iGS800 e BSC500</td><td>Não serve: use o <a href="../igpsport/">mapa do Brasil V3</a></td></tr>
-      <tr class="fora"><td>BiNavi Ultra</td><td>Não serve: usa outro formato de mapa</td></tr>
+      <tr><td>iGS630S</td><td>Não testado</td></tr>
+      <tr class="fora"><td>iGS630, BSC300, BSC300T</td><td>Use o <a href="../igpsport-v1/">mapa V1</a></td></tr>
+      <tr class="fora"><td>BiNavi, BiNavi Air, iGS800, BSC500</td><td>Use o <a href="../igpsport/">mapa V3</a></td></tr>
+      <tr class="fora"><td>BiNavi Ultra</td><td>Não compatível</td></tr>
     </table></div>
-    <p class="nota" style="margin:10px 0 0">Na dúvida sobre qual é o seu modelo, veja as fotos de todos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">Suporte do Produto da iGPSPORT</a>.</p>
-  </div>
-
-  <h2>Os estados</h2>
-  <div class="painel">
-    <p style="margin:0 0 10px">O nome de cada mapa começa pelo código do estado, igual ao do mapa oficial (ex.: <code>BR2400…map</code> é o Espírito Santo):</p>
-    <ul class="estados"><li><code>BR0100</code> Distrito Federal</li><li><code>BR0200</code> Goiás</li><li><code>BR0300</code> Mato Grosso</li><li><code>BR0400</code> Mato Grosso do Sul</li><li><code>BR0500</code> Acre</li><li><code>BR0600</code> Amapá</li><li><code>BR0700</code> Amazonas</li><li><code>BR0800</code> Pará</li><li><code>BR0900</code> Rondônia</li><li><code>BR1000</code> Roraima</li><li><code>BR1100</code> Tocantins</li><li><code>BR1200</code> Alagoas</li><li><code>BR1300</code> Bahia</li><li><code>BR1400</code> Ceará</li><li><code>BR1500</code> Maranhão</li><li><code>BR1600</code> Paraíba</li><li><code>BR1700</code> Pernambuco</li><li><code>BR1800</code> Piauí</li><li><code>BR1900</code> Rio Grande do Norte</li><li><code>BR2000</code> Sergipe</li><li><code>BR2100</code> Paraná</li><li><code>BR2200</code> Rio Grande do Sul</li><li><code>BR2300</code> Santa Catarina</li><li><code>BR2400</code> Espírito Santo</li><li><code>BR2500</code> Minas Gerais</li><li><code>BR2600</code> Rio de Janeiro</li><li><code>BR2700</code> São Paulo</li></ul>
+    <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
   </div>
 
   <h2>Como instalar</h2>
   <div class="painel">
     <ol class="passos">
-      <li><div><b>Ligue o GPS no computador</b><span>Ele aparece como uma unidade de disco.</span></div></li>
-      <li><div><b>Guarde os mapas oficiais</b><span>Copie para o computador a pasta <code>iGPSPORT\Maps</code> inteira. Com essa cópia você volta ao oficial quando quiser.</span></div></li>
-      <li><div><b>Descompacte o .zip no computador</b><span>Saem os 27 mapas (<code>BR0100…map</code> a <code>BR2700…map</code>) e o <code>MD5.txt</code>.</span></div></li>
-      <li><div><b>Apague os mapas oficiais dos estados que vai trocar</b><span>Em <code>iGPSPORT\Maps</code>, apague o <code>.map</code> de cada estado que vai trocar (o que começa pelo mesmo código, ex.: <code>BR2400</code>). Não apague o <code>BR0000…map</code>: é a visão geral do Brasil. Não mexa na pasta <code>Router</code>: são as rotas oficiais, que o aparelho continua usando.</span></div></li>
-      <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code></b><span>Todos os 27 ou só os estados que você usa, conforme o espaço livre no aparelho.</span></div></li>
-      <li><div><b>Confira a cópia</b><span>No PowerShell: <code>Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code> (troque o E: pela letra do GPS). Cada resultado tem que ser igual ao do <code>MD5.txt</code>.</span></div></li>
-      <li><div><b>Desconecte e ligue o GPS</b></div></li>
+      <li><div><b>Conecte o GPS no computador.</b></div></li>
+      <li><div><b>Faça backup da pasta <code>iGPSPORT\Maps</code>.</b></div></li>
+      <li><div><b>Descompacte o .zip.</b></div></li>
+      <li><div><b>Apague do GPS os mapas oficiais dos estados que vai trocar.</b><span>Mesmo código no início do nome (ex.: <code>BR2400</code> = ES). Não apague o <code>BR0000</code>. Não mexa na pasta <code>Router</code> (rotas).</span></div></li>
+      <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code>.</b><span>Todos ou só os estados que usa.</span></div></li>
+      <li><div><b>Confira o MD5</b> com o <code>MD5.txt</code>.<span><code>Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span></div></li>
+      <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
 
-  <div class="aviso">
-    <b>Mapa não oficial, use por sua conta.</b> Não é da iGPSPORT nem tem suporte dela, e ainda não foi testado num iGS630S: teste antes de sair para pedalar.
-    A navegação continua usando as rotas oficiais, que não conhecem as rodovias novas: o mapa mostra a estrada, mas a rota calculada pode não passar por ela.
-    Para voltar ao oficial, copie de volta a pasta que você guardou no passo 2 (ou baixe os mapas no site da iGPSPORT).
-    Se a conexão USB cair durante a cópia, o arquivo pode chegar corrompido: confira sempre o MD5.
+  <h2>Códigos dos estados</h2>
+  <div class="painel">
+    <ul class="estados"><li><code>BR0100</code> Distrito Federal</li><li><code>BR0200</code> Goiás</li><li><code>BR0300</code> Mato Grosso</li><li><code>BR0400</code> Mato Grosso do Sul</li><li><code>BR0500</code> Acre</li><li><code>BR0600</code> Amapá</li><li><code>BR0700</code> Amazonas</li><li><code>BR0800</code> Pará</li><li><code>BR0900</code> Rondônia</li><li><code>BR1000</code> Roraima</li><li><code>BR1100</code> Tocantins</li><li><code>BR1200</code> Alagoas</li><li><code>BR1300</code> Bahia</li><li><code>BR1400</code> Ceará</li><li><code>BR1500</code> Maranhão</li><li><code>BR1600</code> Paraíba</li><li><code>BR1700</code> Pernambuco</li><li><code>BR1800</code> Piauí</li><li><code>BR1900</code> Rio Grande do Norte</li><li><code>BR2000</code> Sergipe</li><li><code>BR2100</code> Paraná</li><li><code>BR2200</code> Rio Grande do Sul</li><li><code>BR2300</code> Santa Catarina</li><li><code>BR2400</code> Espírito Santo</li><li><code>BR2500</code> Minas Gerais</li><li><code>BR2600</code> Rio de Janeiro</li><li><code>BR2700</code> São Paulo</li></ul>
   </div>
 
-  <p class="nota">Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>, sob a licença ODbL; extrato do Brasil da <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>. Conteúdo do mapa pelo perfil padrão do <a href="https://github.com/fernandoglatz/igpsport-map-updater" target="_blank" rel="noopener">igpsport-map-updater</a> (fernandoglatz). Gerado com o osmosis e o Mapsforge map-writer. iGPSPORT é marca da iGPSPORT.</p>
+  <div class="aviso">
+    <b>Mapa não oficial</b>, sem suporte da iGPSPORT. Ainda não testado num iGS630S. Para voltar, restaure o backup.
+  </div>
+
+  <p class="nota">Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> (ODbL), via <a href="https://download.geofabrik.de/south-america/brazil.html" target="_blank" rel="noopener">Geofabrik</a>. Perfil do <a href="https://github.com/fernandoglatz/igpsport-map-updater" target="_blank" rel="noopener">fernandoglatz/igpsport-map-updater</a>.</p>
 </main>
 <footer>
   <div class="miolo">
