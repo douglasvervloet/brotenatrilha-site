@@ -1,0 +1,42 @@
+# Apaga do R2 um mapa para GPS que saiu do site (a versão anterior, depois que a página nova está no ar).
+# Acha o arquivo pelo nome na pasta escondida (mapas/igpsport/<aleatório>/<arquivo>, ver esconder-r2.yml), sem mostrar a pasta
+# no log (o repositório é público). Usado pelo atualizar-mapas.ps1. Segredos: R2_ACCESS_KEY_ID e R2_SECRET_ACCESS_KEY.
+name: Apagar mapa antigo do R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      arquivo:
+        description: "Nome do arquivo (ex.: BR00002612061UZ32A0TB0RI.map ou mapas-igpsport-v1-20261208.zip)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  R2: https://a31fab7247d8f39a21d0f52f1261a8d1.r2.cloudflarestorage.com
+
+jobs:
+  apagar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Apagar o arquivo
+        env:
+          ARQUIVO: ${{ inputs.arquivo }}
+        run: |
+          # mesmo formato de nome que o site aceita para download (functions/api/mapa.js)
+          echo "$ARQUIVO" | grep -Eq '^[A-Za-z0-9_-]{6,60}\.(map|zip)$' || { echo "::error::Nome inválido."; exit 1; }
+          chaves=$(aws s3api list-objects-v2 --bucket brotenatrilha-dados --prefix mapas/igpsport/ --endpoint-url "$R2" \
+                     --query "Contents[?ends_with(Key, '/$ARQUIVO')].Key" --output text)
+          if [ -z "$chaves" ] || [ "$chaves" = "None" ]; then echo "Nada a apagar: $ARQUIVO não está no R2."; exit 0; fi
+          for chave in $chaves; do
+            echo "::add-mask::$(echo "$chave" | cut -d/ -f3)"
+            aws s3 rm "s3://brotenatrilha-dados/$chave" --endpoint-url "$R2" --only-show-errors
+            echo "Apagado: $ARQUIVO"
+          done
