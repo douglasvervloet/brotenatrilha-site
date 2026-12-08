@@ -41,8 +41,9 @@
   main { padding: 30px 0 56px; }
   h2 { font-size: 1.3rem; margin: 34px 0 10px; }
   .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
-  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-  .numeros div { background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .numeros div { flex: 1 1 150px; background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
+  .numeros div.nome { flex-basis: max-content; max-width: 100%; }   /* o nome do arquivo cabe inteiro numa linha; só quebra em tela estreita */
   .numeros span { display: block; font-size: .8rem; color: var(--suave); }
   .numeros b { font-size: 1.1rem; overflow-wrap: anywhere; }
   .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
@@ -88,7 +89,7 @@
   <div class="painel">
     <b>Brasil (BR00)</b>
     <div class="numeros">
-      <div><span>Arquivo</span><b>BR00002612061UZ32A0TB0RI.map</b></div>
+      <div class="nome"><span>Arquivo</span><b>BR00002612061UZ32A0TB0RI.map</b></div>
       <div><span>Tamanho</span><b>1,33 GB</b></div>
       <div><span>Dados do OpenStreetMap de</span><b>06/12/2026</b></div>
     </div>
