@@ -16,9 +16,9 @@ SITE = "https://brotenatrilha.com.br"
 ANO = datetime.date.today().year
 # o menu: (página, endereço, rótulo); "pedais" vale para tudo debaixo de /pedais/ (pedais, cidades, mapa, anos)
 MENU = [("videos", "/#videos", "Vídeos"), ("pedais", "/pedais/", "Pedais"),       # Subidas fica dentro de Pedais (decisão do usuário)
-        ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("analises", "/analises/", "Análises"),
+        ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("mapas", "/mapas/", "Mapas GPS"), ("analises", "/analises/", "Análises"),
         ("ferramentas", "/ferramentas/", "Ferramentas"), ("sobre", "/sobre/", "Sobre")]
-RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/planejar-pedal/", "Planejar pedal"), ("/analises/", "Análises"),
+RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/planejar-pedal/", "Planejar pedal"), ("/mapas/", "Mapas GPS"), ("/analises/", "Análises"),
                 ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"),
                 ("https://www.youtube.com/@BroteNaTrilha", "Canal no YouTube")]
 
@@ -108,7 +108,6 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   .ns-marca img { width: 26px; height: 26px; border-radius: 50%; }
   .ns-menu { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .ns-menu::-webkit-scrollbar { display: none; }
-  @media (max-width: 760px) { .ns-menu { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 24px; } }
   .ns-menu a { color: #cfdcd3; text-decoration: none; font-size: .84rem; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
   .ns-menu a:hover { color: #fff; background: rgba(255,255,255,.07); }
   .ns-menu a[aria-current="page"] { color: #fff; background: #1f8448; }
@@ -130,7 +129,12 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   .ns-rodape a:hover { text-decoration: underline; }
   .ns-rodape .ns-strava { background: #fff; border-radius: 6px; padding: 5px 9px; line-height: 0; }      /* o selo do Strava pede fundo claro */
   .ns-rodape .ns-strava img { display: block; width: 148px; height: auto; }
-  @media (max-width: 640px) { .ns-marca span { display: none; } }
+  /* celular e tela média: o logo e o botão de tema na 1ª linha; o menu inteiro embaixo, quebrando em linhas (antes rolava para o lado e escondia itens) */
+  @media (max-width: 899px) {
+    .ns-barra .ns-miolo { flex-wrap: wrap; justify-content: space-between; padding-bottom: 8px; }
+    .ns-menu { order: 3; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; gap: 4px; overflow: visible; }
+    .ns-menu a { padding: 4px 10px; }
+  }
   @media (min-width: 900px) { .ns-barra .ns-miolo { justify-content: center; } }      /* tela larga: o logo e o menu juntos, no meio */
   /* o cabeçalho verde de cada página fica mais baixo: o menu já está em cima (a inicial tem o cabeçalho dela e fica como está) */
   .ns-barra ~ header { padding-top: 12px !important; padding-bottom: 18px !important; }
@@ -265,6 +269,8 @@ def pagina_e_trilha(rel, doc, ano_mais_novo):
             return "pedais", [inicio, ("Pedais", "/pedais/"), (ano, "/pedais/" if ano == ano_mais_novo else f"/pedais/{ano}/"), (titulo(doc), None)]
     if topo == "subidas":                                                # Subidas fica dentro de Pedais
         return "pedais", [inicio, ("Pedais", "/pedais/"), ("Subidas", None)]
+    if topo == "mapas" and len(partes) >= 2:
+        return "mapas", [inicio, ("Mapas GPS", "/mapas/"), (titulo(doc) or partes[1], None)]
     if topo == "ferramentas" and len(partes) >= 2:
         return "ferramentas", [inicio, ("Ferramentas", "/ferramentas/"), (titulo(doc) or partes[1], None)]
     return topo, None

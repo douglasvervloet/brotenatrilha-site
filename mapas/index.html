@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="max-image-preview:large">
+<title>Mapas GPS para ciclistas | Brote na Trilha</title>
+<meta name="description" content="Mapas para aparelhos GPS de bicicleta, gerados do OpenStreetMap: Brasil inteiro para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500; em breve, mapas por estado para iGS630, iGS630S, BSC300 e BSC300T.">
+<link rel="canonical" href="https://brotenatrilha.com.br/mapas/">
+<meta name="theme-color" content="#1f8448">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Brote na Trilha">
+<meta property="og:title" content="Mapas GPS para ciclistas | Brote na Trilha">
+<meta property="og:description" content="Mapas para aparelhos GPS de bicicleta, gerados do OpenStreetMap: Brasil inteiro para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500; em breve, mapas por estado para iGS630, iGS630S, BSC300 e BSC300T.">
+<meta property="og:url" content="https://brotenatrilha.com.br/mapas/">
+<meta property="og:image" content="https://brotenatrilha.com.br/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icone-512.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<style>
+  :root { --verde: #1f8448; --verde-escuro: #176a39; --verde-fundo: #0f4a28; --ambar: #e8a33d; --fundo: #f6f3ea; --cartao: #fff; --texto: #1c2a22; --suave: #4d5e53; --linha: #dcd8c9; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #0f1a13; --cartao: #172a1e; --texto: #e9f0ea; --suave: #a9bbae; --linha: #284534; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; border-radius: 4px; }
+  .miolo { width: min(1080px, 100% - 32px); margin-inline: auto; }
+  header { background: linear-gradient(180deg, var(--verde), var(--verde-fundo)); color: #fff; padding: 18px 0 38px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; opacity: .9; }
+  header a:hover { opacity: 1; text-decoration: underline; }
+  h1 { margin: 22px 0 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.5px; }
+  header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
+  main { padding: 30px 0 56px; }
+  h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 4px; }
+  input, select { width: 100%; font: inherit; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--linha); background: var(--fundo); color: var(--texto); }
+  input:focus, select:focus { border-color: var(--verde); outline: none; }
+  .dica { color: var(--suave); font-size: .85rem; margin: 4px 0 0; }
+  .resultado { margin-top: 20px; }
+  .tabela-rolavel { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: .85rem; color: var(--suave); }
+  td small { display: block; color: var(--suave); font-size: .78rem; }
+  .leve td, .leve th { }
+  .destaque { background: rgba(232, 163, 61, .16); }
+  .selo { display: inline-block; padding: 6px 18px; border-radius: 999px; font-weight: 800; font-size: 1.1rem; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .numeros div { background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
+  .numeros span { display: block; font-size: .8rem; color: var(--suave); }
+  .numeros b { font-size: 1.3rem; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .cartao { display: block; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; text-decoration: none; }
+  .cartao:hover { border-color: var(--verde); }
+  .cartao b { font-size: 1.15rem; display: block; margin-bottom: 4px; }
+  .cartao .texto span { color: var(--suave); }
+  .cartao { display: flex; gap: 16px; align-items: flex-start; }
+  .cartao .texto { min-width: 0; }
+  .icone { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #e3efe6; color: var(--verde); }
+  @media (prefers-color-scheme: dark) { .icone { background: #20402e; color: #8fd3a4; } }
+  .cartao:hover .icone { background: var(--verde); color: #fff; }
+  .cartao.breve { opacity: .75; }
+  .cartao.breve:hover { border-color: var(--linha); }
+  .cartao.breve:hover .icone { background: #e3efe6; color: var(--verde); }
+  .selo-breve { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: rgba(232, 163, 61, .2); font-size: .75rem; font-weight: 700; vertical-align: 2px; }
+  .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
+  footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
+  footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  footer a { color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="miolo">
+    <a href="../">&larr; Brote na Trilha</a>
+    <h1>Mapas GPS</h1>
+    <p>Mapas para o GPS da bicicleta, gerados do OpenStreetMap, com as vias que faltam nos mapas oficiais.</p>
+  </div>
+</header>
+<main class="miolo">
+  <h2 style="margin-top:0">iGPSPORT</h2>
+  <div class="cartoes">
+    <a class="cartao" href="igpsport/"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Brasil inteiro (V3)</b><span>Para BiNavi, BiNavi Air, iGS800 e BSC500, com as rodovias que faltam no mapa oficial.</span></span></a>
+    <div class="cartao breve"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Estados (V1/V2)<span class="selo-breve">em breve</span></b><span>Para iGS630, iGS630S, BSC300 e BSC300T: um mapa por estado, todos num arquivo só.</span></span></div>
+    <div class="cartao breve"><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="texto"><b>Estados com rios (V2)<span class="selo-breve">em breve</span></b><span>Só para o iGS630S: os mapas por estado com rios e córregos.</span></span></div>
+  </div>
+  <p class="nota">Os mapas não são oficiais da iGPSPORT. Antes de trocar, guarde uma cópia do mapa que está no aparelho.</p>
+</main>
+<footer>
+  <div class="miolo">
+    <span>© <span id="ano">2026</span> Brote na Trilha</span>
+    <span><a href="../privacidade/">Política de privacidade</a> · <a href="../">Voltar ao site</a></span>
+  </div>
+</footer>
+<script>
+  document.getElementById("ano").textContent = new Date().getFullYear();
+</script>
+<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -4,6 +4,10 @@
 /ferramentas/desenhar-rota /planejar-pedal/ 301
 /ferramentas/subidas-do-gpx/ /planejar-pedal/ 301
 /ferramentas/subidas-do-gpx /planejar-pedal/ 301
+# O mapa para iGPSPORT saiu de Ferramentas e foi para a seção Mapas GPS
+/ferramentas/mapas-igpsport/ /mapas/igpsport/ 301
+/ferramentas/mapas-igpsport /mapas/igpsport/ 301
+/ferramentas/mapas-igpsport/* /mapas/igpsport/:splat 301
 # Pedal cujo título do vídeo mudou depois de a página ir ao ar
 /pedais/2026-11-21-tentando-pedalar-no-trilho-no-trem/ /pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/ 301
 /pedais/2026-11-21-tentando-pedalar-no-trilho-no-trem /pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/ 301
