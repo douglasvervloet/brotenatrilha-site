@@ -49,6 +49,7 @@
   .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
   .hash code { display: block; font-size: .82rem; color: var(--texto); word-break: break-all; background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 2px 0 8px; }
   .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
+  .botao-cfg { margin-top: 8px; padding: 9px 20px; }
   .botao:hover { background: var(--verde-escuro); }
   button.botao { font: inherit; font-weight: 800; cursor: pointer; }
   button.botao:disabled { opacity: .6; cursor: wait; }
@@ -135,6 +136,7 @@
       <li><div><b>Apague do GPS os mapas oficiais dos estados.</b><span>Mesmo código no início do nome (ex.: <code>BR2400</code> = ES). Não apague o <code>BR0000</code>.</span></div></li>
       <li><div><b>Copie os mapas novos para <code>iGPSPORT\Maps</code>.</b></div></li>
       <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer uma linha por estado, com o MD5 na coluna <code>Hash</code>. Compare cada um com o MD5 do mesmo estado aqui no site.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
+      <li><div><b>Só se existir <code>map_md5_list.cfg</code> em <code>iGPSPORT\Maps</code> (alguns iGS630 antigos): atualize-o.</b><span class="sub">Escolha o arquivo do GPS, baixe o novo e troque no GPS.</span><button type="button" class="botao botao-cfg" id="cfg-botao">Atualizar map_md5_list.cfg</button><input type="file" id="cfg-arquivo" accept=".cfg" hidden><span class="sub" id="cfg-aviso" role="status"></span></div></li>
       <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
@@ -158,6 +160,72 @@
 </footer>
 <script>
   document.getElementById("ano").textContent = new Date().getFullYear();
+
+  // Atualiza o map_md5_list.cfg do GPS (alguns iGS630 antigos validam os mapas por ele), como o map_md5_cfg.py do
+  // TKlerx/igpsport-map-updater: troca a linha de cada estado pela do mapa novo e acerta o MAP_NUM. Tudo no navegador.
+  (function () {
+    var botao = document.getElementById("cfg-botao");
+    var entrada = document.getElementById("cfg-arquivo");
+    var aviso = document.getElementById("cfg-aviso");
+
+    // mapas novos: nome sem .map -> MD5, tirados da lista de estados da página
+    function mapasNovos() {
+      var novos = {};
+      document.querySelectorAll(".estados li[data-arquivo][data-md5]").forEach(function (li) {
+        novos[li.dataset.arquivo.replace(/\.map$/, "")] = li.dataset.md5.toLowerCase();
+      });
+      return novos;
+    }
+
+    function atualizar(texto, novos) {
+      var cabecalhos = {}, ordemCab = [], entradas = [];
+      texto.split(/\r?\n/).forEach(function (linha) {
+        linha = linha.trim();
+        var m = linha.match(/^(MAP_[^:]+):(.*)$/);
+        if (m) { if (!(m[1] in cabecalhos)) ordemCab.push(m[1]); cabecalhos[m[1]] = m[2]; return; }
+        m = linha.match(/^([^:]+):([0-9a-fA-F]{32})$/);
+        if (m) entradas.push([m[1], m[2].toLowerCase()]);
+      });
+
+      // o estado é o país + código, os 6 primeiros caracteres do nome (ex.: BR2400)
+      var porEstado = {};
+      Object.keys(novos).forEach(function (nome) { porEstado[nome.slice(0, 6)] = nome; });
+      var resultado = [], usados = {};
+      entradas.forEach(function (e) {
+        var novo = porEstado[e[0].slice(0, 6)];
+        if (novo) { if (!usados[novo]) { resultado.push([novo, novos[novo]]); usados[novo] = true; } }
+        else resultado.push(e);
+      });
+      Object.keys(novos).forEach(function (nome) { if (!usados[nome]) resultado.push([nome, novos[nome]]); });
+
+      cabecalhos.MAP_NUM = String(resultado.length);
+      if (!("MAP_VER" in cabecalhos)) cabecalhos.MAP_VER = "130";
+      var linhas = ["MAP_NUM:" + cabecalhos.MAP_NUM, "MAP_VER:" + cabecalhos.MAP_VER];
+      ordemCab.forEach(function (k) { if (k !== "MAP_NUM" && k !== "MAP_VER") linhas.push(k + ":" + cabecalhos[k]); });
+      resultado.forEach(function (e) { linhas.push(e[0] + ":" + e[1]); });
+      return linhas.join("\r\n") + "\r\n";
+    }
+
+    botao.addEventListener("click", function () {
+      if (!Object.keys(mapasNovos()).length) { aviso.textContent = "Disponível quando os mapas forem publicados."; return; }
+      entrada.click();
+    });
+    entrada.addEventListener("change", function () {
+      var arquivo = entrada.files[0];
+      if (!arquivo) return;
+      arquivo.text().then(function (texto) {
+        if (!/MAP_NUM:/.test(texto)) { aviso.textContent = "Esse não parece ser o map_md5_list.cfg do GPS."; return; }
+        var novo = new Blob([atualizar(texto, mapasNovos())], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(novo);
+        a.download = "map_md5_list.cfg";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        aviso.textContent = "Pronto: copie o map_md5_list.cfg baixado para iGPSPORT\\Maps, no lugar do antigo.";
+      });
+      entrada.value = "";
+    });
+  })();
 </script>
 <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
