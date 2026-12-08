@@ -53,24 +53,29 @@ SERRA = _svg(
     "<g fill='white' fill-opacity='.14'>" + "".join(_pinheiro(x, 46, a) for x, a in
                                                   ((34, 18), (46, 13), (150, 15), (290, 20), (303, 14), (316, 17), (430, 14), (522, 19), (536, 13))) + "</g>",
     600, 48)
-def _roda(cx, cy, volta):
-    """Uma roda do ícone (pneu cheio) com raios e cubo que giram."""
-    raios = "".join(f"<rect x='{cx - .28}' y='{cy - 3.4}' width='.56' height='6.8' transform='rotate({g} {cx} {cy})'/>" for g in (0, 60, 120))
-    return (f"<path fill-rule='evenodd' d='M{cx - 5} {cy}a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM{cx - 3.5} {cy}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z'/>"
-            f"<g>{raios}<circle cx='{cx}' cy='{cy}' r='.9'/>"
-            f"<animateTransform attributeName='transform' type='rotate' from='0 {cx} {cy}' to='360 {cx} {cy}' dur='{volta}' repeatCount='indefinite'/></g>")
+def _pneu(cx, cy):
+    """O pneu cheio de uma roda do ícone (parado; quem gira são os raios, em RAIOS)."""
+    return f"<path fill-rule='evenodd' d='M{cx - 5} {cy}a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM{cx - 3.5} {cy}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z'/>"
 
 
 # O ciclista: a silhueta do ícone "directions_bike" do Material Design (Google, licença Apache 2.0), com as rodas
-# trocadas por rodas que giram. Desenho em 24 x 24, mostrado em 36 x 36 px.
-_VOLTA = "0.8s"
+# trocadas por pneus e raios. Desenho em 24 x 24, mostrado em 36 x 36 px (escala 1,5).
+# Os raios ficam fora do desenho, em duas peças (::before e ::after) que giram por animação de CSS: o giro de uma animação
+# dentro de uma imagem de fundo SVG o navegador pausa quando a imagem está fora da tela e às vezes não retoma.
 CICLISTA = _svg(
     "<g fill='white' opacity='.8'>"
     "<path d='M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2s-2 .9-2 2s.9 2 2 2'/>"                                    # a cabeça
     "<path d='M10.8 10.5l2.4-2.4l.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6"
     "s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4c0 .6.2 1.1.6 1.4L11 14v5h2v-6.2z'/>"                            # o corpo
-    + _roda(5, 17, _VOLTA) + _roda(19, 17, _VOLTA) + "</g>",
+    + _pneu(5, 17) + _pneu(19, 17) + "</g>",
     24, 24).replace("width='24' height='24'", "width='36' height='36'")
+
+# Os raios e o cubo de uma roda, centrados num quadro de 8 x 8 (do desenho de 24), mostrados em 12 x 12 px
+RAIOS = _svg(
+    "<g fill='white' opacity='.8'>"
+    + "".join(f"<rect x='3.72' y='.6' width='.56' height='6.8' transform='rotate({g} 4 4)'/>" for g in (0, 60, 120))
+    + "<circle cx='4' cy='4' r='.9'/></g>",
+    8, 8).replace("width='8' height='8'", "width='12' height='12'")
 
 def _caminho_do_ciclista(distancia=2600, passo=10, fracao=.45):
     """Os quadros da animação: a roda sempre na linha dos morros (translate) e a bike inclinada como o morro (rotate).
@@ -137,6 +142,9 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   .ns-barra ~ header > * { position: relative; z-index: 1; }
   .ns-barra ~ header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: """ + SERRA + """ repeat-x left bottom; pointer-events: none; }
   .ns-barra ~ header > .ns-ciclista { position: absolute; z-index: 0; bottom: 0; left: 0; width: 36px; height: 36px; transform: translate(-80px, 0); transform-origin: 18px 33px; background: """ + CICLISTA + """ no-repeat; pointer-events: none; animation: ns-pedala 60s linear 4s infinite; }
+  .ns-barra ~ header > .ns-ciclista::before, .ns-barra ~ header > .ns-ciclista::after { content: ""; position: absolute; top: 19.5px; left: 1.5px; width: 12px; height: 12px; background: """ + RAIOS + """ no-repeat; animation: ns-gira .8s linear infinite; }
+  .ns-barra ~ header > .ns-ciclista::after { left: 22.5px; }
+  @keyframes ns-gira { to { transform: rotate(360deg); } }
   .ns-barra ~ header > .ns-ciclista + .ns-ciclista { animation-delay: 4.5s; }
   .ns-barra ~ header > .ns-ciclista + .ns-ciclista + .ns-ciclista { animation-delay: 5.1s; }
   """ + PEDALA + """
