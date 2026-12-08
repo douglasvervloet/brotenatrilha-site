@@ -1,0 +1,46 @@
+# Move um mapa para GPS já enviado ao R2 (ex.: mapas/igpsport/BR00....map) para uma pasta de nome aleatório:
+# mapas/igpsport/<aleatório>/BR00....map. Assim o endereço público (dados.brotenatrilha.com.br) não é adivinhável e o
+# download só sai pelo link temporário de /api/mapa (functions/api/mapa.js), que acha o arquivo pelo nome.
+# O nome da pasta é mascarado no log (o repositório é público). Segredos: R2_ACCESS_KEY_ID e R2_SECRET_ACCESS_KEY.
+name: Esconder mapa no R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      origem:
+        description: "Caminho atual no bucket (ex.: mapas/igpsport/BR00....map)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  AWS_RETRY_MODE: adaptive
+  AWS_MAX_ATTEMPTS: "10"
+  R2: https://a31fab7247d8f39a21d0f52f1261a8d1.r2.cloudflarestorage.com
+  BUCKET: s3://brotenatrilha-dados
+
+jobs:
+  esconder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Mover para a pasta aleatória
+        env:
+          ORIGEM: ${{ inputs.origem }}
+        run: |
+          case "$ORIGEM" in mapas/igpsport/*.map) ;; *) echo "::error::Só mapas em mapas/igpsport/."; exit 1;; esac
+          pasta=$(openssl rand -hex 16)
+          echo "::add-mask::$pasta"
+          destino="mapas/igpsport/$pasta/$(basename "$ORIGEM")"
+          aws s3 mv "$BUCKET/$ORIGEM" "$BUCKET/$destino" --endpoint-url "$R2" --only-show-errors \
+            --content-type application/octet-stream --metadata-directive REPLACE \
+            --content-disposition "attachment; filename=\"$(basename "$ORIGEM")\"" \
+            --cache-control "private, no-store"
+          aws s3api head-object --bucket brotenatrilha-dados --key "$destino" --endpoint-url "$R2" --query ContentLength --output text
+          echo "Movido para a pasta escondida."
