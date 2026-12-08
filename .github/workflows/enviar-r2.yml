@@ -1,0 +1,64 @@
+# Envia para o R2 (bucket brotenatrilha-dados, servido em dados.brotenatrilha.com.br) um arquivo grande demais para o Git,
+# como os mapas para GPS (ferramentas/mapas-igpsport/). O arquivo vai antes como anexo de uma Release do repositório
+# (aceita até 2 GB); este workflow o baixa da Release, envia ao R2 (o aws divide em partes sozinho) e confere o tamanho.
+# Depois do envio, a Release pode ser apagada. Segredos: R2_ACCESS_KEY_ID e R2_SECRET_ACCESS_KEY. Roda só na mão, em "Actions".
+name: Enviar arquivo grande ao R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da Release com o arquivo"
+        required: true
+      arquivo:
+        description: "Nome do anexo na Release"
+        required: true
+      destino:
+        description: "Caminho no bucket (ex.: mapas/igpsport/BR00....map)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required      # o aws novo manda uma checagem que o R2 não aceita
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  AWS_RETRY_MODE: adaptive
+  AWS_MAX_ATTEMPTS: "10"
+  R2: https://a31fab7247d8f39a21d0f52f1261a8d1.r2.cloudflarestorage.com
+  BUCKET: s3://brotenatrilha-dados
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Conferir os segredos do R2
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ]; then echo "::error::Sem R2_ACCESS_KEY_ID nos segredos."; exit 1; fi
+
+      - name: Baixar o anexo da Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" --pattern "${{ inputs.arquivo }}" --dir "$RUNNER_TEMP"
+          ls -l "$RUNNER_TEMP/${{ inputs.arquivo }}"
+          md5sum "$RUNNER_TEMP/${{ inputs.arquivo }}"
+
+      - name: Enviar ao R2
+        run: |
+          aws s3 cp "$RUNNER_TEMP/${{ inputs.arquivo }}" "$BUCKET/${{ inputs.destino }}" --endpoint-url "$R2" --only-show-errors \
+            --content-type application/octet-stream \
+            --content-disposition "attachment; filename=\"${{ inputs.arquivo }}\"" \
+            --cache-control "public, max-age=604800"
+
+      - name: Conferir o tamanho no R2
+        run: |
+          local=$(stat -c %s "$RUNNER_TEMP/${{ inputs.arquivo }}")
+          remoto=$(aws s3api head-object --bucket brotenatrilha-dados --key "${{ inputs.destino }}" --endpoint-url "$R2" --query ContentLength --output text)
+          echo "Arquivo: $local bytes; no R2: $remoto bytes"
+          [ "$local" = "$remoto" ] || { echo "::error::Tamanhos diferentes."; exit 1; }
+          echo "Publicado em https://dados.brotenatrilha.com.br/${{ inputs.destino }}"
