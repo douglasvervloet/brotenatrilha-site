@@ -51,28 +51,7 @@ env:
   PASTA: .github/mapas-estados
 
 jobs:
-  decidir:                         # a agenda não gera de novo se a última publicação (à mão) tem menos de 7 dias
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      gerar: ${{ steps.ver.outputs.gerar }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/mapas-estados      # traz também os arquivos da raiz (sitemap.xml)
-
-      - id: ver
-        run: |
-          ultima=$(grep -oP 'mapas/igpsport-v3/</loc><lastmod>\K[0-9-]{10}' sitemap.xml)
-          dias=$(( ($(date +%s) - $(date -d "$ultima" +%s)) / 86400 ))
-          gerar=true
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$dias" -lt 7 ]; then gerar=false; fi
-          echo "gerar=$gerar" >> "$GITHUB_OUTPUT"
-          echo "Última publicação: $ultima ($dias dias). Gerar agora: $gerar" | tee -a "$GITHUB_STEP_SUMMARY"
-
   preparar:
-    needs: decidir
-    if: needs.decidir.outputs.gerar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240           # há dias em que o Geofabrik fica lento (menos de 1 MB/s)
     outputs:
