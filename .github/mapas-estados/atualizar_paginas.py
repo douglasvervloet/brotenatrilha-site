@@ -62,7 +62,7 @@ def por_lista(texto, mapas, prefixo, onde):
         m = por_codigo[codigo]
         return (f'<li data-arquivo="{prefixo}{m["arquivo"]}" data-md5="{m["md5"]}" data-bytes="{m["bytes"]}"><label><input type="checkbox">'
                 f'<span class="nome">{NOMES[codigo]}</span><span class="tam">{m["bytes"] / 1048576:.0f} MB</span></label>'
-                f'<span class="detalhe"><code>{codigo}</code> MD5 {m["md5"].upper()}</span></li>')
+                f'<span class="detalhe">Código: {codigo}<br>MD5: {m["md5"].upper()}</span></li>')
 
     def sem_acento(codigo):                                  # para Amapá ficar antes de Amazonas
         return unicodedata.normalize("NFD", NOMES[codigo]).encode("ascii", "ignore").lower()
