@@ -71,7 +71,7 @@ jobs:
         id: lista
         env:
           ESTADOS: ${{ inputs.estados }}
-          PERFIS: ${{ inputs.perfis || 'v1,v3' }}
+          PERFIS: ${{ inputs.perfis || 'v1,v3' }}          # a agenda só gera o V1 até a página do V3 por estado entrar no ar
         run: |
           if [ -n "$ESTADOS" ]; then lista=$(echo "$ESTADOS" | tr -d ' ' | tr ',' '\n')
           else lista=$(ls $PASTA/estados/*.poly | xargs -n1 basename | sed 's/\.poly$//'); fi
@@ -248,7 +248,8 @@ jobs:
       - name: Atualizar a página e o sitemap
         if: env.N_MAPAS == '27'           # no teste também, para conferir a página
         run: |
-          saida=$(python3 $PASTA/atualizar_paginas.py . --v1 "$ZIP.json")
+          oficial=$(python3 $PASTA/data_oficial.py v1) || echo "::warning::Não consegui ler a data do mapa oficial; a página fica com a que já tem."
+          saida=$(python3 $PASTA/atualizar_paginas.py . --v1 "$ZIP.json" --oficial "$oficial")
           echo "$saida"
           echo "ANTIGOS=$(echo "$saida" | sed -n 's/^ANTIGOS: *//p')" >> "$GITHUB_ENV"
 
@@ -339,7 +340,8 @@ jobs:
         if: env.N_MAPAS == '27'           # no teste também, para conferir a página
         run: |
           git pull --rebase -q                 # o juntar-v1 pode ter feito commit
-          saida=$(python3 $PASTA/atualizar_paginas.py . --v3-estados estados-v3.json)
+          oficial=$(python3 $PASTA/data_oficial.py v3) || echo "::warning::Não consegui ler a data do mapa oficial; a página fica com a que já tem."
+          saida=$(python3 $PASTA/atualizar_paginas.py . --v3-estados estados-v3.json --oficial "$oficial")
           echo "$saida"
           echo "ANTIGOS=$(echo "$saida" | sed -n 's/^ANTIGOS: *//p')" >> "$GITHUB_ENV"
 
