@@ -71,7 +71,7 @@ jobs:
         id: lista
         env:
           ESTADOS: ${{ inputs.estados }}
-          PERFIS: ${{ inputs.perfis || 'v1,v3' }}          # a agenda só gera o V1 até a página do V3 por estado entrar no ar
+          PERFIS: ${{ inputs.perfis || 'v1,v3' }}
         run: |
           if [ -n "$ESTADOS" ]; then lista=$(echo "$ESTADOS" | tr -d ' ' | tr ',' '\n')
           else lista=$(ls $PASTA/estados/*.poly | xargs -n1 basename | sed 's/\.poly$//'); fi
