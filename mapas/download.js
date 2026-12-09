@@ -1,4 +1,4 @@
-// Download dos mapas para GPS, usado em mapas/igpsport-v1/ e mapas/igpsport-v3/:
+// Download dos mapas para GPS, usado em mapas/igpsport-v1/:
 // o botão de um arquivo só (button[data-arquivo]) e a lista de estados por região com marcação (.regioes).
 
 // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
