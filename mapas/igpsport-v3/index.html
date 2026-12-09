@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="max-image-preview:large">
-<title>Mapa do Brasil para iGPSPORT BiNavi (V3) | Brote na Trilha</title>
-<meta name="description" content="Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial (como o Contorno do Mestre Álvaro).">
+<title>Mapas por estado para iGPSPORT BiNavi (V3) | Brote na Trilha</title>
+<meta name="description" content="Mapas do Brasil por estado para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial (como o Contorno do Mestre Álvaro).">
 <link rel="canonical" href="https://brotenatrilha.com.br/mapas/igpsport-v3/">
 <meta name="theme-color" content="#1f8448">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Brote na Trilha">
-<meta property="og:title" content="Mapa do Brasil para iGPSPORT BiNavi (V3) | Brote na Trilha">
-<meta property="og:description" content="Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<meta property="og:title" content="Mapas por estado para iGPSPORT BiNavi (V3) | Brote na Trilha">
+<meta property="og:description" content="Mapas do Brasil por estado para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
 <meta property="og:url" content="https://brotenatrilha.com.br/mapas/igpsport-v3/">
 <meta property="og:image" content="https://brotenatrilha.com.br/mapas/igpsport-v3/contorno-mestre-alvaro.jpg">
 <meta property="og:image:width" content="1600">
@@ -40,6 +40,7 @@
   header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
   main { padding: 30px 0 56px; }
   h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  main > h2:first-child { margin-top: 0; }
   .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
   .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   .numeros div { flex: 1 1 150px; background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
@@ -47,7 +48,6 @@
   .numeros span { display: block; font-size: .8rem; color: var(--suave); }
   .numeros b { font-size: 1.1rem; overflow-wrap: anywhere; }
   @media (max-width: 480px) { .numeros div.nome b { font-size: .92rem; } }   /* no celular o nome cabe numa linha */
-  .escolha { font: inherit; width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); }
   .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
   .hash code { display: block; font-size: .82rem; color: var(--texto); word-break: break-all; background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 2px 0 8px; }
   .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
@@ -78,6 +78,20 @@
   ul.lista { margin: 0; padding-left: 20px; }
   ul.lista li { margin: 4px 0; }
   .aviso { border-left: 4px solid var(--ambar); padding: 10px 16px; background: var(--cartao); border-radius: 0 12px 12px 0; margin-top: 22px; }
+  .regioes { columns: 3 210px; column-gap: 24px; }
+  .regiao { break-inside: avoid; padding-bottom: 14px; }
+  .regiao .titulo { font-weight: 700; border-bottom: 1px solid var(--linha); padding-bottom: 4px; margin-bottom: 3px; }
+  .estados { margin: 0; padding: 0 0 0 25px; list-style: none; }      /* recuados embaixo da região */
+  .estados li { padding: 3px 0; }
+  .regiao label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .regiao input { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--verde); }
+  .estados .tam { margin-left: auto; color: var(--suave); font-size: .85rem; white-space: nowrap; }
+  .estados .detalhe { display: none; padding-left: 25px; font-family: ui-monospace, monospace; font-size: .75rem; color: var(--suave); overflow-wrap: anywhere; }
+  .com-detalhes .detalhe { display: block; }
+  .com-detalhes .estados li { padding: 4px 0 6px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .botao-leve { background: transparent; color: var(--verde); }
+  .botao-leve:hover { background: var(--fundo); }
   .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
@@ -88,52 +102,59 @@
 <header>
   <div class="miolo">
     <a href="../../">&larr; Brote na Trilha</a>
-    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Brasil inteiro (V3)</h1>
+    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Brasil por estado (V3)</h1>
     <p>Aparelhos: <span class="aparelhos">BiNavi, BiNavi Air, iGS800 e BSC500</span></p>
   </div>
 </header>
 <main class="miolo">
+  <h2>O que muda</h2>
   <div class="painel">
-    <b>Brasil (BR00)</b>
-    <div class="numeros">
-      <div class="nome"><span>Arquivo</span><b>BR00002612061UZ32A0TB0RI.map</b></div>
-      <div><span>Tamanho</span><b>1,33 GB</b></div>
-      <div><span>Dados do OpenStreetMap de</span><b>06/12/2026</b></div>
-    </div>
-    <button type="button" class="botao" data-arquivo="BR00002612061UZ32A0TB0RI.map">Baixar o mapa<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
-    <p class="situacao" role="status" aria-live="polite"></p>
-    <div class="hash">
-      MD5<code>E71845E48C11DAEB0B8A53F5EF16782F</code>
-      SHA-256<code>6A55BECC4C6B6CB6AF52CC007A805019D751583749F018146CEA6E9FEC6DE590</code>
-    </div>
+    <figure>
+      <picture>
+        <source srcset="contorno-mestre-alvaro.webp" type="image/webp">
+        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
+      </picture>
+      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
+    </figure>
+    <ul class="lista" style="margin-top:16px">
+      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…), com as alças de acesso.</li>
+      <li>Mais ferrovias, trilhas e ciclovias.</li>
+      <li>Dados de dezembro de 2026 (oficial: junho de 2026).</li>
+      <li>Por estado: você copia só o que usa.</li>
+    </ul>
   </div>
-
-  <!-- estados-v3 --><!-- /estados-v3 -->
 
   <h2>Aparelhos</h2>
   <div class="painel">
     <div class="tabela-rolavel"><table>
       <tr><td>BiNavi</td><td>Compatível; não testado</td></tr>
-      <tr><td>BiNavi Air</td><td>Compatível; testado (firmware V1.09.001)</td></tr>
+      <tr><td>BiNavi Air</td><td>Compatível; testado com dois mapas juntos (firmware V1.09.001)</td></tr>
       <tr><td>iGS800, BSC500</td><td>Compatível; não testado</td></tr>
       <tr class="fora"><td>iGS630S, iGS630, BSC300T, BSC300</td><td>Use o <a href="../igpsport-v1/">mapa V1 e V2</a></td></tr>
     </table></div>
     <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
   </div>
 
-  <h2>O que muda</h2>
+  <h2>Escolha os estados</h2>
   <div class="painel">
-    <figure>
-      <picture>
-        <source srcset="contorno-mestre-alvaro.webp" type="image/webp">
-        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" loading="lazy" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
-      </picture>
-      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
-    </figure>
-    <ul class="lista" style="margin-top:16px">
-      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…).</li>
-      <li>Dados de dezembro de 2026 (oficial: junho de 2026).</li>
-    </ul>
+    <p class="nota" style="margin:0 0 12px">Marque onde você pedala e baixe só esses mapas.</p>
+    <div class="regioes"><!-- estados -->
+      <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Sudeste</span></label><ul class="estados"><li data-arquivo="v3-BR24002612082FA3H901K02E.map" data-md5="bb4fe4b9323f3fa07fbf7d7c0d5e9f44" data-bytes="183014883"><label><input type="checkbox"><span class="nome">Espírito Santo</span><span class="tam">175 MB</span></label><span class="detalhe"><code>BR2400</code> MD5 BB4FE4B9323F3FA07FBF7D7C0D5E9F44</span></li><li data-arquivo="v3-BR250026120829I3EV07305T.map" data-md5="ade33474b559bf95990fb1ab3c6924d3" data-bytes="238186451"><label><input type="checkbox"><span class="nome">Minas Gerais</span><span class="tam">227 MB</span></label><span class="detalhe"><code>BR2500</code> MD5 ADE33474B559BF95990FB1AB3C6924D3</span></li><li data-arquivo="v3-BR26002612082DE3J702P020.map" data-md5="7d5c9ef4303c9fe113e0c11da3c30579" data-bytes="41776210"><label><input type="checkbox"><span class="nome">Rio de Janeiro</span><span class="tam">40 MB</span></label><span class="detalhe"><code>BR2600</code> MD5 7D5C9EF4303C9FE113E0C11DA3C30579</span></li><li data-arquivo="v3-BR27002612082873IJ05O03X.map" data-md5="dbb888c7963b7832578e06600b88ea9e" data-bytes="183651633"><label><input type="checkbox"><span class="nome">São Paulo</span><span class="tam">175 MB</span></label><span class="detalhe"><code>BR2700</code> MD5 DBB888C7963B7832578E06600B88EA9E</span></li></ul></div>
+      <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Sul</span></label><ul class="estados"><li data-arquivo="v3-BR21002612082793KE04A02X.map" data-md5="2ce9e4d8eb43b234a6ef0457dbdb9917" data-bytes="136089302"><label><input type="checkbox"><span class="nome">Paraná</span><span class="tam">130 MB</span></label><span class="detalhe"><code>BR2100</code> MD5 2CE9E4D8EB43B234A6EF0457DBDB9917</span></li><li data-arquivo="v3-BR220026120825C3NK055050.map" data-md5="4f59c199dbfccb98b9a4d04673f2ee0f" data-bytes="72601657"><label><input type="checkbox"><span class="nome">Rio Grande do Sul</span><span class="tam">69 MB</span></label><span class="detalhe"><code>BR2200</code> MD5 4F59C199DBFCCB98B9A4D04673F2EE0F</span></li><li data-arquivo="v3-BR230026120827Q3MR03N02I.map" data-md5="677ad94460d1b211f7e9549ec536655b" data-bytes="60919006"><label><input type="checkbox"><span class="nome">Santa Catarina</span><span class="tam">58 MB</span></label><span class="detalhe"><code>BR2300</code> MD5 677AD94460D1B211F7E9549EC536655B</span></li></ul></div>
+      <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Centro-Oeste</span></label><ul class="estados"><li data-arquivo="v3-BR01002612082B93FP00M00D.map" data-md5="770fd96a1c372da8170e46e586ff9cde" data-bytes="7380228"><label><input type="checkbox"><span class="nome">Distrito Federal</span><span class="tam">7 MB</span></label><span class="detalhe"><code>BR0100</code> MD5 770FD96A1C372DA8170E46E586FF9CDE</span></li><li data-arquivo="v3-BR02002612082843DO04N04O.map" data-md5="be36bc143f25c857652f2e1caf268c0c" data-bytes="47842532"><label><input type="checkbox"><span class="nome">Goiás</span><span class="tam">46 MB</span></label><span class="detalhe"><code>BR0200</code> MD5 BE36BC143F25C857652F2E1CAF268C0C</span></li><li data-arquivo="v3-BR030026120822T3AF07806Y.map" data-md5="68f3acb1523249a9f9418fe4fee97460" data-bytes="51022656"><label><input type="checkbox"><span class="nome">Mato Grosso</span><span class="tam">49 MB</span></label><span class="detalhe"><code>BR0300</code> MD5 68F3ACB1523249A9F9418FE4FEE97460</span></li><li data-arquivo="v3-BR04002612082503GS04L04O.map" data-md5="13366dc4cb82a1797bf2a4ff38e3d611" data-bytes="24633367"><label><input type="checkbox"><span class="nome">Mato Grosso do Sul</span><span class="tam">23 MB</span></label><span class="detalhe"><code>BR0400</code> MD5 13366DC4CB82A1797BF2A4FF38E3D611</span></li></ul></div>
+      <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Nordeste</span></label><ul class="estados"><li data-arquivo="v3-BR12002612082HL3BD023017.map" data-md5="0963e9f4df941e163f7e77212844b62d" data-bytes="10122829"><label><input type="checkbox"><span class="nome">Alagoas</span><span class="tam">10 MB</span></label><span class="detalhe"><code>BR1200</code> MD5 0963E9F4DF941E163F7E77212844B62D</span></li><li data-arquivo="v3-BR13002612082CC3B605Y06F.map" data-md5="7a38c4f5d7e142ae92da56fa2fbd5803" data-bytes="71413672"><label><input type="checkbox"><span class="nome">Bahia</span><span class="tam">68 MB</span></label><span class="detalhe"><code>BR1300</code> MD5 7A38C4F5D7E142AE92DA56FA2FBD5803</span></li><li data-arquivo="v3-BR14002612082FL37E02R03D.map" data-md5="5c4385310546a800637b84d4260ca285" data-bytes="35822020"><label><input type="checkbox"><span class="nome">Ceará</span><span class="tam">34 MB</span></label><span class="detalhe"><code>BR1400</code> MD5 5C4385310546A800637B84D4260CA285</span></li><li data-arquivo="v3-BR15002612082AY36904H061.map" data-md5="1ae6043eb5c9b1977aa85900609ea5a0" data-bytes="23797355"><label><input type="checkbox"><span class="nome">Maranhão</span><span class="tam">23 MB</span></label><span class="detalhe"><code>BR1500</code> MD5 1AE6043EB5C9B1977AA85900609EA5A0</span></li><li data-arquivo="v3-BR16002612082H939L02O01G.map" data-md5="694b89972983c594698857f90b8fc952" data-bytes="24401387"><label><input type="checkbox"><span class="nome">Paraíba</span><span class="tam">23 MB</span></label><span class="detalhe"><code>BR1600</code> MD5 694B89972983C594698857F90B8FC952</span></li><li data-arquivo="v3-BR17002612082FM35207Q06Q.map" data-md5="3c8253950cd1d72a6754e1a03403fba2" data-bytes="33771847"><label><input type="checkbox"><span class="nome">Pernambuco</span><span class="tam">32 MB</span></label><span class="detalhe"><code>BR1700</code> MD5 3C8253950CD1D72A6754E1A03403FBA2</span></li><li data-arquivo="v3-BR18002612082CO37E03L05C.map" data-md5="0dcf849e0ba7a7dc90da4f5206edbb9d" data-bytes="15535681"><label><input type="checkbox"><span class="nome">Piauí</span><span class="tam">15 MB</span></label><span class="detalhe"><code>BR1800</code> MD5 0DCF849E0BA7A7DC90DA4F5206EDBB9D</span></li><li data-arquivo="v3-BR19002612082HE383035024.map" data-md5="0f30875014aac26c149165936ca6b006" data-bytes="12753172"><label><input type="checkbox"><span class="nome">Rio Grande do Norte</span><span class="tam">12 MB</span></label><span class="detalhe"><code>BR1900</code> MD5 0F30875014AAC26C149165936CA6B006</span></li><li data-arquivo="v3-BR20002612082HL3BT01901C.map" data-md5="02a98364ffd77134b741a5d9aa16756f" data-bytes="7887701"><label><input type="checkbox"><span class="nome">Sergipe</span><span class="tam">8 MB</span></label><span class="detalhe"><code>BR2000</code> MD5 02A98364FFD77134B741A5D9AA16756F</span></li></ul></div>
+      <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Norte</span></label><ul class="estados"><li data-arquivo="v3-BR05002612081V03AA04N02L.map" data-md5="348137633049eb7a82dc667b28a92c54" data-bytes="21946960"><label><input type="checkbox"><span class="nome">Acre</span><span class="tam">21 MB</span></label><span class="detalhe"><code>BR0500</code> MD5 348137633049EB7A82DC667B28A92C54</span></li><li data-arquivo="v3-BR060026120827332T03J03R.map" data-md5="508769a8809c1bb80426304e0360c191" data-bytes="6428552"><label><input type="checkbox"><span class="nome">Amapá</span><span class="tam">6 MB</span></label><span class="detalhe"><code>BR0600</code> MD5 508769A8809C1BB80426304E0360C191</span></li><li data-arquivo="v3-BR07002612081V434D0B707N.map" data-md5="5ed4912c8b633c3e85b9d1a1e6e9f043" data-bytes="61114190"><label><input type="checkbox"><span class="nome">Amazonas</span><span class="tam">58 MB</span></label><span class="detalhe"><code>BR0700</code> MD5 5ED4912C8B633C3E85B9D1A1E6E9F043</span></li><li data-arquivo="v3-BR080026120824J34408707X.map" data-md5="aff9857d7f0d0a60d43369cb8fa31272" data-bytes="53412538"><label><input type="checkbox"><span class="nome">Pará</span><span class="tam">51 MB</span></label><span class="detalhe"><code>BR0800</code> MD5 AFF9857D7F0D0A60D43369CB8FA31272</span></li><li data-arquivo="v3-BR09002612081ZJ3AU04G03O.map" data-md5="5cf22442a1c768800aec075af704a76a" data-bytes="12322566"><label><input type="checkbox"><span class="nome">Rondônia</span><span class="tam">12 MB</span></label><span class="detalhe"><code>BR0900</code> MD5 5CF22442A1C768800AEC075AF704A76A</span></li><li data-arquivo="v3-BR100026120820S32F03S04C.map" data-md5="54bd389aef6197587d8d4844f3981ebf" data-bytes="6706697"><label><input type="checkbox"><span class="nome">Roraima</span><span class="tam">6 MB</span></label><span class="detalhe"><code>BR1000</code> MD5 54BD389AEF6197587D8D4844F3981EBF</span></li><li data-arquivo="v3-BR110026120829P39103705C.map" data-md5="941bea8c6de6f9d18a7c320bb933adfd" data-bytes="12358413"><label><input type="checkbox"><span class="nome">Tocantins</span><span class="tam">12 MB</span></label><span class="detalhe"><code>BR1100</code> MD5 941BEA8C6DE6F9D18A7C320BB933ADFD</span></li></ul></div>
+    <!-- /estados --></div>
+    <div class="numeros">
+      <div><span>Marcados</span><b id="marcados">nenhum</b></div>
+      <div><span>Dados do OpenStreetMap de</span><b>08/12/2026</b></div>
+    </div>
+    <div class="acoes">
+      <button type="button" class="botao" id="baixar-marcados" disabled>Baixar os marcados<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+      <button type="button" class="botao botao-leve" id="marcar-todos">Marcar todos</button>
+      <button type="button" class="botao botao-leve" id="ver-detalhes">Ver códigos e MD5</button>
+    </div>
+    <p class="situacao" id="situacao-marcados" role="status" aria-live="polite"></p>
   </div>
 
   <h2>Como instalar</h2>
@@ -141,9 +162,9 @@
     <ol class="passos">
       <li><div><b>Conecte o GPS no computador.</b></div></li>
       <li><div><b>Faça backup da pasta <code>iGPSPORT\Maps</code>.</b></div></li>
-      <li><div><b>Apague do GPS o mapa oficial do Brasil.</b><span>O arquivo que começa com <code>BR0000</code>.</span></div></li>
-      <li><div><b>Copie o mapa novo para <code>iGPSPORT\Maps</code>.</b><span>Leva uns 30 minutos.</span></div></li>
-      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer o MD5 na coluna <code>Hash</code>. Compare com o MD5 do quadro de download, no topo desta página.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague o arquivo do GPS e copie de novo.</span></div></li>
+      <li><div><b>Apague do GPS o mapa do Brasil inteiro.</b><span>É o maior, com <code>BR0000</code> e mais números no nome (ex.: <code>BR00002606…</code>). Não apague o <code>BR0000C.map</code> nem o <code>BR00A0…map</code>. Se for atualizar um estado, apague também o antigo.</span></div></li>
+      <li><div><b>Copie os estados para <code>iGPSPORT\Maps</code>.</b><span>Fora deles, o GPS mostra só as estradas principais, com o mapa afastado.</span></div></li>
+      <li><div><b>Confira se os arquivos foram copiados inteiros (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Compare o MD5 de cada estado (coluna <code>Hash</code>) com o da lista do topo (botão Ver códigos e MD5).</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
       <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
@@ -160,67 +181,9 @@
     <span><a href="../../privacidade/">Política de privacidade</a> · <a href="../../">Voltar ao site</a></span>
   </div>
 </footer>
+<script src="../download.js"></script>
 <script>
   document.getElementById("ano").textContent = new Date().getFullYear();
-
-  // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
-  var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
-  var turnstileCarregado = null;
-  function passeTurnstile() {
-    if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok) {
-      var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true;
-      sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { ok(false); }; document.head.appendChild(sc);
-    });
-    return turnstileCarregado.then(function (carregou) {
-      if (!carregou) return "";
-      return new Promise(function (ok) {
-        var caixa = document.createElement("div"), feito = false;
-        caixa.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(caixa);
-        function fim(passe) {
-          if (feito) return; feito = true;
-          setTimeout(function () { try { turnstile.remove(id); } catch (x) { /* já saiu */ } caixa.remove(); }, 0);
-          ok(passe || "");
-        }
-        var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { fim(""); } });
-        setTimeout(function () { fim(""); }, 10000);
-      });
-    });
-  }
-
-  // Por estado: a escolha troca o arquivo do botão, o tamanho e o MD5
-  document.querySelectorAll("select.escolha").forEach(function (lista) {
-    var painel = lista.closest(".painel"), botao = painel.querySelector("button[data-arquivo]");
-    lista.addEventListener("change", function () {
-      var o = lista.selectedOptions[0];
-      botao.dataset.arquivo = o.value; botao.disabled = !o.value;
-      painel.querySelector(".e-arquivo").textContent = o.value || "—";
-      painel.querySelector(".e-tamanho").textContent = o.dataset.tamanho || "—";
-      painel.querySelector(".e-md5").textContent = o.dataset.md5 || "—";
-    });
-  });
-
-  document.querySelectorAll("button[data-arquivo]").forEach(function (botao) {
-    var aviso = botao.nextElementSibling;
-    botao.addEventListener("click", function () {
-      botao.disabled = true; aviso.textContent = "Verificando o navegador…";
-      passeTurnstile().then(function (passe) {
-        if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
-        return fetch("/api/mapa", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ arquivo: botao.dataset.arquivo, t: passe }) });
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok || !d.url) throw new Error(d.erro || "o servidor não respondeu");
-          aviso.textContent = "O download vai começar. O link vale por 6 horas, se precisar retomar.";
-          // conta o download como evento no GoatCounter (se o script dele carregou)
-          if (window.goatcounter && window.goatcounter.count)
-            window.goatcounter.count({ path: "download-" + botao.dataset.arquivo, title: "Download do mapa", event: true });
-          location.href = d.url;
-        });
-      }).catch(function (e) {
-        aviso.textContent = "Não deu para baixar: " + e.message + ".";
-      }).then(function () { botao.disabled = false; });
-    });
-  });
 </script>
 <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
