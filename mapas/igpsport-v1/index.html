@@ -38,6 +38,7 @@
   header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
   main { padding: 30px 0 56px; }
   h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  main > h2:first-child { margin-top: 0; }
   .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
   .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   .numeros div { flex: 1 1 150px; background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
@@ -106,9 +107,26 @@
   </div>
 </header>
 <main class="miolo">
+  <h2>O que muda</h2>
   <div class="painel">
-    <b>Escolha os estados</b>
-    <p class="nota" style="margin:2px 0 12px">Marque onde você pedala e baixe só esses mapas.</p>
+    <figure>
+      <picture>
+        <source srcset="contorno-mestre-alvaro.webp?v=2" type="image/webp">
+        <img src="contorno-mestre-alvaro.jpg?v=2" width="1600" height="629" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
+      </picture>
+      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
+    </figure>
+    <ul class="lista" style="margin-top:16px">
+      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…), com as alças de acesso.</li>
+      <li>Mais ciclovias, trilhas e estradas de terra.</li>
+      <li>Dados de dezembro de 2026 (oficial: março de 2026).</li>
+      <li>Atenção: vias em obras aparecem como vias normais.</li>
+    </ul>
+  </div>
+
+  <h2>Escolha os estados</h2>
+  <div class="painel">
+    <p class="nota" style="margin:0 0 12px">Marque onde você pedala e baixe só esses mapas.</p>
     <div class="regioes"><!-- estados -->
       <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Sudeste</span></label><ul class="estados"><li data-arquivo="BR24002612082FA3H901K02E.map" data-md5="13a9a5fca76a6ea3720b42dd79152078" data-bytes="26797859"><label><input type="checkbox"><span class="nome">Espírito Santo</span><span class="tam">26 MB</span></label><span class="detalhe"><code>BR2400</code> MD5 13A9A5FCA76A6EA3720B42DD79152078</span></li><li data-arquivo="BR250026120829I3EV07305T.map" data-md5="ce0dd086b62f9cbc72c0764100513184" data-bytes="101934816"><label><input type="checkbox"><span class="nome">Minas Gerais</span><span class="tam">97 MB</span></label><span class="detalhe"><code>BR2500</code> MD5 CE0DD086B62F9CBC72C0764100513184</span></li><li data-arquivo="BR26002612082DE3J702P020.map" data-md5="61b52bbf98fbb09c6cce7933e4050764" data-bytes="27467185"><label><input type="checkbox"><span class="nome">Rio de Janeiro</span><span class="tam">26 MB</span></label><span class="detalhe"><code>BR2600</code> MD5 61B52BBF98FBB09C6CCE7933E4050764</span></li><li data-arquivo="BR27002612082873IJ05O03X.map" data-md5="a60c6401c89dfc456b49d1c08360cc41" data-bytes="106783256"><label><input type="checkbox"><span class="nome">São Paulo</span><span class="tam">102 MB</span></label><span class="detalhe"><code>BR2700</code> MD5 A60C6401C89DFC456B49D1C08360CC41</span></li></ul></div>
       <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">Sul</span></label><ul class="estados"><li data-arquivo="BR21002612082793KE04A02X.map" data-md5="791857cc73f143732dd427e9f7c6f8a0" data-bytes="47774237"><label><input type="checkbox"><span class="nome">Paraná</span><span class="tam">46 MB</span></label><span class="detalhe"><code>BR2100</code> MD5 791857CC73F143732DD427E9F7C6F8A0</span></li><li data-arquivo="BR220026120825C3NK055050.map" data-md5="198a75fffde3685ad1f2f5e0f6821d72" data-bytes="48994333"><label><input type="checkbox"><span class="nome">Rio Grande do Sul</span><span class="tam">47 MB</span></label><span class="detalhe"><code>BR2200</code> MD5 198A75FFFDE3685AD1F2F5E0F6821D72</span></li><li data-arquivo="BR230026120827Q3MR03N02I.map" data-md5="66ff8a6c5e78e2b77c5c6d8f5ef96789" data-bytes="40366786"><label><input type="checkbox"><span class="nome">Santa Catarina</span><span class="tam">38 MB</span></label><span class="detalhe"><code>BR2300</code> MD5 66FF8A6C5E78E2B77C5C6D8F5EF96789</span></li></ul></div>
@@ -151,23 +169,6 @@
       <tr class="fora"><td>BiNavi, BiNavi Air, iGS800, BSC500</td><td>Use o <a href="../igpsport-v3/">mapa V3</a></td></tr>
     </table></div>
     <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
-  </div>
-
-  <h2>O que muda</h2>
-  <div class="painel">
-    <figure>
-      <picture>
-        <source srcset="contorno-mestre-alvaro.webp?v=2" type="image/webp">
-        <img src="contorno-mestre-alvaro.jpg?v=2" width="1600" height="629" loading="lazy" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
-      </picture>
-      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
-    </figure>
-    <ul class="lista" style="margin-top:16px">
-      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…), com as alças de acesso.</li>
-      <li>Mais ciclovias, trilhas e estradas de terra.</li>
-      <li>Dados de dezembro de 2026 (oficial: março de 2026).</li>
-      <li>Atenção: vias em obras aparecem como vias normais.</li>
-    </ul>
   </div>
 
   <h2>Como instalar</h2>
