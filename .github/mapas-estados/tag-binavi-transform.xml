@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- O BiNavi Air não tem highway=motorway no dicionário: converte para trunk para as rodovias não sumirem. -->
+<translations>
+    <translation>
+        <name>highway motorway -&gt; trunk</name>
+        <description>Rodovias expressas viram trunk (suportado pelo aparelho).</description>
+        <match type="way">
+            <tag k="highway" v="motorway"/>
+        </match>
+        <output>
+            <copy-unmatched/>
+            <tag k="highway" v="trunk"/>
+        </output>
+    </translation>
+
+    <translation>
+        <name>highway motorway_link -&gt; trunk_link</name>
+        <description>Acessos de rodovias expressas viram trunk_link.</description>
+        <match type="way">
+            <tag k="highway" v="motorway_link"/>
+        </match>
+        <output>
+            <copy-unmatched/>
+            <tag k="highway" v="trunk_link"/>
+        </output>
+    </translation>
+</translations>

@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Atualizar números do canal", "Atualizar página de pedais", "Links dos pedais no YouTube", "Fotos do Instagram", "Mapas V1 e V2 (mensal)"]
+    workflows: ["Atualizar números do canal", "Atualizar página de pedais", "Links dos pedais no YouTube", "Fotos do Instagram", "Mapas por estado (mensal)"]
     types: [completed]
   workflow_dispatch:
 

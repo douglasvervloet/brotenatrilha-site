@@ -47,6 +47,7 @@
   .numeros span { display: block; font-size: .8rem; color: var(--suave); }
   .numeros b { font-size: 1.1rem; overflow-wrap: anywhere; }
   @media (max-width: 480px) { .numeros div.nome b { font-size: .92rem; } }   /* no celular o nome cabe numa linha */
+  .escolha { font: inherit; width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); }
   .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
   .hash code { display: block; font-size: .82rem; color: var(--texto); word-break: break-all; background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 2px 0 8px; }
   .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
@@ -106,6 +107,8 @@
       SHA-256<code>6A55BECC4C6B6CB6AF52CC007A805019D751583749F018146CEA6E9FEC6DE590</code>
     </div>
   </div>
+
+  <!-- estados-v3 --><!-- /estados-v3 -->
 
   <h2>Aparelhos</h2>
   <div class="painel">
@@ -183,6 +186,18 @@
       });
     });
   }
+
+  // Por estado: a escolha troca o arquivo do botão, o tamanho e o MD5
+  document.querySelectorAll("select.escolha").forEach(function (lista) {
+    var painel = lista.closest(".painel"), botao = painel.querySelector("button[data-arquivo]");
+    lista.addEventListener("change", function () {
+      var o = lista.selectedOptions[0];
+      botao.dataset.arquivo = o.value; botao.disabled = !o.value;
+      painel.querySelector(".e-arquivo").textContent = o.value || "—";
+      painel.querySelector(".e-tamanho").textContent = o.dataset.tamanho || "—";
+      painel.querySelector(".e-md5").textContent = o.dataset.md5 || "—";
+    });
+  });
 
   document.querySelectorAll("button[data-arquivo]").forEach(function (botao) {
     var aviso = botao.nextElementSibling;
