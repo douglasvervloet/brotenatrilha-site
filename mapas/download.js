@@ -1,5 +1,5 @@
 // Download dos mapas para GPS, usado em mapas/igpsport-v1/ e mapas/igpsport-v3/:
-// o botão de um arquivo só (button[data-arquivo]) e a lista de estados com marcação (ul.estados).
+// o botão de um arquivo só (button[data-arquivo]) e a lista de estados por região com marcação (.regioes).
 
 // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
 var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
@@ -54,16 +54,29 @@ document.querySelectorAll("button[data-arquivo]").forEach(function (botao) {
   var botao = document.getElementById("baixar-marcados"), todos = document.getElementById("marcar-todos");
   var total = document.getElementById("marcados"), aviso = document.getElementById("situacao-marcados");
   function marcados() { return caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.closest("li"); }); }
+  var regioes = Array.prototype.slice.call(document.querySelectorAll(".regiao"));
+  function caixasDa(regiao) { return Array.prototype.slice.call(regiao.querySelectorAll(".estados input")); }
   function contar() {
     var lis = marcados(), mb = lis.reduce(function (s, li) { return s + Number(li.dataset.bytes); }, 0) / 1048576;
     total.textContent = lis.length ? lis.length + (lis.length > 1 ? " estados, " : " estado, ") + Math.round(mb) + " MB" : "nenhum";
     botao.disabled = !lis.length;
     todos.textContent = lis.length === caixas.length ? "Desmarcar todos" : "Marcar todos";
+    regioes.forEach(function (regiao) {            // região toda marcada, em parte (traço) ou nada
+      var n = caixasDa(regiao).filter(function (c) { return c.checked; }).length, caixa = regiao.querySelector(".titulo input");
+      caixa.checked = n === caixasDa(regiao).length; caixa.indeterminate = n > 0 && !caixa.checked;
+    });
   }
   caixas.forEach(function (c) { c.addEventListener("change", contar); });
+  // a caixa da região marca ou desmarca todos os estados dela
+  regioes.forEach(function (regiao) {
+    regiao.querySelector(".titulo input").addEventListener("change", function (e) {
+      caixasDa(regiao).forEach(function (c) { c.checked = e.target.checked; });
+      contar();
+    });
+  });
   var ver = document.getElementById("ver-detalhes");
   ver.addEventListener("click", function () {
-    var lista = document.querySelector(".estados");
+    var lista = document.querySelector(".regioes");
     ver.textContent = lista.classList.toggle("com-detalhes") ? "Esconder códigos e MD5" : "Ver códigos e MD5";
   });
   todos.addEventListener("click", function () {

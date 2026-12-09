@@ -3,7 +3,7 @@
   python atualizar_paginas.py <pasta do site> [--v1 <pacote.zip.json>] [--v3-estados <estados.json>]
                                [--conferir-v3-estados <estados.json>] [--hoje AAAA-MM-DD]
 
-Nas duas páginas, refaz a lista de estados (<ul class="estados">: marcação, tamanho, código e MD5) e a data dos dados.
+Nas duas páginas, refaz a lista de estados por região (entre <!-- estados --> e <!-- /estados -->) e a data dos dados.
 No V1, também o .zip com os 27 estados (nome, tamanho, MD5 e SHA-256). Põe a data de hoje no sitemap.xml e no
 gerar_pedais.py (que regera o sitemap). No fim imprime "ANTIGOS: ..." com os arquivos que saíram do site,
 para apagar do R2 depois que a página nova estiver no ar.
@@ -29,6 +29,12 @@ NOMES = {"BR0100": "Distrito Federal", "BR0200": "Goiás", "BR0300": "Mato Gross
          "BR1900": "Rio Grande do Norte", "BR2000": "Sergipe", "BR2100": "Paraná", "BR2200": "Rio Grande do Sul",
          "BR2300": "Santa Catarina", "BR2400": "Espírito Santo", "BR2500": "Minas Gerais", "BR2600": "Rio de Janeiro",
          "BR2700": "São Paulo"}
+# Regiões do IBGE, na ordem da página
+REGIOES = {"Sudeste": ["BR2400", "BR2500", "BR2600", "BR2700"],
+           "Sul": ["BR2100", "BR2200", "BR2300"],
+           "Centro-Oeste": ["BR0100", "BR0200", "BR0300", "BR0400"],
+           "Nordeste": ["BR1200", "BR1300", "BR1400", "BR1500", "BR1600", "BR1700", "BR1800", "BR1900", "BR2000"],
+           "Norte": ["BR0500", "BR0600", "BR0700", "BR0800", "BR0900", "BR1000", "BR1100"]}
 PAGINA_V1 = "mapas/igpsport-v1/index.html"
 PAGINA_V3 = "mapas/igpsport-v3/index.html"
 
@@ -48,18 +54,24 @@ def no_ar(texto):
 
 
 def por_lista(texto, mapas, prefixo, onde):
-    """Refaz a lista de estados, em ordem alfabética. mapas: [{arquivo, bytes, md5}], um por estado."""
-    if sorted(m["arquivo"][:6] for m in mapas) != sorted(NOMES):
+    """Refaz a lista de estados, por região e em ordem alfabética. mapas: [{arquivo, bytes, md5}], um por estado."""
+    por_codigo = {m["arquivo"][:6]: m for m in mapas}
+    if len(mapas) != 27 or set(por_codigo) != set(NOMES):
         sys.exit(f"{onde}: esperava os 27 estados, recebi {len(mapas)} mapas")
 
-    def ordem(m):                                            # sem acento nem maiúscula: Amapá antes de Amazonas
-        return unicodedata.normalize("NFD", NOMES[m["arquivo"][:6]]).encode("ascii", "ignore").lower()
-    itens = "".join(
-        f'<li data-arquivo="{prefixo}{m["arquivo"]}" data-md5="{m["md5"]}" data-bytes="{m["bytes"]}"><label><input type="checkbox">'
-        f'<span class="nome">{NOMES[m["arquivo"][:6]]}</span><span class="tam">{m["bytes"] / 1048576:.0f} MB</span></label>'
-        f'<span class="detalhe"><code>{m["arquivo"][:6]}</code> MD5 {m["md5"].upper()}</span></li>'
-        for m in sorted(mapas, key=ordem))
-    return trocar(texto, r'(<ul class="estados">).*?(</ul>)', rf"\g<1>{itens}\g<2>", onde)
+    def item(codigo):
+        m = por_codigo[codigo]
+        return (f'<li data-arquivo="{prefixo}{m["arquivo"]}" data-md5="{m["md5"]}" data-bytes="{m["bytes"]}"><label><input type="checkbox">'
+                f'<span class="nome">{NOMES[codigo]}</span><span class="tam">{m["bytes"] / 1048576:.0f} MB</span></label>'
+                f'<span class="detalhe"><code>{codigo}</code> MD5 {m["md5"].upper()}</span></li>')
+
+    def sem_acento(codigo):                                  # para Amapá ficar antes de Amazonas
+        return unicodedata.normalize("NFD", NOMES[codigo]).encode("ascii", "ignore").lower()
+    blocos = "\n".join(
+        f'      <div class="regiao"><label class="titulo"><input type="checkbox"><span class="nome">{regiao}</span></label>'
+        f'<ul class="estados">{"".join(item(c) for c in sorted(codigos, key=sem_acento))}</ul></div>'
+        for regiao, codigos in REGIOES.items())
+    return trocar(texto, r"(<!-- estados -->).*?( *<!-- /estados -->)", rf"\g<1>\n{blocos}\n\g<2>", onde)
 
 
 def por_data(texto, iso, onde):
