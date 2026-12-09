@@ -7,9 +7,8 @@
       V1 e V2: junta os mapas dos estados num .zip com um MD5.txt e grava <saida>.json,
       que também traz o MD5 de cada estado (para a lista "Estados e MD5" e o botão do map_md5_list.cfg).
 
-  python pacote_mapas.py estados <pasta> <saida.json>
-      V3 por estado: a pasta tem uma subpasta por estado (mapa-v3-BR2400/BR0000....map, como o GitHub Actions baixa
-      os artefatos; o nome BR0000 não diz o estado). Grava <saida.json> com código, arquivo, tamanho e MD5 de cada um.
+  python pacote_mapas.py estados <pasta com os BR*.map> <saida.json>
+      V3: grava <saida.json> com a data dos dados e o arquivo, o tamanho e o MD5 de cada estado.
 """
 import hashlib
 import json
@@ -51,26 +50,21 @@ def pacote(pasta, saida, data):
         z.writestr("MD5.txt", "".join(f"{v}  {k}\n" for k, v in por_estado.items()))
     md5, sha = hashes(saida)
     gravar(saida, {"arquivo": saida.name, "bytes": saida.stat().st_size, "md5": md5, "sha256": sha, "data": data,
-                   "mapas": por_estado})
+                   "mapas": por_estado, "tamanhos": {m.name: m.stat().st_size for m in mapas}})
 
 
 def estados(pasta, saida):
     mapas, datas = [], set()
-    for sub in sorted(pathlib.Path(pasta).iterdir()):
-        arquivos = list(sub.glob("BR0000*.map"))
-        if len(arquivos) != 1:
-            sys.exit(f"{sub.name}: esperava um mapa BR0000, achei {len(arquivos)}")
-        m = arquivos[0]
+    for m in sorted(pathlib.Path(pasta).glob("BR*.map")):
         if m.stat().st_size < 1 << 20:
-            sys.exit(f"{sub.name}: mapa pequeno demais ({m.stat().st_size} bytes)")
-        codigo = sub.name.split("-")[-1]                     # mapa-v3-BR2400 -> BR2400
-        mapas.append({"codigo": codigo, "arquivo": m.name, "bytes": m.stat().st_size, "md5": hashes(m)[0]})
-        datas.add("20" + m.name[6:8] + "-" + m.name[8:10] + "-" + m.name[10:12])   # BR0000 + AAMMDD + ...
-        print(f"| {codigo} | {m.name} | {m.stat().st_size / 1048576:.0f} MB | {mapas[-1]['md5'].upper()} |")
-    if len({m["arquivo"] for m in mapas}) != len(mapas):
-        sys.exit("dois estados com o mesmo nome de arquivo")
+            sys.exit(f"{m.name}: mapa pequeno demais ({m.stat().st_size} bytes)")
+        mapas.append({"arquivo": m.name, "bytes": m.stat().st_size, "md5": hashes(m)[0]})
+        datas.add(f"20{m.name[6:8]}-{m.name[8:10]}-{m.name[10:12]}")          # BR2400 + AAMMDD + ...
+        print(f"| {m.name} | {m.stat().st_size / 1048576:.0f} MB | {mapas[-1]['md5'].upper()} |")
+    if len({m["arquivo"][:6] for m in mapas}) != len(mapas):
+        sys.exit("dois mapas do mesmo estado")
     if len(datas) != 1:
-        sys.exit(f"estados com datas diferentes: {datas}")
+        sys.exit(f"esperava estados com a mesma data, achei: {datas}")
     pathlib.Path(saida).write_text(json.dumps({"data": datas.pop(), "mapas": mapas}, indent=1), encoding="utf-8")
 
 

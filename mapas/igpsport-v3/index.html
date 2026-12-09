@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="max-image-preview:large">
-<title>Mapa do Brasil para iGPSPORT BiNavi (V3) | Brote na Trilha</title>
-<meta name="description" content="Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial (como o Contorno do Mestre Álvaro).">
+<title>Mapas por estado para iGPSPORT BiNavi (V3) | Brote na Trilha</title>
+<meta name="description" content="Mapas do Brasil por estado para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial (como o Contorno do Mestre Álvaro).">
 <link rel="canonical" href="https://brotenatrilha.com.br/mapas/igpsport-v3/">
 <meta name="theme-color" content="#1f8448">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Brote na Trilha">
-<meta property="og:title" content="Mapa do Brasil para iGPSPORT BiNavi (V3) | Brote na Trilha">
-<meta property="og:description" content="Mapa do Brasil para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerado do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
+<meta property="og:title" content="Mapas por estado para iGPSPORT BiNavi (V3) | Brote na Trilha">
+<meta property="og:description" content="Mapas do Brasil por estado para iGPSPORT BiNavi, BiNavi Air, iGS800 e BSC500, gerados do OpenStreetMap, com as rodovias expressas que faltam no mapa oficial.">
 <meta property="og:url" content="https://brotenatrilha.com.br/mapas/igpsport-v3/">
 <meta property="og:image" content="https://brotenatrilha.com.br/mapas/igpsport-v3/contorno-mestre-alvaro.jpg">
 <meta property="og:image:width" content="1600">
@@ -47,7 +47,6 @@
   .numeros span { display: block; font-size: .8rem; color: var(--suave); }
   .numeros b { font-size: 1.1rem; overflow-wrap: anywhere; }
   @media (max-width: 480px) { .numeros div.nome b { font-size: .92rem; } }   /* no celular o nome cabe numa linha */
-  .escolha { font: inherit; width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); }
   .hash { margin-top: 14px; font-size: .85rem; color: var(--suave); }
   .hash code { display: block; font-size: .82rem; color: var(--texto); word-break: break-all; background: var(--fundo); border-radius: 8px; padding: 6px 10px; margin: 2px 0 8px; }
   .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
@@ -78,6 +77,17 @@
   ul.lista { margin: 0; padding-left: 20px; }
   ul.lista li { margin: 4px 0; }
   .aviso { border-left: 4px solid var(--ambar); padding: 10px 16px; background: var(--cartao); border-radius: 0 12px 12px 0; margin-top: 22px; }
+  .estados { columns: 3 210px; column-gap: 24px; margin: 0 0 4px; padding: 0; list-style: none; }
+  .estados li { break-inside: avoid; padding: 3px 0; }
+  .estados label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .estados input { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--verde); }
+  .estados .tam { margin-left: auto; color: var(--suave); font-size: .85rem; white-space: nowrap; }
+  .estados .detalhe { display: none; padding-left: 25px; font-family: ui-monospace, monospace; font-size: .75rem; color: var(--suave); overflow-wrap: anywhere; }
+  .estados.com-detalhes .detalhe { display: block; }
+  .estados.com-detalhes li { padding: 4px 0 6px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .botao-leve { background: transparent; color: var(--verde); }
+  .botao-leve:hover { background: var(--fundo); }
   .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
@@ -88,33 +98,32 @@
 <header>
   <div class="miolo">
     <a href="../../">&larr; Brote na Trilha</a>
-    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Brasil inteiro (V3)</h1>
+    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Brasil por estado (V3)</h1>
     <p>Aparelhos: <span class="aparelhos">BiNavi, BiNavi Air, iGS800 e BSC500</span></p>
   </div>
 </header>
 <main class="miolo">
   <div class="painel">
-    <b>Brasil (BR00)</b>
+    <b>Escolha os estados</b>
+    <p class="nota" style="margin:2px 0 12px">Marque onde você pedala e baixe só esses mapas.</p>
+    <ul class="estados"></ul>
     <div class="numeros">
-      <div class="nome"><span>Arquivo</span><b>BR00002612061UZ32A0TB0RI.map</b></div>
-      <div><span>Tamanho</span><b>1,33 GB</b></div>
+      <div><span>Marcados</span><b id="marcados">nenhum</b></div>
       <div><span>Dados do OpenStreetMap de</span><b>06/12/2026</b></div>
     </div>
-    <button type="button" class="botao" data-arquivo="BR00002612061UZ32A0TB0RI.map">Baixar o mapa<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
-    <p class="situacao" role="status" aria-live="polite"></p>
-    <div class="hash">
-      MD5<code>E71845E48C11DAEB0B8A53F5EF16782F</code>
-      SHA-256<code>6A55BECC4C6B6CB6AF52CC007A805019D751583749F018146CEA6E9FEC6DE590</code>
+    <div class="acoes">
+      <button type="button" class="botao" id="baixar-marcados" disabled>Baixar os marcados<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+      <button type="button" class="botao botao-leve" id="marcar-todos">Marcar todos</button>
+      <button type="button" class="botao botao-leve" id="ver-detalhes">Ver códigos e MD5</button>
     </div>
+    <p class="situacao" id="situacao-marcados" role="status" aria-live="polite"></p>
   </div>
-
-  <!-- estados-v3 --><!-- /estados-v3 -->
 
   <h2>Aparelhos</h2>
   <div class="painel">
     <div class="tabela-rolavel"><table>
       <tr><td>BiNavi</td><td>Compatível; não testado</td></tr>
-      <tr><td>BiNavi Air</td><td>Compatível; testado (firmware V1.09.001)</td></tr>
+      <tr><td>BiNavi Air</td><td>Compatível; testado com dois mapas juntos (firmware V1.09.001)</td></tr>
       <tr><td>iGS800, BSC500</td><td>Compatível; não testado</td></tr>
       <tr class="fora"><td>iGS630S, iGS630, BSC300T, BSC300</td><td>Use o <a href="../igpsport-v1/">mapa V1 e V2</a></td></tr>
     </table></div>
@@ -141,9 +150,9 @@
     <ol class="passos">
       <li><div><b>Conecte o GPS no computador.</b></div></li>
       <li><div><b>Faça backup da pasta <code>iGPSPORT\Maps</code>.</b></div></li>
-      <li><div><b>Apague do GPS o mapa oficial do Brasil.</b><span>O arquivo que começa com <code>BR0000</code>.</span></div></li>
-      <li><div><b>Copie o mapa novo para <code>iGPSPORT\Maps</code>.</b><span>Leva uns 30 minutos.</span></div></li>
-      <li><div><b>Confira se o arquivo foi copiado inteiro (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR00002612061UZ32A0TB0RI.map -Algorithm MD5</code></span><span class="sub">3. Vai aparecer o MD5 na coluna <code>Hash</code>. Compare com o MD5 do quadro de download, no topo desta página.</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague o arquivo do GPS e copie de novo.</span></div></li>
+      <li><div><b>Apague do GPS o mapa do Brasil inteiro.</b><span>É o maior, com <code>BR0000</code> e mais números no nome (ex.: <code>BR00002606…</code>). Não apague o <code>BR0000C.map</code> nem o <code>BR00A0…map</code>. Se for atualizar um estado, apague também o antigo.</span></div></li>
+      <li><div><b>Copie os estados para <code>iGPSPORT\Maps</code>.</b><span>Fora deles, o GPS mostra só as estradas principais, com o mapa afastado.</span></div></li>
+      <li><div><b>Confira se os arquivos foram copiados inteiros (MD5).</b><span class="sub">1. No Windows, abra o PowerShell: menu Iniciar, digite <code>PowerShell</code> e tecle Enter.</span><span class="sub">2. Cole o comando abaixo e tecle Enter. Troque <code>E:</code> pela letra do GPS (veja em Este Computador).<code class="comando">Get-FileHash E:\iGPSPORT\Maps\BR*.map -Algorithm MD5</code></span><span class="sub">3. Compare o MD5 de cada estado (coluna <code>Hash</code>) com o da lista do topo (botão Ver códigos e MD5).</span><span class="sub">4. Se estiver diferente, a cópia falhou: apague esse estado do GPS e copie de novo.</span></div></li>
       <li><div><b>Reinicie o GPS.</b></div></li>
     </ol>
   </div>
@@ -160,67 +169,9 @@
     <span><a href="../../privacidade/">Política de privacidade</a> · <a href="../../">Voltar ao site</a></span>
   </div>
 </footer>
+<script src="../download.js"></script>
 <script>
   document.getElementById("ano").textContent = new Date().getFullYear();
-
-  // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
-  var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
-  var turnstileCarregado = null;
-  function passeTurnstile() {
-    if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok) {
-      var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true;
-      sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { ok(false); }; document.head.appendChild(sc);
-    });
-    return turnstileCarregado.then(function (carregou) {
-      if (!carregou) return "";
-      return new Promise(function (ok) {
-        var caixa = document.createElement("div"), feito = false;
-        caixa.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(caixa);
-        function fim(passe) {
-          if (feito) return; feito = true;
-          setTimeout(function () { try { turnstile.remove(id); } catch (x) { /* já saiu */ } caixa.remove(); }, 0);
-          ok(passe || "");
-        }
-        var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { fim(""); } });
-        setTimeout(function () { fim(""); }, 10000);
-      });
-    });
-  }
-
-  // Por estado: a escolha troca o arquivo do botão, o tamanho e o MD5
-  document.querySelectorAll("select.escolha").forEach(function (lista) {
-    var painel = lista.closest(".painel"), botao = painel.querySelector("button[data-arquivo]");
-    lista.addEventListener("change", function () {
-      var o = lista.selectedOptions[0];
-      botao.dataset.arquivo = o.value; botao.disabled = !o.value;
-      painel.querySelector(".e-arquivo").textContent = o.value || "—";
-      painel.querySelector(".e-tamanho").textContent = o.dataset.tamanho || "—";
-      painel.querySelector(".e-md5").textContent = o.dataset.md5 || "—";
-    });
-  });
-
-  document.querySelectorAll("button[data-arquivo]").forEach(function (botao) {
-    var aviso = botao.nextElementSibling;
-    botao.addEventListener("click", function () {
-      botao.disabled = true; aviso.textContent = "Verificando o navegador…";
-      passeTurnstile().then(function (passe) {
-        if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
-        return fetch("/api/mapa", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ arquivo: botao.dataset.arquivo, t: passe }) });
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok || !d.url) throw new Error(d.erro || "o servidor não respondeu");
-          aviso.textContent = "O download vai começar. O link vale por 6 horas, se precisar retomar.";
-          // conta o download como evento no GoatCounter (se o script dele carregou)
-          if (window.goatcounter && window.goatcounter.count)
-            window.goatcounter.count({ path: "download-" + botao.dataset.arquivo, title: "Download do mapa", event: true });
-          location.href = d.url;
-        });
-      }).catch(function (e) {
-        aviso.textContent = "Não deu para baixar: " + e.message + ".";
-      }).then(function () { botao.disabled = false; });
-    });
-  });
 </script>
 <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

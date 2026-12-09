@@ -25,7 +25,7 @@ async function entregar({ request, env, params }, soCabecalho) {
 
   const cab = new Headers({
     "Content-Type": arquivo.endsWith(".zip") ? "application/zip" : "application/octet-stream",
-    "Content-Disposition": 'attachment; filename="' + arquivo + '"',
+    "Content-Disposition": 'attachment; filename="' + arquivo.replace(/^v3-/, "") + '"',   // o "v3-" só existe no R2 (ver api/mapa.js)
     "Accept-Ranges": "bytes",
     "ETag": objeto.httpEtag,
     "Cache-Control": "private, no-store",
