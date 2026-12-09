@@ -8,7 +8,7 @@
 # baixa recebe o nome sem o "v3-" (functions/mapa/[arquivo].js).
 # Programas: osmium-tool e o app do fernandoglatz (versão Linux):
 #   1) preparar: baixa o Brasil do Geofabrik uma vez (o MD5 publicado por eles confere o arquivo);
-#   2) gerar: um estado e um perfil por máquina (54 tarefas, 20 ao mesmo tempo), recorte com o osmium (o do osmosis
+#   2) gerar: um estado e um perfil por máquina (54 tarefas, 15 ao mesmo tempo), recorte com o osmium (o do osmosis
 #      levava 4 h em MG), Mapsforge writer e nome no padrão da iGPSPORT (Renomear.java); no V1, created_by igual ao do oficial (igualar_created_by.py);
 #   3) juntar-v1 e juntar-v3: conferem os 27 mapas; para publicar, enviam ao R2 numa pasta de nome aleatório
 #      (mascarada no log: o repositório é público), atualizam a página e o sitemap e apagam do R2 o que é mais antigo
@@ -19,7 +19,7 @@ name: Mapas por estado (mensal)
 
 on:
   schedule:
-    - cron: "0 6 2 * *"            # dia 2 de cada mês, 3h em Brasília (o Geofabrik atualiza todo dia)
+    - cron: "17 6 10 * *"          # dia 10 de cada mês, 3h17 em Brasília (longe do vias.yml, que é no dia 3)
   workflow_dispatch:
     inputs:
       publicar:
@@ -106,7 +106,7 @@ jobs:
     timeout-minutes: 340           # o limite de uma tarefa é 6 h
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 15             # o GitHub dá 20 máquinas ao mesmo tempo: 5 ficam livres para os outros robôs do site
       matrix:
         perfil: ${{ fromJson(needs.preparar.outputs.perfis) }}
         estado: ${{ fromJson(needs.preparar.outputs.estados) }}
