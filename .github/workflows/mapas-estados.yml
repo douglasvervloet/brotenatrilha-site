@@ -16,8 +16,6 @@
 name: Mapas por estado (mensal)
 
 on:
-  push:                             # TEMPORÁRIO: registrar o workflow (tirar depois)
-    paths: [.github/workflows/mapas-estados.yml]
   schedule:
     - cron: "0 6 2 * *"            # dia 2 de cada mês, 3h em Brasília (o Geofabrik atualiza todo dia)
   workflow_dispatch:
