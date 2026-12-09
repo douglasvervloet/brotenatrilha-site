@@ -40,6 +40,7 @@
   header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
   main { padding: 30px 0 56px; }
   h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  main > h2:first-child { margin-top: 0; }
   .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
   .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   .numeros div { flex: 1 1 150px; background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
@@ -106,9 +107,26 @@
   </div>
 </header>
 <main class="miolo">
+  <h2>O que muda</h2>
   <div class="painel">
-    <b>Escolha os estados</b>
-    <p class="nota" style="margin:2px 0 12px">Marque onde você pedala e baixe só esses mapas.</p>
+    <figure>
+      <picture>
+        <source srcset="contorno-mestre-alvaro.webp" type="image/webp">
+        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
+      </picture>
+      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
+    </figure>
+    <ul class="lista" style="margin-top:16px">
+      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…), com as alças de acesso.</li>
+      <li>Mais ferrovias, trilhas e ciclovias.</li>
+      <li>Dados de dezembro de 2026 (oficial: junho de 2026).</li>
+      <li>Por estado: você copia só o que usa.</li>
+    </ul>
+  </div>
+
+  <h2>Escolha os estados</h2>
+  <div class="painel">
+    <p class="nota" style="margin:0 0 12px">Marque onde você pedala e baixe só esses mapas.</p>
     <div class="regioes"><!-- estados -->
     <!-- /estados --></div>
     <div class="numeros">
@@ -132,23 +150,6 @@
       <tr class="fora"><td>iGS630S, iGS630, BSC300T, BSC300</td><td>Use o <a href="../igpsport-v1/">mapa V1 e V2</a></td></tr>
     </table></div>
     <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
-  </div>
-
-  <h2>O que muda</h2>
-  <div class="painel">
-    <figure>
-      <picture>
-        <source srcset="contorno-mestre-alvaro.webp" type="image/webp">
-        <img src="contorno-mestre-alvaro.jpg" width="1600" height="629" loading="lazy" alt="Serra (ES): à esquerda o mapa oficial, sem o Contorno do Mestre Álvaro; à direita este mapa, com o Contorno em vermelho.">
-      </picture>
-      <figcaption>Serra (ES): oficial à esquerda, este à direita. Em vermelho, o que falta no oficial.</figcaption>
-    </figure>
-    <ul class="lista" style="margin-top:16px">
-      <li>Rodovias expressas que o oficial não tem (Contorno do Mestre Álvaro, Av. Brasil, Ponte Rio–Niterói…), com as alças de acesso.</li>
-      <li>Mais ferrovias, trilhas e ciclovias.</li>
-      <li>Dados de dezembro de 2026 (oficial: junho de 2026).</li>
-      <li>Por estado: você copia só o que usa.</li>
-    </ul>
   </div>
 
   <h2>Como instalar</h2>
