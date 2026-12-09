@@ -1,15 +1,14 @@
-"""Atualiza as páginas de mapas do site com os dados de uma geração nova (os .json do pacote_mapas.py).
+"""Atualiza a página de mapas do V1 ou do V3 com os dados de uma geração nova (o .json do conferir_mapas.py).
 
-  python atualizar_paginas.py <pasta do site> [--v1 <pacote.zip.json>] [--v3-estados <estados.json>]
-                               [--conferir-v3-estados <estados.json>] [--oficial AAAA-MM-DD] [--hoje AAAA-MM-DD]
+  python atualizar_paginas.py <pasta do site> <v1|v3> <estados.json> [--oficial AAAA-MM-DD] [--hoje AAAA-MM-DD]
+  python atualizar_paginas.py <pasta do site> <v1|v3> <estados.json> --conferir
 
-Nas duas páginas, refaz a lista de estados por região (entre <!-- estados --> e <!-- /estados -->) e a data dos dados.
-No V1, também o .zip com os 27 estados (nome, tamanho, MD5 e SHA-256). Põe a data de hoje no sitemap.xml e no
-gerar_pedais.py (que regera o sitemap). No fim imprime "ANTIGOS: ..." com os arquivos que saíram do site,
-para apagar do R2 depois que a página nova estiver no ar.
+Refaz a lista de estados por região (entre <!-- estados --> e <!-- /estados -->) e a data dos dados. Põe a data de
+hoje no sitemap.xml e no gerar_pedais.py (que regera o sitemap). No fim imprime "ANTIGOS: ..." com os arquivos que
+saíram do site, para apagar do R2 depois que a página nova estiver no ar.
 No R2 e na página, os mapas do V3 têm "v3-" na frente: o V1 e o V3 de um estado têm o mesmo nome de arquivo.
 --oficial é a data do mapa oficial (data_oficial.py); vazia, a página fica com a que já tem.
---conferir-v3-estados só confere se cada estado tem tamanho parecido com o do ar.
+--conferir só confere se cada estado tem tamanho parecido com o do ar.
 """
 import argparse
 import datetime
@@ -36,8 +35,7 @@ REGIOES = {"Sudeste": ["BR2400", "BR2500", "BR2600", "BR2700"],
            "Centro-Oeste": ["BR0100", "BR0200", "BR0300", "BR0400"],
            "Nordeste": ["BR1200", "BR1300", "BR1400", "BR1500", "BR1600", "BR1700", "BR1800", "BR1900", "BR2000"],
            "Norte": ["BR0500", "BR0600", "BR0700", "BR0800", "BR0900", "BR1000", "BR1100"]}
-PAGINA_V1 = "mapas/igpsport-v1/index.html"
-PAGINA_V3 = "mapas/igpsport-v3/index.html"
+PREFIXOS = {"v1": "", "v3": "v3-"}          # no nome do arquivo no R2 e na página
 
 
 def trocar(texto, padrao, novo, onde):
@@ -91,32 +89,17 @@ def por_data(texto, iso, oficial, onde):
     return texto
 
 
-def pagina_v1(site, info, oficial):
-    p = site / PAGINA_V1
-    texto = p.read_text(encoding="utf-8")
-    antigos = [re.search(r'data-arquivo="(mapas-igpsport-v1-\w+\.zip)"', texto).group(1)] + [a for a, _ in no_ar(texto).values()]
-    texto = texto.replace(antigos[0], info["arquivo"])
-    texto = trocar(texto, r"(<span>Tamanho</span><b>)[^<]+(</b>)", rf"\g<1>{info['bytes'] / 1048576:.0f} MB\g<2>", p)
-    texto = trocar(texto, r"(MD5 do \.zip<code>)[0-9A-F]{32}", rf"\g<1>{info['md5'].upper()}", p)
-    texto = trocar(texto, r"(SHA-256 do \.zip<code>)[0-9A-F]{64}", rf"\g<1>{info['sha256'].upper()}", p)
-    mapas = [{"arquivo": a, "md5": md5, "bytes": info["tamanhos"][a]} for a, md5 in info["mapas"].items()]
-    texto = por_data(por_lista(texto, mapas, "", p), info["data"], oficial, p)
-    p.write_text(texto, encoding="utf-8", newline="")
-    return antigos
-
-
-def pagina_v3(site, info, oficial):
-    p = site / PAGINA_V3
+def atualizar(p, prefixo, info, oficial):
     texto = p.read_text(encoding="utf-8")
     antigos = [a for a, _ in no_ar(texto).values()]
-    texto = por_data(por_lista(texto, info["mapas"], "v3-", p), info["data"], oficial, p)
+    texto = por_data(por_lista(texto, info["mapas"], prefixo, p), info["data"], oficial, p)
     p.write_text(texto, encoding="utf-8", newline="")
     return antigos
 
 
-def conferir_v3(site, info):
-    """Cada estado novo entre 70% e 150% do que está no ar (sinal de geração com problema). Na 1ª vez não há o que comparar."""
-    atuais = no_ar((site / PAGINA_V3).read_text(encoding="utf-8"))
+def conferir(p, info):
+    """Cada estado novo entre 70% e 150% do que está no ar (sinal de geração com problema)."""
+    atuais = no_ar(p.read_text(encoding="utf-8"))
     erros = []
     for m in info["mapas"]:
         codigo = m["arquivo"][:6]
@@ -127,40 +110,31 @@ def conferir_v3(site, info):
     print(f"Tamanhos conferidos ({len(atuais)} estados no ar).")
 
 
-def datas(site, paginas, hoje):
-    """Data de hoje no sitemap.xml e no gerar_pedais.py (que regera o sitemap) para as páginas atualizadas."""
+def datas(site, pagina, hoje):
+    """Data de hoje no sitemap.xml e no gerar_pedais.py (que regera o sitemap) para a página atualizada."""
     for nome in ("sitemap.xml", "ferramentas/gerar_pedais.py"):
         p = site / nome
         texto = p.read_text(encoding="utf-8")
-        for pagina in paginas:
-            url = re.escape(f"https://brotenatrilha.com.br/mapas/{pagina}/")
-            texto = trocar(texto, rf"({url}</loc><lastmod>|{url}\", \")\d{{4}}-\d{{2}}-\d{{2}}", rf"\g<1>{hoje}", nome)
+        url = re.escape(f"https://brotenatrilha.com.br/mapas/{pagina}/")
+        texto = trocar(texto, rf"({url}</loc><lastmod>|{url}\", \")\d{{4}}-\d{{2}}-\d{{2}}", rf"\g<1>{hoje}", nome)
         p.write_text(texto, encoding="utf-8", newline="")
-
-
-def ler(arquivo):
-    return json.loads(pathlib.Path(arquivo).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
-    a.add_argument("site")
-    a.add_argument("--v1")
-    a.add_argument("--v3-estados")
-    a.add_argument("--conferir-v3-estados")
+    a.add_argument("site", type=pathlib.Path)
+    a.add_argument("perfil", choices=PREFIXOS)
+    a.add_argument("estados", type=pathlib.Path)
+    a.add_argument("--conferir", action="store_true")
     a.add_argument("--oficial", default="")
     a.add_argument("--hoje", default=datetime.date.today().isoformat())
     args = a.parse_args()
-    site = pathlib.Path(args.site)
-    if args.conferir_v3_estados:
-        conferir_v3(site, ler(args.conferir_v3_estados))
-        sys.exit(0)
-    antigos, paginas = [], []
-    if args.v1:
-        antigos += pagina_v1(site, ler(args.v1), args.oficial)
-        paginas.append("igpsport-v1")
-    if args.v3_estados:
-        antigos += pagina_v3(site, ler(args.v3_estados), args.oficial)
-        paginas.append("igpsport-v3")
-    datas(site, paginas, args.hoje)
-    print("ANTIGOS:", " ".join(antigos))
+    nome = f"igpsport-{args.perfil}"
+    pagina = args.site / "mapas" / nome / "index.html"
+    info = json.loads(args.estados.read_text(encoding="utf-8"))
+    if args.conferir:
+        conferir(pagina, info)
+    else:
+        antigos = atualizar(pagina, PREFIXOS[args.perfil], info, args.oficial)
+        datas(args.site, nome, args.hoje)
+        print("ANTIGOS:", " ".join(antigos))

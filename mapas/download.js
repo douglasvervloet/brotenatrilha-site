@@ -1,5 +1,5 @@
 // Download dos mapas para GPS, usado em mapas/igpsport-v1/ e mapas/igpsport-v3/:
-// o botão de um arquivo só (button[data-arquivo]) e a lista de estados por região com marcação (.regioes).
+// a lista de estados por região com marcação (.regioes) e o botão que baixa os marcados.
 
 // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
 var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
@@ -24,29 +24,6 @@ function passeTurnstile() {
     });
   });
 }
-
-document.querySelectorAll("button[data-arquivo]").forEach(function (botao) {
-  var aviso = botao.nextElementSibling;
-  botao.addEventListener("click", function () {
-    botao.disabled = true; aviso.textContent = "Verificando o navegador…";
-    passeTurnstile().then(function (passe) {
-      if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
-      return fetch("/api/mapa", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ arquivo: botao.dataset.arquivo, t: passe }) });
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (d) {
-        if (!r.ok || !d.url) throw new Error(d.erro || "o servidor não respondeu");
-        aviso.textContent = "O download vai começar. O link vale por 6 horas, se precisar retomar.";
-        // conta o download como evento no GoatCounter (se o script dele carregou)
-        if (window.goatcounter && window.goatcounter.count)
-          window.goatcounter.count({ path: "download-" + botao.dataset.arquivo, title: "Download do mapa", event: true });
-        location.href = d.url;
-      });
-    }).catch(function (e) {
-      aviso.textContent = "Não deu para baixar: " + e.message + ".";
-    }).then(function () { botao.disabled = false; });
-  });
-});
 
 // Estados marcados: total, "Marcar todos" e download de todos de uma vez (um pedido com a lista, um link para cada)
 (function () {

@@ -1,19 +1,17 @@
 # Gera todo mês os mapas por estado para iGPSPORT e publica no site:
-#   V1 e V2 (iGS630S, iGS630, BSC300T, BSC300): perfil igs630 do TKlerx/igpsport-map-updater, os 27 estados num .zip
-#     (mapas/igpsport-v1/);
-#   V3 (BiNavi, BiNavi Air, iGS800, BSC500): perfil tag-binavi.xml, um .map por estado (mapas/igpsport-v3/), no lugar do
-#     mapa do Brasil inteiro. O nome leva o código do estado (BR2400...): com BR0000 em todos, o BiNavi Air apaga os
-#     mapas repetidos ao ligar. Testado no BiNavi Air com dois mapas lado a lado (09/12/2026).
+#   V1 e V2 (iGS630S, iGS630, BSC300T, BSC300): perfil igs630 do TKlerx/igpsport-map-updater (mapas/igpsport-v1/);
+#   V3 (BiNavi, BiNavi Air, iGS800, BSC500): perfil tag-binavi.xml (mapas/igpsport-v3/). O nome leva o código do estado (BR2400...): com BR0000 em todos, o BiNavi Air apaga os
+#     mapas repetidos ao ligar. Testado no BiNavi Air com cinco estados juntos (09/12/2026).
 # O V1 e o V3 de um estado têm o mesmo nome de arquivo. Por isso o V3 fica no R2 e na página como v3-BR2400....map; quem
 # baixa recebe o nome sem o "v3-" (functions/mapa/[arquivo].js).
 # Programas: osmium-tool e o app do fernandoglatz (versão Linux):
 #   1) preparar: baixa o Brasil do Geofabrik uma vez (o MD5 publicado por eles confere o arquivo);
 #   2) gerar: um estado e um perfil por máquina (54 tarefas, 15 ao mesmo tempo), recorte com o osmium (o do osmosis
 #      levava 4 h em MG), Mapsforge writer e nome no padrão da iGPSPORT (Renomear.java); no V1, created_by igual ao do oficial (igualar_created_by.py);
-#   3) juntar-v1 e juntar-v3: conferem os 27 mapas; para publicar, enviam ao R2 numa pasta de nome aleatório
-#      (mascarada no log: o repositório é público), atualizam a página e o sitemap e apagam do R2 o que é mais antigo
+#   3) juntar: um perfil de cada vez, confere os 27 mapas; para publicar, envia ao R2 numa pasta de nome aleatório
+#      (mascarada no log: o repositório é público), atualiza a página e o sitemap e apaga do R2 o que é mais antigo
 #      que o que estava no ar (o deploy roda depois deste workflow; ver cloudflare.yml).
-# Arquivos usados: .github/mapas-estados/ (contornos dos estados, perfis de tags e scripts, cópias dos do PC).
+# Arquivos usados: .github/mapas-estados/ (contornos dos estados, perfis de tags e scripts).
 # À mão ("Run workflow"): sem marcar "publicar", só gera e guarda os mapas e as páginas prontas como artefatos por 7 dias.
 # Para publicar exatamente o que foi testado, rode de novo com "publicar" e o número do teste em "mapas_da_execucao".
 name: Mapas por estado (mensal)
@@ -56,7 +54,6 @@ env:
 
 jobs:
   preparar:
-    if: inputs.mapas_da_execucao == ''
     runs-on: ubuntu-latest
     timeout-minutes: 240           # há dias em que o Geofabrik fica lento (menos de 1 MB/s)
     outputs:
@@ -83,7 +80,7 @@ jobs:
           echo "Estados: $(echo $lista) | perfis: $(echo $perfis)"
 
       - name: Reaproveitar o Brasil de outra execução
-        if: inputs.dados_da_execucao != ''
+        if: inputs.mapas_da_execucao == '' && inputs.dados_da_execucao != ''
         uses: actions/download-artifact@v8
         with:
           name: brasil-pbf
@@ -91,7 +88,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Baixar o Brasil do Geofabrik
-        if: inputs.dados_da_execucao == ''
+        if: inputs.mapas_da_execucao == '' && inputs.dados_da_execucao == ''
         run: |
           curl -sSfL --retry 5 -C - -o brazil-latest.osm.pbf "$PBF_URL"
           esperado=$(curl -sSfL "$PBF_URL.md5" | cut -d' ' -f1)
@@ -99,6 +96,7 @@ jobs:
           ls -l brazil-latest.osm.pbf
 
       - uses: actions/upload-artifact@v7
+        if: inputs.mapas_da_execucao == ''
         with:
           name: brasil-pbf
           path: brazil-latest.osm.pbf
@@ -107,6 +105,7 @@ jobs:
 
   gerar:
     needs: preparar
+    if: inputs.mapas_da_execucao == ''
     runs-on: ubuntu-latest
     timeout-minutes: 340           # o limite de uma tarefa é 6 h
     strategy:
@@ -176,12 +175,20 @@ jobs:
           path: saida/*.map
           retention-days: 7
 
-  juntar-v1:
+  juntar:
+    name: juntar (${{ matrix.perfil }})
     needs: [preparar, gerar]
-    if: always() && needs.gerar.result != 'cancelled' && contains(needs.preparar.outputs.perfis || inputs.perfis, 'v1')
+    if: always() && needs.preparar.result == 'success' && needs.gerar.result != 'cancelled'
+    strategy:
+      fail-fast: false                        # um perfil com problema não impede o outro
+      max-parallel: 1                         # um de cada vez: os dois fazem commit no repositório
+      matrix:
+        perfil: ${{ fromJSON(needs.preparar.outputs.perfis) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
+      PERFIL: ${{ matrix.perfil }}
+      PREFIXO: ${{ matrix.perfil == 'v3' && 'v3-' || '' }}
       PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -194,131 +201,21 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          pattern: mapa-v1-*
-          path: gerados
-          merge-multiple: true
-          run-id: ${{ inputs.mapas_da_execucao || github.run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Conferir os mapas
-        run: |
-          ls -l gerados | tee -a "$GITHUB_STEP_SUMMARY"
-          n=$(ls gerados/*.map | wc -l)
-          echo "Mapas V1 gerados: $n" | tee -a "$GITHUB_STEP_SUMMARY"
-          pequenos=$(find gerados -name '*.map' -size -1M)
-          [ -z "$pequenos" ] || { echo "::error::Mapas pequenos demais: $pequenos"; exit 1; }
-          if [ "$PUBLICAR" = "true" ] && [ "$n" != "27" ]; then echo "::error::Faltam estados ($n de 27): nada publicado."; exit 1; fi
-          echo "N_MAPAS=$n" >> "$GITHUB_ENV"
-
-      - name: Montar o .zip
-        if: env.N_MAPAS == '27'           # no teste também, para conferir o tamanho
-        run: |
-          data=$(ls gerados/*.map | head -1 | xargs basename | cut -c7-12 | sed -E 's/(..)(..)(..)/20\1-\2-\3/')
-          zip="mapas-igpsport-v1-$(date +%Y%m%d).zip"
-          python3 $PASTA/pacote_mapas.py zip gerados "$zip" "$data"
-          # o .zip novo não pode ser bem menor nem bem maior que o que está no ar (sinal de geração com problema)
-          antigo=$(grep -oP '<span>Tamanho</span><b>\K[0-9]+(?= MB)' mapas/igpsport-v1/index.html)
-          novo=$(( $(stat -c %s "$zip") / 1048576 ))
-          echo "Zip: $novo MB (no ar: $antigo MB)" | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$novo" -ge $(( antigo * 85 / 100 )) ] && [ "$novo" -le $(( antigo * 150 / 100 )) ] || { echo "::error::Tamanho fora do esperado: nada publicado."; exit 1; }
-          echo "ZIP=$zip" >> "$GITHUB_ENV"
-          python3 -c "import json,sys; print('MD5 do zip:', json.load(open(sys.argv[1]))['md5'])" "$zip.json" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Enviar ao R2 (pasta escondida)
-        if: env.PUBLICAR == 'true'
-        run: |
-          pasta=$(openssl rand -hex 16)
-          echo "::add-mask::$pasta"
-          echo "PASTA_R2=$pasta" >> "$GITHUB_ENV"
-          aws s3 cp "$ZIP" "s3://brotenatrilha-dados/mapas/igpsport/$pasta/$ZIP" --endpoint-url "$R2" --only-show-errors \
-            --content-type application/octet-stream --content-disposition "attachment; filename=\"$ZIP\"" --cache-control "private, no-store"
-          remoto=$(aws s3api head-object --bucket brotenatrilha-dados --key "mapas/igpsport/$pasta/$ZIP" --endpoint-url "$R2" --query ContentLength --output text)
-          [ "$remoto" = "$(stat -c %s "$ZIP")" ] || { echo "::error::Tamanho no R2 diferente."; exit 1; }
-          echo "Enviado: $ZIP"
-          # os mapas avulsos, para baixar só os estados marcados na página
-          for m in gerados/*.map; do
-            nome=$(basename "$m")
-            aws s3 cp "$m" "s3://brotenatrilha-dados/mapas/igpsport/$pasta/$nome" --endpoint-url "$R2" --only-show-errors \
-              --content-type application/octet-stream --content-disposition "attachment; filename=\"$nome\"" --cache-control "private, no-store"
-            remoto=$(aws s3api head-object --bucket brotenatrilha-dados --key "mapas/igpsport/$pasta/$nome" --endpoint-url "$R2" --query ContentLength --output text)
-            [ "$remoto" = "$(stat -c %s "$m")" ] || { echo "::error::Tamanho no R2 diferente: $nome."; exit 1; }
-          done
-          echo "Enviados: $(ls gerados/*.map | wc -l) mapas avulsos"
-
-      - name: Atualizar a página e o sitemap
-        if: env.N_MAPAS == '27'           # no teste também, para conferir a página
-        run: |
-          oficial=$(python3 $PASTA/data_oficial.py v1) || echo "::warning::Não consegui ler a data do mapa oficial; a página fica com a que já tem."
-          saida=$(python3 $PASTA/atualizar_paginas.py . --v1 "$ZIP.json" --oficial "$oficial")
-          echo "$saida"
-          echo "ANTIGOS=$(echo "$saida" | sed -n 's/^ANTIGOS: *//p')" >> "$GITHUB_ENV"
-
-      - uses: actions/upload-artifact@v7
-        if: env.N_MAPAS == '27' && env.PUBLICAR != 'true'
-        with:
-          name: pagina-v1
-          path: mapas/igpsport-v1/index.html
-          retention-days: 7
-
-      - name: Enviar a página ao repositório
-        if: env.PUBLICAR == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mapas/igpsport-v1/index.html sitemap.xml ferramentas/gerar_pedais.py
-          git commit -m "Mapas GPS: V1 e V2 do mês ($(date +%d/%m/%Y))"
-          git pull --rebase -q && git push
-
-      - name: Apagar do R2 o V1 mais antigo que o que estava no ar
-        if: env.PUBLICAR == 'true'
-        run: |
-          # fica o novo e o que estava no ar até agora (a página nova só vai ao ar no deploy, depois deste workflow):
-          # o .zip e os mapas avulsos dos estados (os do V3 começam com v3-). Se um nome se repetir, vale o da pasta nova
-          novos=" $ZIP $(ls gerados/*.map | xargs -n1 basename | tr '\n' ' ') "
-          manter=" $(for a in $ANTIGOS; do case "$novos" in *" $a "*) ;; *) echo -n "$a " ;; esac; done) "
-          aws s3api list-objects-v2 --bucket brotenatrilha-dados --prefix mapas/igpsport/ --endpoint-url "$R2" \
-              --query "Contents[].Key" --output text | tr '\t' '\n' \
-              | grep -E '/(mapas-igpsport-v1-[^/]*\.zip|BR(0[1-9]|1[0-9]|2[0-7])00[^/]*\.map)$' | while read -r chave; do
-            nome=$(basename "$chave")
-            case "$chave" in */"$PASTA_R2"/*) continue ;; esac
-            case "$manter" in *" $nome "*) continue ;; esac
-            echo "::add-mask::$(echo "$chave" | cut -d/ -f3)"
-            aws s3 rm "s3://brotenatrilha-dados/$chave" --endpoint-url "$R2" --only-show-errors
-            echo "Apagado: $nome"
-          done
-
-  juntar-v3:
-    needs: [preparar, gerar, juntar-v1]       # depois do V1: os dois fazem commit no repositório
-    if: always() && needs.gerar.result != 'cancelled' && contains(needs.preparar.outputs.perfis || inputs.perfis, 'v3')
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: auto
-      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-      R2: https://a31fab7247d8f39a21d0f52f1261a8d1.r2.cloudflarestorage.com
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: mapa-v3-*
+          pattern: mapa-${{ matrix.perfil }}-*
           path: gerados
           merge-multiple: true
           run-id: ${{ inputs.mapas_da_execucao || github.run_id }}
           github-token: ${{ github.token }}
 
       - name: Conferir os mapas e calcular os MD5
+        shell: bash                       # com pipefail: sem ele, o erro da conferência se perde no tee
         run: |
-          python3 $PASTA/pacote_mapas.py estados gerados estados-v3.json | tee -a "$GITHUB_STEP_SUMMARY"
-          n=$(python3 -c "import json; print(len(json.load(open('estados-v3.json'))['mapas']))")
+          python3 $PASTA/conferir_mapas.py gerados estados.json | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(python3 -c "import json; print(len(json.load(open('estados.json'))['mapas']))")
           if [ "$PUBLICAR" = "true" ] && [ "$n" != "27" ]; then echo "::error::Faltam estados ($n de 27): nada publicado."; exit 1; fi
           echo "N_MAPAS=$n" >> "$GITHUB_ENV"
           # cada estado não pode ser bem menor nem bem maior que o que está no ar (sinal de geração com problema)
-          python3 $PASTA/atualizar_paginas.py . --conferir-v3-estados estados-v3.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 $PASTA/atualizar_paginas.py . $PERFIL estados.json --conferir | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Enviar ao R2 (pasta escondida)
         if: env.PUBLICAR == 'true'
@@ -328,28 +225,28 @@ jobs:
           echo "PASTA_R2=$pasta" >> "$GITHUB_ENV"
           for m in gerados/*.map; do
             nome=$(basename "$m")
-            destino="mapas/igpsport/$pasta/v3-$nome"
+            destino="mapas/igpsport/$pasta/$PREFIXO$nome"
             aws s3 cp "$m" "s3://brotenatrilha-dados/$destino" --endpoint-url "$R2" --only-show-errors \
               --content-type application/octet-stream --content-disposition "attachment; filename=\"$nome\"" --cache-control "private, no-store"
             remoto=$(aws s3api head-object --bucket brotenatrilha-dados --key "$destino" --endpoint-url "$R2" --query ContentLength --output text)
             [ "$remoto" = "$(stat -c %s "$m")" ] || { echo "::error::Tamanho no R2 diferente: $nome."; exit 1; }
-            echo "Enviado: v3-$nome"
+            echo "Enviado: $PREFIXO$nome"
           done
 
       - name: Atualizar a página e o sitemap
         if: env.N_MAPAS == '27'           # no teste também, para conferir a página
         run: |
-          git pull --rebase -q                 # o juntar-v1 pode ter feito commit
-          oficial=$(python3 $PASTA/data_oficial.py v3) || echo "::warning::Não consegui ler a data do mapa oficial; a página fica com a que já tem."
-          saida=$(python3 $PASTA/atualizar_paginas.py . --v3-estados estados-v3.json --oficial "$oficial")
+          git pull --rebase -q                 # o outro perfil pode ter feito commit
+          oficial=$(python3 $PASTA/data_oficial.py $PERFIL) || echo "::warning::Não consegui ler a data do mapa oficial; a página fica com a que já tem."
+          saida=$(python3 $PASTA/atualizar_paginas.py . $PERFIL estados.json --oficial "$oficial")
           echo "$saida"
           echo "ANTIGOS=$(echo "$saida" | sed -n 's/^ANTIGOS: *//p')" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v7
         if: env.N_MAPAS == '27' && env.PUBLICAR != 'true'
         with:
-          name: pagina-v3
-          path: mapas/igpsport-v3/index.html
+          name: pagina-${{ matrix.perfil }}
+          path: mapas/igpsport-${{ matrix.perfil }}/index.html
           retention-days: 7
 
       - name: Enviar a página ao repositório
@@ -357,19 +254,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mapas/igpsport-v3/index.html sitemap.xml ferramentas/gerar_pedais.py
-          git commit -m "Mapas GPS: V3 por estado do mês ($(date +%d/%m/%Y))"
+          git add mapas/igpsport-$PERFIL/index.html sitemap.xml ferramentas/gerar_pedais.py
+          git commit -m "Mapas GPS: ${PERFIL^^} do mês ($(date +%d/%m/%Y))"
           git pull --rebase -q && git push
 
-      - name: Apagar do R2 os mapas de estado mais antigos que os que estavam no ar
+      - name: Apagar do R2 os mapas mais antigos que os que estavam no ar
         if: env.PUBLICAR == 'true'
         run: |
-          # fica o novo e o que estava no ar até agora (a página nova só vai ao ar no deploy). Se um nome se repetir, vale
-          # o da pasta nova
-          novos=" $(ls gerados/*.map | xargs -n1 basename | sed 's/^/v3-/' | tr '\n' ' ') "
+          # fica o novo e o que estava no ar até agora (a página nova só vai ao ar no deploy, depois deste workflow).
+          # Se um nome se repetir, vale o da pasta nova
+          novos=" $(ls gerados/*.map | xargs -n1 basename | sed "s/^/$PREFIXO/" | tr '\n' ' ') "
           manter=" $(for a in $ANTIGOS; do case "$novos" in *" $a "*) ;; *) echo -n "$a " ;; esac; done) "
           aws s3api list-objects-v2 --bucket brotenatrilha-dados --prefix mapas/igpsport/ --endpoint-url "$R2" \
-              --query "Contents[].Key" --output text | tr '\t' '\n' | grep '/v3-BR[^/]*\.map$' | while read -r chave; do
+              --query "Contents[].Key" --output text | tr '\t' '\n' \
+              | grep -E "/${PREFIXO}BR(0[1-9]|1[0-9]|2[0-7])00[^/]*\.map\$" | while read -r chave; do
             nome=$(basename "$chave")
             case "$chave" in */"$PASTA_R2"/*) continue ;; esac
             case "$manter" in *" $nome "*) continue ;; esac
