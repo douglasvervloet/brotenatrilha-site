@@ -48,6 +48,7 @@
   .botao-cfg { margin-top: 8px; padding: 9px 20px; }
   .botao:hover { background: var(--verde-escuro); }
   button.botao { font: inherit; font-weight: 800; cursor: pointer; }
+  button.botao .rot { flex: 1; text-align: center; }
   button.botao:disabled { opacity: .6; cursor: wait; }
   .situacao { margin: 8px 0 0; font-size: .92em; min-height: 1.3em; }
   .botao svg { width: 18px; height: 18px; flex: none; }
@@ -155,7 +156,7 @@
         <label>Firmware (opcional)<select name="firmware"><option value="">Não sei</option></select></label>
         <label>O mapa funcionou?<select name="resultado" required><option value="">Escolha</option><option value="funcionou">Sim</option><option value="com problema">Sim, com algum problema</option><option value="não funcionou">Não</option></select></label>
         <label>Comentário (opcional)<textarea name="comentario" rows="3" maxlength="500" placeholder="Estados que copiou, o que deu errado…"></textarea></label>
-        <button class="botao">Enviar</button>
+        <button class="botao"><span class="rot">Enviar</span></button>
       </form>
       <p class="situacao" id="situacao-relato" role="status" aria-live="polite"></p>
     </details>
@@ -175,7 +176,7 @@
       <div><span>Dados do OpenStreetMap de</span><b>08/12/2026</b></div>
     </div>
     <div class="acoes">
-      <button type="button" class="botao" id="baixar-marcados" disabled>Baixar os marcados<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+      <button type="button" class="botao" id="baixar-marcados" disabled><span class="rot">Baixar os marcados</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
       <button type="button" class="botao botao-leve" id="marcar-todos">Marcar todos</button>
       <button type="button" class="botao botao-leve" id="ver-detalhes">Ver códigos e MD5</button>
     </div>

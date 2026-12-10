@@ -1,5 +1,5 @@
 // Mini formulário "Testou no seu aparelho?" (mapas/igpsport-v1/ e -v3/): manda a resposta para /api/relato.
-// Usa o passeTurnstile() do download.js, que é carregado antes.
+// Usa o passeTurnstile() e o dizerNoBotao() do download.js, que é carregado antes.
 (function () {
   var formulario = document.getElementById("relato"), aviso = document.getElementById("situacao-relato");
   var botao = formulario.querySelector("button");
@@ -21,8 +21,9 @@
 
   formulario.addEventListener("submit", function (e) {
     e.preventDefault();
-    botao.disabled = true; aviso.textContent = "Verificando o navegador…";
+    botao.disabled = true; aviso.textContent = ""; dizerNoBotao(botao, "Verificando…");
     passeTurnstile(aviso).then(function (passe) {
+      dizerNoBotao(botao, "Enviando…");
       return fetch("/api/relato", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aparelho: formulario.aparelho.value, firmware: formulario.firmware.value, resultado: formulario.resultado.value, comentario: formulario.comentario.value, t: passe }) });
     }).then(function (r) {
@@ -32,6 +33,6 @@
       });
     }).catch(function (erro) {
       aviso.textContent = "Não deu para enviar: " + erro.message + ".";
-    }).then(function () { botao.disabled = false; });
+    }).then(function () { botao.disabled = false; dizerNoBotao(botao, "Enviar"); });
   });
 })();
