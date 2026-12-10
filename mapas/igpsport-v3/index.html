@@ -49,6 +49,7 @@
   .botao { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
   .botao:hover { background: var(--verde-escuro); }
   button.botao { font: inherit; font-weight: 800; cursor: pointer; }
+  button.botao .rot { flex: 1; text-align: center; }
   button.botao:disabled { opacity: .6; cursor: wait; }
   .situacao { margin: 8px 0 0; font-size: .92em; min-height: 1.3em; }
   .botao svg { width: 18px; height: 18px; flex: none; }
@@ -95,6 +96,13 @@
   .acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .botao-leve { background: transparent; color: var(--verde); }
   .botao-leve:hover { background: var(--fundo); }
+  .relato { margin-top: 14px; }
+  .relato summary { cursor: pointer; font-weight: 700; }
+  .relato form { display: grid; gap: 10px; max-width: 460px; margin-top: 10px; }
+  .relato form[hidden] { display: none; }
+  .relato label { display: grid; gap: 4px; font-size: .92rem; }
+  .relato select, .relato textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); color: var(--texto); font-size: 1rem; }
+  .relato .botao { margin-top: 0; justify-self: start; }
   .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
@@ -136,12 +144,24 @@
   <h2>Aparelhos</h2>
   <div class="painel">
     <div class="tabela-rolavel"><table>
-      <tr><td>BiNavi</td><td>Compatível; não testado</td></tr>
-      <tr><td>BiNavi Air</td><td>Compatível; testado com cinco estados juntos (firmware V1.09.001)</td></tr>
-      <tr><td>iGS800, BSC500</td><td>Compatível; não testado</td></tr>
+      <tr><td>BiNavi</td><td>Compatível; <span data-testes="BiNavi">não testado</span></td></tr>
+      <tr><td>BiNavi Air</td><td>Compatível; testado (firmware V1.09.001)<br><span data-testes="BiNavi Air"></span></td></tr>
+      <tr><td>iGS800</td><td>Compatível; <span data-testes="iGS800">não testado</span></td></tr>
+      <tr><td>BSC500</td><td>Compatível; <span data-testes="BSC500">não testado</span></td></tr>
       <tr class="fora"><td>iGS630S, iGS630, BSC300T, BSC300</td><td>Use o <a href="../igpsport-v1/">mapa V1 e V2</a></td></tr>
     </table></div>
     <p class="nota" style="margin:10px 0 0">Fotos dos modelos no <a href="https://www.igpsport.com/br/support/product" target="_blank" rel="noopener">suporte da iGPSPORT</a>.</p>
+    <details class="relato">
+      <summary>Testou no seu aparelho? Conte como foi</summary>
+      <form id="relato">
+        <label>Aparelho<select name="aparelho" required><option value="">Escolha</option><option>BiNavi</option><option>BiNavi Air</option><option>iGS800</option><option>BSC500</option></select></label>
+        <label>Firmware (opcional)<select name="firmware"><option value="">Não sei</option></select></label>
+        <label>O mapa funcionou?<select name="resultado" required><option value="">Escolha</option><option value="funcionou">Sim</option><option value="com problema">Sim, com algum problema</option><option value="não funcionou">Não</option></select></label>
+        <label>Comentário (opcional)<textarea name="comentario" rows="3" maxlength="500" placeholder="Estados que copiou, o que deu errado…"></textarea></label>
+        <button class="botao"><span class="rot">Enviar</span></button>
+      </form>
+      <p class="situacao" id="situacao-relato" role="status" aria-live="polite"></p>
+    </details>
   </div>
 
   <h2>Escolha os estados</h2>
@@ -158,7 +178,7 @@
       <div><span>Dados do OpenStreetMap de</span><b>08/12/2026</b></div>
     </div>
     <div class="acoes">
-      <button type="button" class="botao" id="baixar-marcados" disabled>Baixar os marcados<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+      <button type="button" class="botao" id="baixar-marcados" disabled><span class="rot">Baixar os marcados</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
       <button type="button" class="botao botao-leve" id="marcar-todos">Marcar todos</button>
       <button type="button" class="botao botao-leve" id="ver-detalhes">Ver códigos e MD5</button>
     </div>
@@ -191,7 +211,8 @@
     <span><a href="../../privacidade/">Política de privacidade</a> · <a href="../../">Voltar ao site</a></span>
   </div>
 </footer>
-<script src="../download.js"></script>
+<script src="../download.js?v=2"></script>
+<script src="../relato.js?v=3"></script>
 <script>
   document.getElementById("ano").textContent = new Date().getFullYear();
 </script>

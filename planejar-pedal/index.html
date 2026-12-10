@@ -979,7 +979,7 @@
       if (!TURNSTILE_SITE || !window.Promise) return Promise.resolve("");
       if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok) {
         var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true;
-        sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { ok(false); }; document.head.appendChild(sc);
+        sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { turnstileCarregado = null; ok(false); }; document.head.appendChild(sc);
       });
       return turnstileCarregado.then(function (carregou) {
         if (!carregou) return "";
@@ -991,8 +991,8 @@
             setTimeout(function () { try { turnstile.remove(id); } catch (x) { /* já saiu */ } caixa.remove(); }, 0);      // depois do render (o passe pode chegar antes de o id existir)
             ok(passe || "");
           }
-          var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { fim(""); } });
-          setTimeout(function () { fim(""); }, 8000);
+          var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { return true; } });      // no erro ele tenta de novo sozinho (a cada 8 s)
+          setTimeout(function () { fim(""); }, 20000);
         });
       });
     }
@@ -1874,7 +1874,11 @@
       var botao = this, msg = document.getElementById("msg-pedal"), rotulo = botao.querySelector(".rot"), hash = hashDaRota(), copiado = null;
       var url = consultarLink(hash, (document.getElementById("nome-rota").value || "").trim()).then(function (u) { return u || linkCurto(hash); });
       botao.style.minWidth = botao.offsetWidth + "px"; botao.disabled = true; rotulo.textContent = "Preparando…";       // o andamento vai no rótulo do botão (a largura não muda)
-      function pronto() { rotulo.textContent = "Link copiado"; botao.disabled = rota.length < 2; setTimeout(function () { rotulo.textContent = "Copiar link"; }, 2000); }
+      msg.hidden = true;
+      function pronto() {
+        rotulo.textContent = "Link copiado"; botao.disabled = rota.length < 2; setTimeout(function () { rotulo.textContent = "Copiar link"; }, 2000);
+        url.then(function (u) { if (u.indexOf("/r/") < 0) { msg.textContent = "Não deu para criar o link curto agora. Copiei o comprido, que abre a mesma rota."; msg.hidden = false; } });
+      }
       function avisar() { rotulo.textContent = "Copiar link"; botao.disabled = rota.length < 2; url.then(function (u) { msg.textContent = "Não consegui copiar sozinho. Copie este link: " + u; msg.hidden = false; }); }
       // o Safari só copia dentro do clique: o ClipboardItem recebe a promessa do link e espera por ela; os outros copiam o texto depois
       if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {

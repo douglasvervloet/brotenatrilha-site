@@ -3,26 +3,45 @@
 
 // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
 var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
+var ESPERA_MAXIMA = 40000;                                      // dá tempo para o Turnstile tentar de novo sozinho (a cada 8 s)
 var turnstileCarregado = null;
-function passeTurnstile() {
-  if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok) {
+function carregarTurnstile() {
+  if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok, falhou) {
     var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true;
-    sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { ok(false); }; document.head.appendChild(sc);
+    sc.onload = ok;
+    sc.onerror = function () { turnstileCarregado = null; falhou(new Error("o navegador bloqueou a verificação contra robôs")); };
+    document.head.appendChild(sc);
   });
-  return turnstileCarregado.then(function (carregou) {
-    if (!carregou) return "";
-    return new Promise(function (ok) {
-      var caixa = document.createElement("div"), feito = false;
-      caixa.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(caixa);
-      function fim(passe) {
-        if (feito) return; feito = true;
+  return turnstileCarregado;
+}
+// Devolve o passe do Turnstile. Se ele precisar de um clique da pessoa, a caixa aparece logo depois de `perto`.
+function passeTurnstile(perto) {
+  return carregarTurnstile().then(function () {
+    return new Promise(function (ok, falhou) {
+      var caixa = document.createElement("div"), codigo = "sem resposta", id;
+      perto.after(caixa);
+      function terminar(acao, valor) {
+        clearTimeout(relogio);
         setTimeout(function () { try { turnstile.remove(id); } catch (x) { /* já saiu */ } caixa.remove(); }, 0);
-        ok(passe || "");
+        acao(valor);
       }
-      var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { fim(""); } });
-      setTimeout(function () { fim(""); }, 10000);
+      var relogio = setTimeout(function () {
+        terminar(falhou, new Error("a verificação contra robôs falhou (código: " + codigo + "). Recarregue a página e tente de novo"));
+      }, ESPERA_MAXIMA);
+      id = turnstile.render(caixa, {
+        sitekey: TURNSTILE_SITE, appearance: "interaction-only",
+        callback: function (passe) { terminar(ok, passe); },
+        "error-callback": function (erro) { codigo = erro; return true; },      // não desiste: ele tenta de novo até a espera máxima
+        "before-interactive-callback": function () { clearTimeout(relogio); }   // esperando o clique da pessoa: sem pressa
+      });
     });
   });
+}
+
+// O andamento vai no texto do próprio botão (<span class="rot">), como no Planejar pedal; a largura não muda
+function dizerNoBotao(botao, texto) {
+  botao.style.minWidth = botao.offsetWidth + "px";
+  botao.querySelector(".rot").textContent = texto;
 }
 
 // Estados marcados: total, "Marcar todos" e download de todos de uma vez (um pedido com a lista, um link para cada)
@@ -30,13 +49,14 @@ function passeTurnstile() {
   var caixas = Array.prototype.slice.call(document.querySelectorAll(".estados input"));
   var botao = document.getElementById("baixar-marcados"), todos = document.getElementById("marcar-todos");
   var total = document.getElementById("marcados"), aviso = document.getElementById("situacao-marcados");
+  var baixando = false, rotuloBaixar = botao.querySelector(".rot").textContent;
   function marcados() { return caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.closest("li"); }); }
   var regioes = Array.prototype.slice.call(document.querySelectorAll(".regiao"));
   function caixasDa(regiao) { return Array.prototype.slice.call(regiao.querySelectorAll(".estados input")); }
   function contar() {
     var lis = marcados(), mb = lis.reduce(function (s, li) { return s + Number(li.dataset.bytes); }, 0) / 1048576;
     total.textContent = lis.length ? lis.length + (lis.length > 1 ? " estados, " : " estado, ") + Math.round(mb) + " MB" : "nenhum";
-    botao.disabled = !lis.length;
+    botao.disabled = baixando || !lis.length;
     todos.textContent = lis.length === caixas.length ? "Desmarcar todos" : "Marcar todos";
     regioes.forEach(function (regiao) {            // região toda marcada, em parte (traço) ou nada
       var n = caixasDa(regiao).filter(function (c) { return c.checked; }).length, caixa = regiao.querySelector(".titulo input");
@@ -61,31 +81,38 @@ function passeTurnstile() {
     caixas.forEach(function (c) { c.checked = marcar; });
     contar();
   });
+  function esperar(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function baixarLink(url) {
+    var a = document.createElement("a"); a.href = url; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+  }
+  // um link por vez, com intervalo, para o navegador não juntar nem cancelar os downloads
+  function baixarTodos(urls, i) {
+    i = i || 0;
+    if (i === urls.length) return Promise.resolve();
+    dizerNoBotao(botao, urls.length > 1 ? "Baixando " + (i + 1) + " de " + urls.length + "…" : "Baixando…");
+    baixarLink(urls[i]);
+    return esperar(1500).then(function () { return baixarTodos(urls, i + 1); });
+  }
   botao.addEventListener("click", function () {
     var arquivos = marcados().map(function (li) { return li.dataset.arquivo; });
-    botao.disabled = true; aviso.textContent = "Verificando o navegador…";
-    passeTurnstile().then(function (passe) {
-      if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
+    baixando = true; botao.disabled = true; aviso.textContent = ""; dizerNoBotao(botao, "Verificando…");
+    passeTurnstile(aviso).then(function (passe) {
       return fetch("/api/mapa", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ arquivos: arquivos, t: passe }) });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok || !d.urls) throw new Error(d.erro || "o servidor não respondeu");
-        aviso.textContent = d.urls.length > 1
-          ? "Os " + d.urls.length + " downloads vão começar, um depois do outro. Se o navegador perguntar, permita vários downloads. Os links valem por 6 horas."
-          : "O download vai começar. O link vale por 6 horas, se precisar retomar.";
         if (window.goatcounter && window.goatcounter.count)
           arquivos.forEach(function (a) { window.goatcounter.count({ path: "download-" + a, title: "Download do mapa", event: true }); });
-        // um link por vez, com intervalo, para o navegador não juntar nem cancelar os downloads
-        d.urls.forEach(function (url, i) {
-          setTimeout(function () {
-            var a = document.createElement("a"); a.href = url; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
-          }, i * 1500);
-        });
+        if (d.urls.length > 1) aviso.textContent = "Se o navegador perguntar, permita vários downloads.";
+        return baixarTodos(d.urls);
       });
+    }).then(function () {
+      dizerNoBotao(botao, "Pronto");                      // o navegador segue com os downloads dele
+      return esperar(2000);
     }).catch(function (e) {
       aviso.textContent = "Não deu para baixar: " + e.message + ".";
-    }).then(function () { botao.disabled = !marcados().length; });
+    }).then(function () { baixando = false; dizerNoBotao(botao, rotuloBaixar); contar(); });
   });
   contar();
 })();
