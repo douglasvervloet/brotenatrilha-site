@@ -15,7 +15,7 @@ import sys
 SITE = "https://brotenatrilha.com.br"
 ANO = datetime.date.today().year
 # o menu: (página, endereço, rótulo); "pedais" vale para tudo debaixo de /pedais/ (pedais, cidades, mapa, anos)
-MENU = [("videos", "/#videos", "Vídeos"), ("pedais", "/pedais/", "Pedais"),       # Subidas fica dentro de Pedais (decisão do usuário)
+MENU = [("pedais", "/pedais/", "Pedais"),       # sem "Vídeos": eles ficam na inicial, e a marca já leva a ela. Subidas fica dentro de Pedais (decisão do usuário)
         ("analises", "/analises/", "Análises"), ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("mapas", "/mapas/", "Mapas GPS"),
         ("ferramentas", "/ferramentas/", "Ferramentas"), ("sobre", "/sobre/", "Sobre")]
 RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/analises/", "Análises"), ("/planejar-pedal/", "Planejar pedal"), ("/mapas/", "Mapas GPS"),
