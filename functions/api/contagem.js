@@ -11,7 +11,7 @@ async function hex256(texto) {                // SHA-256 em hexadecimal
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 // limite por serviço: no máximo `maximo` pedidos por minuto de cada endereço (o endereço fica embaralhado e só por 5 minutos)
-async function passouDoLimite(env, request, servico, maximo) {
+export async function passouDoLimite(env, request, servico, maximo) {
   const minuto = Math.floor(Date.now() / 60000);
   const chave = servico + ":" + (await hex256(request.headers.get("CF-Connecting-IP") || "?")).slice(0, 24) + ":" + minuto;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS limites (chave TEXT PRIMARY KEY, n INTEGER NOT NULL, minuto INTEGER NOT NULL)").run();
@@ -22,7 +22,7 @@ async function passouDoLimite(env, request, servico, maximo) {
 }
 // Turnstile (o verificador invisível do Cloudflare): com o segredo TURNSTILE_SECRET nas variáveis do Pages, o pedido precisa
 // trazer um passe válido; sem o segredo, não verifica (o site funciona como antes)
-async function turnstileOk(env, request, passe) {
+export async function turnstileOk(env, request, passe) {
   if (!env.TURNSTILE_SECRET) return true;
   if (!passe) return false;
   const corpo = new FormData();

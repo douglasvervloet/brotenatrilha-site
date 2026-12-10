@@ -645,7 +645,7 @@ def gerar_compartilhar(p, pasta_saida, pasta_gpx, pasta_cache, logo, assinaturas
 
 
 # ----------------------------------------------------------------------------- página
-ESTATICAS = [("https://brotenatrilha.com.br/privacidade/", "2026-10-12"), ("https://brotenatrilha.com.br/analises/", "2026-11-16"),
+ESTATICAS = [("https://brotenatrilha.com.br/privacidade/", "2026-12-10"), ("https://brotenatrilha.com.br/analises/", "2026-11-16"),
             ("https://brotenatrilha.com.br/pedais/mapa/", "2026-11-16"), ("https://brotenatrilha.com.br/ferramentas/", "2026-11-16"),
             ("https://brotenatrilha.com.br/ferramentas/relacao-de-marchas/", "2026-11-16"),
             ("https://brotenatrilha.com.br/ferramentas/categoria-de-subida/", "2026-11-16"),
