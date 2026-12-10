@@ -9,7 +9,7 @@
     passeTurnstile().then(function (passe) {
       if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
       return fetch("/api/relato", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ aparelho: formulario.aparelho.value, resultado: formulario.resultado.value, comentario: formulario.comentario.value, t: passe }) });
+        body: JSON.stringify({ aparelho: formulario.aparelho.value, firmware: formulario.firmware.value, resultado: formulario.resultado.value, comentario: formulario.comentario.value, t: passe }) });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok) throw new Error(d.erro || "o servidor não respondeu");

@@ -3,7 +3,7 @@
 //   funcionou: um e-mail por semana com todos (segunda, 9h em Brasília), só se houver algum.
 // O que já foi avisado fica em "relatos_avisados": se o envio falhar, tenta de novo na meia hora seguinte.
 
-import { TABELA_RELATOS } from "../../functions/api/relato.js";
+import { criarTabelaRelatos } from "../../functions/api/relato.js";
 
 const PARA = "brotenatrilha@gmail.com";                  // endereço de destino verificado no Cloudflare (envio gratuito)
 const DE = { email: "avisos@brotenatrilha.com.br", name: "Site Brote na Trilha" };
@@ -15,7 +15,7 @@ function ehHoraDoResumo(data) {                          // segunda, 12:00 UTC
 
 function descrever(relato) {
   const quando = new Date(relato.quando).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
-  return `${relato.aparelho}: ${relato.resultado}\n${quando}\nComentário: ${relato.comentario || "(sem comentário)"}`;
+  return `${relato.aparelho}: ${relato.resultado}\n${quando}\nFirmware: ${relato.firmware || "(não informado)"}\nComentário: ${relato.comentario || "(sem comentário)"}`;
 }
 
 async function pendentes(db, condicao, maximo) {
@@ -29,7 +29,8 @@ async function avisar(env, relatos, assunto) {
 }
 
 export async function avisarRelatos(data, env) {
-  await env.DB.batch([env.DB.prepare(TABELA_RELATOS), env.DB.prepare("CREATE TABLE IF NOT EXISTS relatos_avisados (id INTEGER PRIMARY KEY)")]);
+  await criarTabelaRelatos(env.DB);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS relatos_avisados (id INTEGER PRIMARY KEY)").run();
   for (const r of await pendentes(env.DB, "resultado <> 'funcionou'", MAXIMO_POR_VEZ)) {
     await avisar(env, [r], `Mapa GPS: ${r.resultado} no ${r.aparelho}`);
   }
