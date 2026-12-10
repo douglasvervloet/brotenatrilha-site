@@ -13,7 +13,7 @@ const SEGUNDA = 1;
 export const ROBOS = [
   { hora: "06:00", arquivo: "manutencao.yml", diaDaSemana: SEGUNDA },
   { hora: "06:00", arquivo: "vias.yml", dia: 3 },
-  { hora: "06:30", arquivo: "mapas-estados.yml", dia: 10, inputs: { publicar: "true" } },
+  { hora: "19:00", arquivo: "mapas-estados.yml", dia: 10, inputs: { publicar: "true" } },   // só hoje: teste da partida
   { hora: "09:30", arquivo: "estatisticas.yml" },
   { hora: "12:00", arquivo: "pedais.yml" },            // 9h em Brasília: aos domingos o vídeo sai às 8h
   { hora: "12:30", arquivo: "instagram.yml" },
