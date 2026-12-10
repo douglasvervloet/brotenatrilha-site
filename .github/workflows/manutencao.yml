@@ -3,7 +3,6 @@
 #    O bucket "brotenatrilha-dados" não serve: ele é público (dados.brotenatrilha.com.br) e o banco tem os e-mails das contas.
 # 2) aviso dos erros das funções: se a tabela "erros" tiver linhas da última semana, abre uma issue (o GitHub avisa por e-mail)
 #    só com a contagem por endereço e código; o detalhe fica no console do D1 (o repositório é público).
-# 3) aviso dos relatos de teste dos mapas (tabela "relatos", do formulário das páginas de mapas): abre uma issue só com a contagem.
 # Nada do banco aparece no registro do workflow.
 name: Manutenção semanal
 
@@ -60,16 +59,3 @@ jobs:
           if [ -f "$RUNNER_TEMP/aviso.md" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --title "Erros do site na semana de $(date -u +%d/%m/%Y)" --body-file "$RUNNER_TEMP/aviso.md"
           fi
-
-      - name: Aviso dos relatos de teste dos mapas
-        run: |
-          desde=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%S)
-          npx --yes wrangler@4 d1 execute brotenatrilha --remote --json \
-            --command "SELECT aparelho, resultado, COUNT(*) AS n FROM relatos WHERE quando >= '$desde' GROUP BY aparelho, resultado ORDER BY aparelho" \
-            > "$RUNNER_TEMP/relatos.json" 2> /dev/null || echo "[]" > "$RUNNER_TEMP/relatos.json"      # sem a tabela: nenhum relato
-          linhas=$(jq -r '.[0].results // [] | .[] | "| \(.aparelho) | \(.resultado) | \(.n) |"' "$RUNNER_TEMP/relatos.json")
-          [ -n "$linhas" ] || { echo "Nenhum relato na semana."; exit 0; }
-          { echo "Relatos novos de teste dos mapas:"; echo; echo "| Aparelho | Resultado | Vezes |"; echo "|---|---|---|"; echo "$linhas"; echo
-            echo "Os comentários estão no console do D1 (painel da Cloudflare → D1 → brotenatrilha):"; echo
-            echo '`SELECT * FROM relatos ORDER BY quando DESC LIMIT 50;`'; } > "$RUNNER_TEMP/relatos.md"
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "Testes dos mapas na semana de $(date -u +%d/%m/%Y)" --body-file "$RUNNER_TEMP/relatos.md"

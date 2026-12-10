@@ -7,7 +7,7 @@ name: Publicar a agenda dos robôs
 on:
   push:
     branches: [main]
-    paths: [".github/agenda/**", ".github/workflows/agenda.yml"]
+    paths: [".github/agenda/**", "functions/api/relato.js", ".github/workflows/agenda.yml"]
   workflow_dispatch:
 
 permissions:

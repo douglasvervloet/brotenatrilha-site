@@ -8,5 +8,14 @@ preview_urls = false
 [triggers]
 crons = ["0,30 * * * *"]           # a cada meia hora
 
+[[d1_databases]]                   # o banco do site, para ler as respostas do formulário dos mapas
+binding = "DB"
+database_name = "brotenatrilha"
+database_id = "ff8fdce1-5527-4275-9d3b-3a56255a7415"
+
+[[send_email]]                     # só manda para o e-mail do canal
+name = "EMAIL"
+destination_address = "brotenatrilha@gmail.com"
+
 [observability]
 enabled = true                     # guarda os registros no painel do Cloudflare
