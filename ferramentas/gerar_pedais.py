@@ -46,6 +46,9 @@ except ImportError:                                  # sem Pillow o robô desenh
     ImageFont = None
 
 CANAL_UPLOADS = "UU2uS9f0ACz0LZC7HwZWVBPQ"          # lista de envios do canal (UC... vira UU...)
+# Autor dos vídeos nos dados para o Google: o mesmo "#canal" da página inicial
+AUTOR_DO_VIDEO = {"@type": "Organization", "@id": "https://brotenatrilha.com.br/#canal", "name": "Brote na Trilha",
+                  "url": "https://brotenatrilha.com.br/", "sameAs": ["https://www.youtube.com/@BroteNaTrilha"]}
 PREFIXO = re.compile(r"^\s*brote\s+na\s+trilha\s*[-–—:]*\s*", re.I)
 CORTE_METROS = 800                                   # tirado do começo e do fim do traçado
 MAX_PONTOS = 260
@@ -2090,7 +2093,8 @@ def montar_pagina_pedal(p, mais_novo, mais_velho, modelo, todos=None):
     if v:
         ld.append({"@context": "https://schema.org", "@type": "VideoObject", "name": v["titulo"],
                    "description": texto or descricao_meta, "thumbnailUrl": [miniatura], "uploadDate": v.get("publicado") or v["data"] + "T00:00:00-03:00",
-                   "embedUrl": f"https://www.youtube.com/embed/{v['id']}", "contentUrl": f"https://www.youtube.com/watch?v={v['id']}"})
+                   "embedUrl": f"https://www.youtube.com/embed/{v['id']}", "contentUrl": f"https://www.youtube.com/watch?v={v['id']}",
+                   "author": AUTOR_DO_VIDEO})
     video = (f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}" title="{html.escape(v["titulo"])}" loading="lazy" '
              'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
              'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>') if v else ""
