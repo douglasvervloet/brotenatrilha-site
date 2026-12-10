@@ -24,6 +24,12 @@ jobs:
         if: env.GH_PAT_ROBOS == ''
         run: echo "::notice::Sem GH_PAT_ROBOS nos segredos do repositório; a agenda não foi publicada."
 
+      - name: Testar a chave (dá a partida no robô mais leve, o dos números do canal)
+        if: env.GH_PAT_ROBOS != ''
+        env:
+          GH_TOKEN: ${{ env.GH_PAT_ROBOS }}
+        run: gh workflow run estatisticas.yml --repo "$GITHUB_REPOSITORY"
+
       - uses: actions/checkout@v7
         if: env.GH_PAT_ROBOS != ''
 
