@@ -1,0 +1,12 @@
+# Agenda dos robôs do site (ver agenda.js). Publicada por .github/workflows/agenda.yml.
+name = "brotenatrilha-agenda"
+main = "agenda.js"
+compatibility_date = "2026-12-01"
+workers_dev = false                # sem endereço público: só o agendamento chama
+preview_urls = false
+
+[triggers]
+crons = ["0,30 * * * *"]           # a cada meia hora
+
+[observability]
+enabled = true                     # guarda os registros no painel do Cloudflare

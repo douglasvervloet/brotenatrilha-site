@@ -1,0 +1,44 @@
+# Publica no Cloudflare a agenda que dá a partida nos robôs na hora certa (.github/agenda/).
+# Segredos: CLOUDFLARE_API_TOKEN (com a permissão "Workers Scripts: Edit"), CLOUDFLARE_ACCOUNT_ID e
+# GH_PAT_ROBOS (chave do GitHub só deste repositório, permissão "Actions: Read and write").
+# Trocou a chave? Atualize o segredo GH_PAT_ROBOS e rode este workflow de novo.
+name: Publicar a agenda dos robôs
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/agenda/**", ".github/workflows/agenda.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_PAT_ROBOS: ${{ secrets.GH_PAT_ROBOS }}
+    steps:
+      - name: Avisar se falta a chave
+        if: env.GH_PAT_ROBOS == ''
+        run: echo "::notice::Sem GH_PAT_ROBOS nos segredos do repositório; a agenda não foi publicada."
+
+      - name: Testar a chave (dá a partida no robô mais leve, o dos números do canal)
+        if: env.GH_PAT_ROBOS != ''
+        env:
+          GH_TOKEN: ${{ env.GH_PAT_ROBOS }}
+        run: gh workflow run estatisticas.yml --repo "$GITHUB_REPOSITORY"
+
+      - uses: actions/checkout@v7
+        if: env.GH_PAT_ROBOS != ''
+
+      - name: Publicar no Cloudflare
+        if: env.GH_PAT_ROBOS != ''
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: .github/agenda
+          command: deploy
+          secrets: GH_PAT_ROBOS
