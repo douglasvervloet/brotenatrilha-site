@@ -35,6 +35,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import feed_rss                                      # o feed RSS (ferramentas/feed_rss.py)
+from canal import AUTOR_DO_VIDEO                     # o canal como autor dos vídeos (ferramentas/canal.py)
 import mapa_geral                                    # o mapa com todos os pedais (ferramentas/mapa_geral.py)
 
 try:
@@ -46,9 +47,6 @@ except ImportError:                                  # sem Pillow o robô desenh
     ImageFont = None
 
 CANAL_UPLOADS = "UU2uS9f0ACz0LZC7HwZWVBPQ"          # lista de envios do canal (UC... vira UU...)
-# Autor dos vídeos nos dados para o Google: o mesmo "#canal" da página inicial
-AUTOR_DO_VIDEO = {"@type": "Organization", "@id": "https://brotenatrilha.com.br/#canal", "name": "Brote na Trilha",
-                  "url": "https://brotenatrilha.com.br/", "sameAs": ["https://www.youtube.com/@BroteNaTrilha"]}
 PREFIXO = re.compile(r"^\s*brote\s+na\s+trilha\s*[-–—:]*\s*", re.I)
 CORTE_METROS = 800                                   # tirado do começo e do fim do traçado
 MAX_PONTOS = 260

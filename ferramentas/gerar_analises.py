@@ -14,6 +14,7 @@ import sys
 import urllib.request
 
 import feed_rss                                      # o feed RSS (ferramentas/feed_rss.py)
+from canal import AUTOR_DO_VIDEO                     # o canal como autor dos vídeos (ferramentas/canal.py)
 
 PLAYLIST = "PLOHdygxxt5OA"                            # "Análises" no canal
 AGENTE = "brotenatrilha.com.br (contato@brotenatrilha.com.br)"
@@ -182,7 +183,8 @@ def montar(videos, modelo):
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": {
               "@type": "VideoObject", "name": v["titulo"], "description": resumo_da_descricao(v["descricao"]) or v["titulo"],
               "thumbnailUrl": [f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg"], "uploadDate": v["publicado"],
-              "embedUrl": f"https://www.youtube.com/embed/{v['id']}", "contentUrl": f"https://www.youtube.com/watch?v={v['id']}"}}
+              "embedUrl": f"https://www.youtube.com/embed/{v['id']}", "contentUrl": f"https://www.youtube.com/watch?v={v['id']}",
+              "author": AUTOR_DO_VIDEO}}
               for i, v in enumerate(videos)]}
     tem_afiliado = any(eh_afiliado(u) for v in videos for _, u in partes_da_descricao(v["descricao"])[0]) or \
         any(links_da_peca(v["titulo"], a) for v in videos for a, _ in partes_da_descricao(v["descricao"])[1])
