@@ -3,6 +3,22 @@
 (function () {
   var formulario = document.getElementById("relato"), aviso = document.getElementById("situacao-relato");
   var botao = formulario.querySelector("button");
+
+  // a lista de firmware muda com o aparelho (mapas/firmwares.json, da versão mais nova para a mais velha)
+  var versoes = {};
+  function listarFirmwares() {
+    var daVez = versoes[formulario.aparelho.value] || [], lista = formulario.firmware;
+    lista.length = 1;                                     // fica só o "Não sei"
+    daVez.forEach(function (v, i) { lista.add(new Option(i ? v : v + " (a mais nova)", v)); });
+    lista.add(new Option("Outro (escreva no comentário)", "outro"));
+  }
+  formulario.aparelho.addEventListener("change", listarFirmwares);
+  formulario.closest("details").addEventListener("toggle", function () {      // só baixa a lista quando a pessoa abre o formulário
+    fetch("/mapas/firmwares.json").then(function (r) { return r.json(); }).then(function (d) { versoes = d; listarFirmwares(); })
+      .catch(function () { /* sem a lista, ficam "Não sei" e "Outro" */ });
+  }, { once: true });
+  listarFirmwares();
+
   formulario.addEventListener("submit", function (e) {
     e.preventDefault();
     botao.disabled = true; aviso.textContent = "Enviando…";
