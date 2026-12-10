@@ -19,6 +19,14 @@
   }, { once: true });
   listarFirmwares();
 
+  // a tabela de aparelhos mostra o resultado dos testes dos visitantes (só aparelhos com 2 ou mais)
+  fetch("/api/relato").then(function (r) { return r.json(); }).then(function (lista) {
+    lista.forEach(function (a) {
+      var onde = document.querySelector('[data-testes="' + a.aparelho + '"]');
+      if (onde) onde.textContent = "funcionou em " + a.funcionou + " de " + a.testes + " testes de visitantes" + (a.problemas ? " (" + a.problemas + " com problema)" : "");
+    });
+  }).catch(function () { /* sem os números, a tabela fica como está */ });
+
   formulario.addEventListener("submit", function (e) {
     e.preventDefault();
     botao.disabled = true; aviso.textContent = ""; dizerNoBotao(botao, "Verificando…");
