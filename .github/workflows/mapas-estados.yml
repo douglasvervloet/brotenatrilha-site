@@ -15,6 +15,7 @@
 # À mão ("Run workflow"): sem marcar "publicar", só gera e guarda os mapas e as páginas prontas como artefatos por 7 dias.
 # Para publicar exatamente o que foi testado, rode de novo com "publicar" e o número do teste em "mapas_da_execucao".
 name: Mapas por estado (mensal)
+run-name: Mapas por estado (${{ (github.event_name == 'schedule' || inputs.publicar) && 'publica' || 'teste' }} ${{ inputs.perfis || 'v1,v3' }})   # o job conferir lê este nome
 
 on:
   schedule:
@@ -40,7 +41,7 @@ on:
 
 permissions:
   contents: write
-  actions: read                    # para reaproveitar o Brasil de outra execução
+  actions: read                    # para ver e reaproveitar outras execuções
 
 concurrency:
   group: mapas-estados${{ inputs.mapas_da_execucao && '-publicar' || '' }}      # publicar não espera uma geração em curso
@@ -53,7 +54,27 @@ env:
   PASTA: .github/mapas-estados
 
 jobs:
+  conferir:                        # a agenda do GitHub é só a reserva da do Cloudflare (.github/agenda): se ela já publicou os mapas do mês, não repete
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rodar: ${{ steps.ver.outputs.rodar }}
+    steps:
+      - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          feitas=0
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            feitas=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow mapas-estados.yml --event workflow_dispatch --status success \
+              --created ">=$(date -u -d yesterday +%F)" --json displayTitle --jq '[.[] | select(.displayTitle | contains("publica v1,v3"))] | length')
+          fi
+          echo "Já feitas: $feitas"
+          if [ "$feitas" = 0 ]; then echo "rodar=true" >> "$GITHUB_OUTPUT"; fi
+
   preparar:
+    needs: conferir
+    if: needs.conferir.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240           # há dias em que o Geofabrik fica lento (menos de 1 MB/s)
     outputs:

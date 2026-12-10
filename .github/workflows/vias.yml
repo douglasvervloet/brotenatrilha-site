@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read                    # para ver se já rodou (job conferir)
 
 concurrency:
   group: vias
@@ -33,7 +34,27 @@ env:
   LIMITE_DE_CONSULTAS: 3000      # consultas novas à Wikipédia por rodada (cada uma também baixa a foto)
 
 jobs:
+  conferir:                        # a agenda do GitHub é só a reserva da do Cloudflare (.github/agenda): se os dados do mês já foram feitos, não repete
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rodar: ${{ steps.ver.outputs.rodar }}
+    steps:
+      - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          feitas=0
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            feitas=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow vias.yml --event workflow_dispatch --status success \
+              --created ">=$(date -u -d yesterday +%F)" --json displayTitle --jq 'length')
+          fi
+          echo "Já feitas: $feitas"
+          if [ "$feitas" = 0 ]; then echo "rodar=true" >> "$GITHUB_OUTPUT"; fi
+
   gerar:
+    needs: conferir
+    if: needs.conferir.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
