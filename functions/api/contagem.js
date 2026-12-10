@@ -6,7 +6,7 @@ const CINCO_MINUTOS = 300;
 const NOME = "rotas-criadas";
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 
-async function hex256(texto) {                // SHA-256 em hexadecimal
+export async function hex256(texto) {                // SHA-256 em hexadecimal
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
 }

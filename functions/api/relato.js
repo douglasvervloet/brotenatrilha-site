@@ -3,10 +3,11 @@
 // Não pede nome nem e-mail. As respostas chegam por e-mail (.github/agenda/avisos.js).
 // Para ler: painel da Cloudflare → D1 → brotenatrilha → Console:  SELECT * FROM relatos ORDER BY quando DESC LIMIT 50;
 
-import { passouDoLimite, turnstileOk } from "./contagem.js";
+import { hex256, passouDoLimite, turnstileOk } from "./contagem.js";
 
 const APARELHOS = ["iGS630S", "iGS630", "BSC300T", "BSC300", "BiNavi", "BiNavi Air", "iGS800", "BSC500"];
 const RESULTADOS = ["funcionou", "com problema", "não funcionou"];
+const POR_DIA = 3;                            // respostas por endereço
 const MAIOR_COMENTARIO = 500, MAIOR_FIRMWARE = 30;
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -16,6 +17,16 @@ function resposta(dados, status = 200) {
 
 function limpar(texto, maximo) {
   return String(texto || "").trim().slice(0, maximo);
+}
+
+// Limite por dia: usa a tabela "limites" (criada por passouDoLimite). O "minuto" é o do fim do dia (UTC), para a limpeza dela
+// só apagar a linha depois disso; o endereço fica embaralhado.
+async function passouDoDia(env, request) {
+  const dia = Math.floor(Date.now() / 86400000);
+  const chave = "relato-dia:" + (await hex256(request.headers.get("CF-Connecting-IP") || "?")).slice(0, 24) + ":" + dia;
+  const n = await env.DB.prepare("INSERT INTO limites (chave, n, minuto) VALUES (?, 1, ?) ON CONFLICT(chave) DO UPDATE SET n = n + 1 RETURNING n")
+    .bind(chave, (dia + 1) * 1440).first("n");
+  return n > POR_DIA;
 }
 
 export async function criarTabelaRelatos(db) {      // usada também por .github/agenda/avisos.js
@@ -30,6 +41,7 @@ export async function onRequestPost({ request, env }) {
   try { pedido = await request.json(); } catch { pedido = null; }
   if (!pedido || !APARELHOS.includes(pedido.aparelho) || !RESULTADOS.includes(pedido.resultado)) return resposta({ erro: "escolha o aparelho e o resultado" }, 400);
   if (!(await turnstileOk(env, request, String(pedido.t || "")))) return resposta({ erro: "a verificação do navegador falhou" }, 403);
+  if (await passouDoDia(env, request)) return resposta({ erro: "você já enviou 3 respostas hoje: tente amanhã" }, 429);
 
   await criarTabelaRelatos(env.DB);
   await env.DB.prepare("INSERT INTO relatos (quando, aparelho, firmware, resultado, comentario) VALUES (?, ?, ?, ?, ?)")
