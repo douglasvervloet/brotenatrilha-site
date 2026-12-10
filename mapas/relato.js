@@ -21,9 +21,8 @@
 
   formulario.addEventListener("submit", function (e) {
     e.preventDefault();
-    botao.disabled = true; aviso.textContent = "Enviando…";
-    passeTurnstile().then(function (passe) {
-      if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
+    botao.disabled = true; aviso.textContent = "Verificando o navegador…";
+    passeTurnstile(aviso).then(function (passe) {
       return fetch("/api/relato", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aparelho: formulario.aparelho.value, firmware: formulario.firmware.value, resultado: formulario.resultado.value, comentario: formulario.comentario.value, t: passe }) });
     }).then(function (r) {

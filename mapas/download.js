@@ -3,24 +3,37 @@
 
 // ---- Download: passa pelo Turnstile (verificador invisível do Cloudflare) e recebe um link temporário de /api/mapa ----
 var TURNSTILE_SITE = "0x4AAAAAAGNGVgPs7BPx8ACv";               // a chave pública do widget "Brote na Trilha" (modo invisível)
+var ESPERA_MAXIMA = 40000;                                      // dá tempo para o Turnstile tentar de novo sozinho (a cada 8 s)
 var turnstileCarregado = null;
-function passeTurnstile() {
-  if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok) {
+function carregarTurnstile() {
+  if (!turnstileCarregado) turnstileCarregado = new Promise(function (ok, falhou) {
     var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true;
-    sc.onload = function () { ok(!!window.turnstile); }; sc.onerror = function () { ok(false); }; document.head.appendChild(sc);
+    sc.onload = ok;
+    sc.onerror = function () { turnstileCarregado = null; falhou(new Error("o navegador bloqueou a verificação contra robôs")); };
+    document.head.appendChild(sc);
   });
-  return turnstileCarregado.then(function (carregou) {
-    if (!carregou) return "";
-    return new Promise(function (ok) {
-      var caixa = document.createElement("div"), feito = false;
-      caixa.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(caixa);
-      function fim(passe) {
-        if (feito) return; feito = true;
+  return turnstileCarregado;
+}
+// Devolve o passe do Turnstile. Se ele precisar de um clique da pessoa, a caixa aparece logo depois de `perto`.
+function passeTurnstile(perto) {
+  return carregarTurnstile().then(function () {
+    return new Promise(function (ok, falhou) {
+      var caixa = document.createElement("div"), codigo = "sem resposta", id;
+      perto.after(caixa);
+      function terminar(acao, valor) {
+        clearTimeout(relogio);
         setTimeout(function () { try { turnstile.remove(id); } catch (x) { /* já saiu */ } caixa.remove(); }, 0);
-        ok(passe || "");
+        acao(valor);
       }
-      var id = turnstile.render(caixa, { sitekey: TURNSTILE_SITE, callback: fim, "error-callback": function () { fim(""); } });
-      setTimeout(function () { fim(""); }, 10000);
+      var relogio = setTimeout(function () {
+        terminar(falhou, new Error("a verificação contra robôs falhou (código: " + codigo + "). Recarregue a página e tente de novo"));
+      }, ESPERA_MAXIMA);
+      id = turnstile.render(caixa, {
+        sitekey: TURNSTILE_SITE, appearance: "interaction-only",
+        callback: function (passe) { terminar(ok, passe); },
+        "error-callback": function (erro) { codigo = erro; return true; },      // não desiste: ele tenta de novo até a espera máxima
+        "before-interactive-callback": function () { clearTimeout(relogio); }   // esperando o clique da pessoa: sem pressa
+      });
     });
   });
 }
@@ -64,8 +77,7 @@ function passeTurnstile() {
   botao.addEventListener("click", function () {
     var arquivos = marcados().map(function (li) { return li.dataset.arquivo; });
     botao.disabled = true; aviso.textContent = "Verificando o navegador…";
-    passeTurnstile().then(function (passe) {
-      if (!passe) throw new Error("a verificação não respondeu: recarregue a página e tente de novo");
+    passeTurnstile(aviso).then(function (passe) {
       return fetch("/api/mapa", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ arquivos: arquivos, t: passe }) });
     }).then(function (r) {
