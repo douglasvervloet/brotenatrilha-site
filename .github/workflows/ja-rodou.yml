@@ -1,0 +1,49 @@
+# Usado pelos robôs que têm duas partidas: a do Cloudflare (.github/agenda), na hora certa, e a agenda do GitHub, que é a reserva.
+# Devolve rodar=true, a não ser que a execução seja da agenda do GitHub e a partida do Cloudflare já tenha feito o trabalho (de ontem para cá).
+name: Já rodou?
+
+on:
+  workflow_call:
+    inputs:
+      robo:
+        description: Arquivo do robô (ex. links.yml)
+        type: string
+        required: true
+      nome:
+        description: Só conta as execuções com este texto no nome
+        type: string
+        default: ""
+      falha_conta:
+        description: A execução vermelha também fez o trabalho
+        type: boolean
+        default: false
+    outputs:
+      rodar:
+        value: ${{ jobs.ver.outputs.rodar }}
+
+permissions:
+  actions: read
+
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rodar: ${{ steps.ver.outputs.rodar }}
+    steps:
+      - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROBO: ${{ inputs.robo }}
+          NOME: ${{ inputs.nome }}
+          FALHA_CONTA: ${{ inputs.falha_conta }}
+        run: |
+          feitas=0
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # conta também a que ainda está rodando (conclusion vazia)
+            feitas=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$ROBO" --event workflow_dispatch \
+              --created ">=$(date -u -d yesterday +%F)" --json displayTitle,conclusion \
+              --jq '[.[] | select((.displayTitle | contains(env.NOME)) and (.conclusion == "" or .conclusion == "success" or (.conclusion == "failure" and env.FALHA_CONTA == "true")))] | length')
+          fi
+          echo "Já feitas: $feitas"
+          if [ "$feitas" = 0 ]; then echo "rodar=true" >> "$GITHUB_OUTPUT"; fi

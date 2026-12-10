@@ -14,9 +14,17 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read                    # para ver se já rodou (job conferir)
 
 jobs:
+  conferir:                        # não repete o que a partida do Cloudflare já fez
+    uses: ./.github/workflows/ja-rodou.yml
+    with:
+      robo: manutencao.yml
+
   manutencao:
+    needs: conferir
+    if: needs.conferir.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

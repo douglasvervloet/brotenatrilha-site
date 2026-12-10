@@ -13,9 +13,18 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read                    # para ver se já rodou (job conferir)
 
 jobs:
-  conferir:
+  conferir:                        # não repete o que a partida do Cloudflare já fez
+    uses: ./.github/workflows/ja-rodou.yml
+    with:
+      robo: links.yml
+      falha_conta: true             # fica vermelho quando acha link quebrado
+
+  links:
+    needs: conferir
+    if: needs.conferir.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
