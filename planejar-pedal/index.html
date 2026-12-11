@@ -1378,9 +1378,9 @@
     // ---- o GPX ----
     function nomeDaRota() { return (document.getElementById("nome-rota").value || "").trim(); }
     function nomeParaArquivo(nome) { return nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }      // "Camburi - Marco 9" vira "camburi-marco-9"
-    function nomeDoGpx(nome) {                                     // o nome como foi digitado, sem os símbolos proibidos em arquivo; o app da iGPSPORT usa o nome do arquivo e aceita até 50 letras (com o ".gpx")
-      var limpo = nome.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
-      return Array.from(limpo).slice(0, 46).join("").replace(/[\s.]+$/, "");
+    function nomeDoGpx(nome) {                                     // o nome digitado, sem acentos e sem símbolos (ficam letras, números, espaços e hífen); o app da iGPSPORT usa o nome do arquivo e aceita até 50 letras (com o ".gpx")
+      var limpo = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 -]+/g, " ").replace(/\s+/g, " ").trim();
+      return limpo.slice(0, 46).replace(/[\s-]+$/, "");
     }
     function gpxTexto(pts, apoiosGpx, nome) {                      // com nome, ele vai no GPX (é o que o GPS e os apps mostram)
       var comNome = nome ? "<name>" + xmlSeguro(nome) + "</name>" : "";
