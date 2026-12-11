@@ -1836,6 +1836,29 @@ INICIO_REDIRECIONAMENTOS = "# --- pedais: endereços antigos (gerado pelo gerar_
 FIM_REDIRECIONAMENTOS = "# --- fim dos pedais ---"
 
 
+def enderecos_antigos(arquivo, base, pedais):
+    """{endereço antigo: endereço de agora} dos pedais cujo título mudou: os já gravados no _redirects e as páginas que esta rodada
+    vai apagar. A página diz de qual pedal era pelo link do GPX. Chamar antes de limpar_paginas_antigas."""
+    texto = open(arquivo, encoding="utf-8").read() if os.path.exists(arquivo) else ""
+    bloco = texto.partition(INICIO_REDIRECIONAMENTOS)[2].partition(FIM_REDIRECIONAMENTOS)[0]
+    destinos = dict(re.findall(r"^/pedais/([^/ ]+)/ /pedais/([^/ ]+)/ 301$", bloco, re.M))
+    atuais = {p["_slug"] for p in pedais}
+    por_id = {str(p["id"]): p["_slug"] for p in pedais}
+    for nome in os.listdir(base):
+        pagina = os.path.join(base, nome, "index.html")
+        if nome in atuais or nome in destinos or not os.path.exists(pagina):
+            continue
+        gpx = re.search(r"/pedais/gpx/(\d+)\.gpx", open(pagina, encoding="utf-8").read())
+        if gpx and re.match(r"\d{4}-\d{2}-\d{2}-", nome) and gpx[1] in por_id:
+            destinos[nome] = por_id[gpx[1]]
+    for antigo in destinos:                             # o destino também pode ter mudado: segue até o endereço de agora
+        vistos = {antigo}
+        while destinos[antigo] not in atuais and destinos[antigo] in destinos and destinos[antigo] not in vistos:
+            vistos.add(destinos[antigo])
+            destinos[antigo] = destinos[destinos[antigo]]
+    return {a: n for a, n in destinos.items() if n in atuais and a not in atuais}
+
+
 def escrever_redirecionamentos(arquivo, pares):
     """Grava no _redirects da Cloudflare o 301 de cada endereço antigo de pedal para o de agora (o Google prefere o 301 do servidor
     ao meta refresh da página). As linhas de fora do bloco dos pedais (as feitas à mão) ficam como estão."""
@@ -2403,7 +2426,8 @@ def main():
         with open(os.path.join(pasta, "index.html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(montar_pagina_pedal(p, mais_novo, mais_velho, modelo_pedal, pedais))
     slugs = {p["_slug"] for p in pedais}                # apaga as páginas de pedais que saíram
-    redirecionamentos = []
+    arquivo_redirects = os.path.join(os.path.dirname(os.path.abspath(base)), "_redirects")
+    redirecionamentos = enderecos_antigos(arquivo_redirects, base, pedais)
     for p in pedais:                                    # o endereço de antes (nome do Strava) vira um redirecionamento para o de agora
         antigo = slug_antigo(p)
         if antigo != p["_slug"] and antigo not in slugs:
@@ -2412,9 +2436,9 @@ def main():
             with open(os.path.join(pasta, "index.html"), "w", encoding="utf-8", newline="\n") as f:
                 f.write(pagina_de_redirecionamento(p))   # reserva, caso o 301 do _redirects não valha
             slugs.add(antigo)
-            redirecionamentos.append((antigo, p["_slug"]))
+            redirecionamentos[antigo] = p["_slug"]
     if pedais:
-        escrever_redirecionamentos(os.path.join(os.path.dirname(os.path.abspath(base)), "_redirects"), redirecionamentos)
+        escrever_redirecionamentos(arquivo_redirects, redirecionamentos.items())
     slugs.update(anos_dos_pedais(pedais)[1:])           # as listas dos anos anteriores (/pedais/2025/) também ficam
     limpar_paginas_antigas(base, slugs)
     if pedais:
