@@ -105,8 +105,9 @@
   @media (max-width: 900px) { .leg-terreno { top: auto; left: 12px; right: 12px; bottom: 36px; padding: 6px 10px; font-size: .74rem; line-height: 1.5; } .leg-terreno br { display: none; } .leg-terreno b { margin-right: 8px; } .leg-terreno .amostra { width: 18px; margin: 0 4px 0 10px; } .leg-terreno small { display: inline; margin-left: 8px; } .leg-piso { bottom: 84px; }
     .mapa .pilha-baixo { display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: absolute; left: 12px; right: 64px; bottom: 30px; z-index: 1; pointer-events: none; }
     .mapa .pilha-baixo > * { position: static !important; width: auto; }
-    .mapa .pilha-baixo .vento-mapa { font-size: .78rem; padding: 6px 12px; }
-    .mapa .pilha-baixo .vento-mapa svg { width: 26px; height: 26px; flex: none; } }      /* celular: a legenda do terreno vira uma faixa embaixo e não cobre a coluna de botões da direita */
+    .mapa .pilha-baixo .vento-mapa { font-size: .78rem; padding: 6px 10px; gap: 7px; }
+    .mapa .pilha-baixo .vento-mapa svg { width: 22px; height: 22px; flex: none; }
+    #vento-texto i { display: none; } }      /* celular: a legenda do terreno vira uma faixa embaixo e não cobre a coluna de botões da direita */
   @media (max-width: 760px) and (pointer: coarse) { .mapa { height: var(--altura-mapa, min(56vh, 520px)); min-height: 340px; } }
   @media (pointer: coarse) and (max-height: 520px) { .mapa { height: 88vh; min-height: 260px; } }      /* celular deitado: o mapa cabe na altura da tela */      /* svh: a altura "pequena" da tela não muda quando a barra do navegador some ao rolar (dvh mudava e o mapa crescia e encolhia) */      /* celular: o mapa não toma a tela inteira, sobra página para rolar com o dedo (no mapa o dedo move o mapa) */
   @media (max-width: 560px) {                                       /* celular: a primeira linha da barra só com ícones (cabe em uma linha) e os botões de baixo, dois por linha */
@@ -233,6 +234,13 @@
   .previsao-grafico [data-i] { cursor: pointer; }
   .vento-mapa { position: absolute; right: 12px; bottom: 34px; display: flex; align-items: center; gap: 10px; background: rgba(12, 23, 17, .9); color: #fff; border-radius: 14px; padding: 8px 14px; font-size: .85rem; pointer-events: none; }
   .vento-mapa[hidden] { display: none; }
+  #vento-texto span { white-space: nowrap; }
+  #vento-texto i { font-style: normal; }      /* o "de", que some no celular para caber em duas linhas */
+  .hora-vento { display: flex; align-items: center; margin: -2px -8px -2px auto; pointer-events: auto; cursor: default; }      /* ‹ 05h ›: troca a hora do vento */
+  .hora-vento b { min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
+  .hora-vento button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-family: inherit; font-size: 1.4rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .hora-vento button:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+  .hora-vento button:disabled { opacity: .3; cursor: default; }
   .pilha-baixo { display: contents; }
   .sobre-dados { margin-top: 12px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 0 18px; }
   .sobre-dados summary { cursor: pointer; font-weight: 700; padding: 13px 0; list-style: none; display: flex; align-items: center; justify-content: space-between; }
@@ -456,7 +464,7 @@
         <div class="leg-piso" id="leg-piso" hidden></div>
     <div class="leg-ciclovia" id="leg-ciclovia" hidden></div>
     <div class="leg-terreno" id="leg-terreno" hidden></div>
-    <div class="vento-mapa" id="vento-mapa" hidden><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g id="vento-seta"><path d="M17 3L27 29L17 23L7 29Z" fill="#9fd3ff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></g></svg><span id="vento-texto"></span></div>
+    <div class="vento-mapa" id="vento-mapa" hidden><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g id="vento-seta"><path d="M17 3L27 29L17 23L7 29Z" fill="#9fd3ff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></g></svg><span id="vento-texto"></span><span class="hora-vento"><button type="button" id="vento-antes" aria-label="Vento da hora anterior">‹</button><b id="vento-hora" aria-live="polite"></b><button type="button" id="vento-depois" aria-label="Vento da hora seguinte">›</button></span></div>
     </div>
     <div class="popup" id="popup" role="dialog" aria-labelledby="popup-titulo" hidden><b id="popup-titulo"></b><p id="popup-texto"></p><button type="button" id="popup-ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Entendi</button></div>
     <div class="menu-ponto" id="menu-ponto" hidden>
@@ -1048,7 +1056,7 @@
     function distanciaDosDedos() { var k = Object.keys(dedos), a = dedos[k[0]], b = dedos[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
     caixa.addEventListener("pointerdown", function (e) {
       if (!painel.hidden && !e.target.closest(".estilos, #b-estilo")) abrirPainel(false);
-      if (e.target.closest(".menu-ponto, .popup, .cartao-interesse")) return;
+      if (e.target.closest(".menu-ponto, .popup, .cartao-interesse, .hora-vento")) return;
       fecharMenuDoPonto(); fecharMenuDoTraco(); fecharCartaoDeInteresse();
       if (!e.target.closest(".barra")) fecharGrupos();
       if (e.target.closest(".barra, .zoom, .estilos")) return;
@@ -1764,11 +1772,14 @@
       var selo = document.getElementById("vento-mapa");
       if (!ventoNoMapa) { selo.hidden = true; desenharRota(); return; }
       document.getElementById("vento-seta").setAttribute("transform", "rotate(" + (ventoNoMapa.dir + 180) + " 17 17)");
-      document.getElementById("vento-texto").textContent = "Vento de " + pontoCardeal(ventoNoMapa.dir) + " · " + Math.round(ventoNoMapa.vel) + " km/h (rajadas de " + Math.round(ventoNoMapa.raj) + ") · " + dois(ventoNoMapa.h % 24) + "h";
+      document.getElementById("vento-texto").innerHTML = "<span>Vento <i>de </i>" + pontoCardeal(ventoNoMapa.dir) + " · " + Math.round(ventoNoMapa.vel) + " km/h</span> <span>(rajadas de " + Math.round(ventoNoMapa.raj) + ")</span>";
+      document.getElementById("vento-hora").textContent = dois(ventoNoMapa.h % 24) + "h";
+      document.getElementById("vento-antes").disabled = horaDoVento === 0;
+      document.getElementById("vento-depois").disabled = horaDoVento === horasPrevistas.length - 1;
       selo.hidden = false;
       desenharRota();
     }
-    function escolherHoraDoVento(i) {                              // a hora escolhida (clicando no gráfico) é a do selo e das setas do mapa
+    function escolherHoraDoVento(i) {                              // a hora escolhida (nas setinhas do selo ou clicando no gráfico) é a do selo e das setas do mapa
       if (!horasPrevistas[i]) return;
       horaDoVento = i;
       var q = horasPrevistas[i];
@@ -1776,6 +1787,8 @@
       desenharGraficoDoTempo(horasPrevistas);
       atualizarVentoNoMapa();
     }
+    document.getElementById("vento-antes").addEventListener("click", function () { escolherHoraDoVento(horaDoVento - 1); });
+    document.getElementById("vento-depois").addEventListener("click", function () { escolherHoraDoVento(horaDoVento + 1); });
     document.getElementById("grafico-tempo").addEventListener("click", function (e) { var c = e.target.closest ? e.target.closest("[data-i]") : null; if (c) escolherHoraDoVento(Number(c.dataset.i)); });
     document.getElementById("b-previsao").addEventListener("click", function () {      // liga e desliga; ligada, ela se atualiza sozinha quando a data, a hora ou a rota mudam
       previsaoLigada = !previsaoLigada;
@@ -3267,7 +3280,7 @@
       { alvo: ".linha1", titulo: "Desfazer, refazer e ida e volta", texto: "Errou um ponto? Desfaça. A ida e volta repete a rota ao contrário, de volta ao início. Alternativas mostra outras rotas do início ao fim, em outras cores: toque na que quiser." },
       { alvo: "#resultado", titulo: "Os números", texto: "Depois de desenhar, abaixo do mapa aparecem a distância, o ganho de altitude, as subidas com categoria e a luz do dia (nascer e pôr do sol)." },
       { alvo: "#grafico", titulo: "Altimetria", texto: "Arraste no gráfico para escolher um trecho: a extensão, o ganho e a inclinação dele aparecem logo abaixo." },
-      { alvo: "#b-previsao", titulo: "Previsão do tempo", texto: "Ligue para ver temperatura, sensação térmica, vento e chuva nas horas do pedal. O vento aparece no mapa, e o percurso mostra quanto é a favor, de lado e contra." },
+      { alvo: "#b-previsao", titulo: "Previsão do tempo", texto: "Ligue para ver temperatura, sensação térmica, vento e chuva nas horas do pedal. O vento aparece no mapa (troque a hora nas setinhas ‹ ›), e o percurso mostra quanto é a favor, de lado e contra." },
       { alvo: "#b-gpx", titulo: "Roadbook, imagem e GPX", texto: "Com a rota pronta, imprima o roadbook, salve a imagem para compartilhar, baixe o GPX para o GPS ou copie o link para mandar a um amigo." },
       { alvo: ".nome-da-rota", titulo: "Nome, Salvar rota e Minhas rotas", texto: "Dê um nome à rota (ele sai na imagem e no roadbook) e toque em Salvar rota: ela fica em Minhas rotas, na sua conta do Google, e aparece em qualquer aparelho em que você entrar. Abrir GPX traz um arquivo seu para o mapa." },
       { alvo: "#b-passeio", titulo: "Ver tudo funcionando", texto: "Este foi um pedal do canal, com terreno, apoios e pontos de interesse já ligados. Toque em Ver o exemplo para abri-lo de novo." }
