@@ -1412,9 +1412,9 @@ NOTA_GPX = '<p class="nota-gpx">O GPX traz o percurso sem os primeiros e os últ
 
 
 def nome_do_arquivo_gpx(p):
-    """'2025-01-12 Ciladinha de Leve - Igreja Sao Jose': data e título, sem acentos e símbolos, até 46 letras.
+    """'Ciladinha de leve - Igreja Sao Jose do Queimado': o título, sem acentos e símbolos, até 46 letras.
     O app da iGPSPORT usa o nome do arquivo como nome da rota e aceita até 50 letras (com o '.gpx')."""
-    texto = re.sub(r"[^A-Za-z0-9 -]+", " ", sem_acento(f'{p["start_date_local"][:10]} {titulo_exibido(p)}'))
+    texto = re.sub(r"[^A-Za-z0-9 -]+", " ", sem_acento(titulo_exibido(p)))
     texto = re.sub(r"\s+", " ", texto).strip()
     if len(texto) > 46:
         texto = texto[:47].rsplit(" ", 1)[0]          # corta numa palavra inteira
