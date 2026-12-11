@@ -488,7 +488,7 @@
     </div>
     <div class="credito-mapa" id="credito">© OpenStreetMap contributors, SRTM | estilo © OpenTopoMap (CC-BY-SA)</div>
   </div>
-  <div class="nome-da-rota"><input id="nome-rota" type="text" maxlength="60" placeholder="Nome da rota" aria-label="Nome da rota" title="O nome sai na imagem e no roadbook" autocomplete="off"></div>
+  <div class="nome-da-rota"><input id="nome-rota" type="text" maxlength="60" placeholder="Nome da rota" aria-label="Nome da rota" title="O nome sai no GPX, na imagem e no roadbook" autocomplete="off"></div>
   <div class="acoes barra-rota">      <!-- a ordem dos botões, como o usuário pediu: duas linhas -->
     <div class="grupo"><button class="sec" type="button" id="b-minhas" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Minhas rotas<span class="contagem" id="n-minhas">0</span></button><button class="sec" type="button" id="b-salvar" disabled title="Guardar esta rota na sua conta do Google (fica em Minhas rotas)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span class="rot">Salvar rota</span></button><button class="principal" type="button" id="b-gpx" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar GPX</button><label class="opcao" id="rotulo-gpx-apoios" hidden><input type="checkbox" id="gpx-apoios"> Com pontos de apoio</label><button class="sec" type="button" id="b-link" disabled title="Copiar o link da rota" aria-label="Copiar link"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="rot">Copiar link</span></button><button class="sec" type="button" id="b-pedalar" disabled hidden title="Seguir a rota pelo GPS do celular"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg>Modo pedal</button></div>
     <div class="grupo"><button class="sec" type="button" id="b-abrir-gpx" title="Abrir um arquivo GPX seu" aria-label="Abrir GPX"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="rot">Abrir GPX</span></button><input type="file" id="arq-gpx" accept=".gpx,application/gpx+xml,text/xml" hidden><button class="sec" type="button" id="b-roadbook" disabled title="Roadbook para imprimir" aria-label="Roadbook"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg><span class="rot">Roadbook</span></button><button class="sec" type="button" id="b-imagem" disabled aria-label="Salvar imagem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4.5 4.5"/></svg><span class="rot">Salvar imagem</span></button><button class="sec" type="button" id="b-passeio" aria-label="Como usar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg><span class="rot">Como usar</span></button></div>
@@ -1936,7 +1936,14 @@
       manter.forEach(function (m, i) { if (m) indices.push(i); });
       return indices;
     }
-    function abrirPercurso(pts, pedal, texto) {                    // um percurso lido (de um pedal do canal ou de um GPX) vira uma rota com poucos pontos, guardando o caminho original
+    function nomeNoGpx(texto) {                                    // o nome do percurso dentro do GPX (o geral, o da trilha ou o da rota), sem os códigos do XML
+      var achado = texto.match(/<metadata>[\s\S]*?<name>([\s\S]*?)<\/name>/) || texto.match(/<(?:trk|rte)>\s*<name>([\s\S]*?)<\/name>/);
+      if (!achado) return "";
+      var xml = new DOMParser().parseFromString("<n>" + achado[1] + "</n>", "application/xml");
+      return xml.querySelector("parsererror") ? "" : xml.documentElement.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
+    }
+    function abrirPercurso(pts, pedal, texto, nome) {              // o nome (do pedal ou do arquivo) vai para o campo "Nome da rota"
+      document.getElementById("nome-rota").value = nome || "";                    // um percurso lido (de um pedal do canal ou de um GPX) vira uma rota com poucos pontos, guardando o caminho original
       var msg = document.getElementById("msg-pedal"), passo = Math.ceil(pts.length / 20000);
       if (passo > 1) pts = pts.filter(function (p, i) { return i % passo === 0 || i === pts.length - 1; });      // arquivos enormes: tira o excesso antes de simplificar
       var tolerancia = 40, indices = simplificar(pts, tolerancia);  // quanto mais longo o percurso, menos pontos: para dar para ajustar com o mouse
@@ -1962,7 +1969,7 @@
         while ((m = re.exec(texto))) pts.push({ lat: parseFloat(m[1]), lon: parseFloat(m[2]) });
         if (pts.length < 2) throw new Error("sem pontos");
         if (aindaVale && !aindaVale()) return;                     // o tutorial acabou antes de o pedal chegar: ele não aparece
-        abrirPercurso(pts, { id: id }, "Percurso do pedal aberto e simplificado em ");
+        abrirPercurso(pts, { id: id }, "Percurso do pedal aberto e simplificado em ", nomeNoGpx(texto));
       }).catch(function () { msg.textContent = "Não consegui abrir o percurso deste pedal."; msg.hidden = false; });
     }
     var doPedal = location.search.match(/[?&]pedal=(\d+)(&|$)/), doLink = location.hash.match(/^#r=([^&]+)((?:&[a-z]+=[\w.]*)*)$/);
@@ -2383,9 +2390,9 @@
       if (arquivo.size > 40 * 1024 * 1024) { msg.textContent = "Esse arquivo é grande demais (o limite é 40 MB)."; msg.hidden = false; arquivoGpx.value = ""; return; }
       var leitor = new FileReader();
       leitor.onload = function () {
-        var pts = pontosDoGpx(String(leitor.result));
+        var pts = pontosDoGpx(String(leitor.result)), nome = nomeNoGpx(String(leitor.result)) || arquivo.name.replace(/\.gpx$/i, "").replace(/[-_]+/g, " ").trim().slice(0, 60);
         if (pts.length < 2) { msg.textContent = "Não achei um percurso nesse arquivo. Ele precisa ser um GPX com trilha ou rota."; msg.hidden = false; }
-        else { abrirPercurso(pts, null, "GPX aberto e simplificado em "); pedirPendentes(); }
+        else { abrirPercurso(pts, null, "GPX aberto e simplificado em ", nome); pedirPendentes(); }
         arquivoGpx.value = "";                                     // deixa abrir o mesmo arquivo de novo
       };
       leitor.onerror = function () { msg.textContent = "Não consegui ler esse arquivo."; msg.hidden = false; arquivoGpx.value = ""; };

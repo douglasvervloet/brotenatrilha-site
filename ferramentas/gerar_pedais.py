@@ -1411,11 +1411,22 @@ def tracado_com_piso(svg, piso):
 NOTA_GPX = '<p class="nota-gpx">O GPX traz o percurso sem os primeiros e os últimos 800 m, para não mostrar de onde o pedal sai.</p>'
 
 
+def nome_do_arquivo_gpx(p):
+    """'2025-01-12 Ciladinha de Leve - Igreja Sao Jose': data e título, sem acentos e símbolos, até 46 letras.
+    O app da iGPSPORT usa o nome do arquivo como nome da rota e aceita até 50 letras (com o '.gpx')."""
+    texto = re.sub(r"[^A-Za-z0-9 -]+", " ", sem_acento(f'{p["start_date_local"][:10]} {titulo_exibido(p)}'))
+    texto = re.sub(r"\s+", " ", texto).strip()
+    if len(texto) > 46:
+        texto = texto[:47].rsplit(" ", 1)[0]          # corta numa palavra inteira
+        texto = re.sub(r"( (e|a|o|de|do|da|dos|das|em|no|na|nos|nas|com|pelo|pela|-))+$", "", texto)      # e sem "e", "de"... sobrando no fim
+    return texto.rstrip(" -")
+
+
 def bloco_gpx(p):
     """Botão de download do GPX no fim da página do pedal (só se o arquivo existe)."""
     if not p.get("_gpx"):
         return ""
-    nome = f'{p["_slug"]}.gpx'
+    nome = f"{nome_do_arquivo_gpx(p)}.gpx"
     return (f'<a class="botao claro" href="/pedais/gpx/{p["id"]}.gpx" download="{html.escape(nome)}">{ICONE_BAIXAR}Baixar GPX</a> '
             f'<a class="botao claro" href="/planejar-pedal/?pedal={p["id"]}">{ICONE_ROTA}Planejar este pedal</a>')
 
