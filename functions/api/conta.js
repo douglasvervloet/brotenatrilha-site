@@ -60,7 +60,7 @@ async function criarTabelas(db) {
   ]);
 }
 
-async function contaDaSessao(env, request) {
+export async function contaDaSessao(env, request) {
   const token = sessaoDoPedido(request);
   if (!token) return null;
   const guardado = await hex256(token);

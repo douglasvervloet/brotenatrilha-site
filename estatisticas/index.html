@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estatísticas de uso do site</title>
+<meta name="theme-color" content="#1f8448">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<style>
+  :root { --verde: #1f8448; --verde-fundo: #0f4a28; --ambar: #e8a33d; --fundo: #f6f3ea; --cartao: #fff; --texto: #1c2a22; --suave: #4d5e53; --linha: #dcd8c9; --serie: #257de0; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-tema="claro"])) { --fundo: #0f1a13; --cartao: #172a1e; --texto: #e9f0ea; --suave: #a9bbae; --linha: #284534; --serie: #338ced; } }
+  :root[data-tema="escuro"] { --fundo: #0f1a13; --cartao: #172a1e; --texto: #e9f0ea; --suave: #a9bbae; --linha: #284534; --serie: #338ced; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; }
+  a { color: var(--verde); font-weight: 600; }
+  .miolo { width: min(860px, 100% - 32px); margin-inline: auto; }
+  header { background: linear-gradient(180deg, var(--verde), var(--verde-fundo)); color: #fff; padding: 18px 0 30px; }
+  header a { color: #fff; text-decoration: none; opacity: .9; }
+  h1 { margin: 22px 0 0; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.15; }
+  header p { margin: 8px 0 0; color: #dcebe0; }
+  main { padding: 28px 0 56px; }
+  h2 { margin: 0 0 2px; font-size: 1.05rem; }
+  .suave { color: var(--suave); font-size: .9rem; margin: 0; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; }
+  .grafico { margin-top: 14px; }
+  .painel { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--linha); }
+  .painel .guia { position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed var(--linha); pointer-events: none; }
+  .painel .max { position: absolute; right: 0; top: -1.4em; font-size: .78rem; color: var(--suave); }
+  .coluna { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; }
+  .barra { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; }
+  .coluna:hover .barra, .coluna:focus-visible .barra { filter: brightness(1.15); }
+  .coluna:focus-visible { box-shadow: inset 0 0 0 2px var(--ambar); border-radius: 4px; }
+  .eixo { display: flex; justify-content: space-between; font-size: .78rem; color: var(--suave); margin-top: 4px; }
+  #dica { position: fixed; pointer-events: none; background: var(--texto); color: var(--fundo); font-size: .85rem; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+  .graficos { display: grid; gap: 10px; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--linha); }
+  th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  td:first-child { word-break: break-all; }
+  .secao { margin-top: 28px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="miolo">
+    <a href="../">&larr; Brote na Trilha</a>
+    <h1>Estatísticas de uso</h1>
+    <p>Cliques contados pelo próprio site nos últimos 30 dias (sem cookies e sem identificar ninguém). As visitas ficam no Cloudflare Web Analytics.</p>
+  </div>
+</header>
+<main class="miolo">
+  <p id="carregando" class="suave">Carregando…</p>
+  <div class="graficos" id="graficos"></div>
+  <div class="secao cartao">
+    <h2>Todos os eventos</h2>
+    <p class="suave">Cada botão e cada arquivo de mapa, nos últimos 30 dias e desde o início da contagem (14/12/2026).</p>
+    <table>
+      <thead><tr><th>Evento</th><th>30 dias</th><th>Total</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+</main>
+<div id="dica" hidden></div>
+<script>
+  // os três grupos de eventos, na ordem em que aparecem
+  var GRUPOS = [
+    { id: "downloads", nome: "Downloads de mapa" },
+    { id: "planejar", nome: "Botões do Planejar pedal" },
+    { id: "compartilhar", nome: "Compartilhar pedal" }
+  ];
+  var dica = document.getElementById("dica");
+
+  function dataCurta(iso) { var p = iso.split("-"); return p[2] + "/" + p[1]; }
+  function numero(n) { return Number(n).toLocaleString("pt-BR"); }
+  function el(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto != null) e.textContent = texto; return e; }
+
+  // os 30 dias, do mais antigo para hoje (datas em UTC, como no banco)
+  function listaDeDias(desde) {
+    var dias = [], d = new Date(desde + "T00:00:00Z");
+    for (var i = 0; i < 30; i++) { dias.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+    return dias;
+  }
+
+  function mostrarDica(alvo, texto) {
+    var r = alvo.getBoundingClientRect();
+    dica.textContent = texto; dica.hidden = false;
+    dica.style.left = Math.min(Math.max(r.left + r.width / 2, 70), innerWidth - 70) + "px";
+    dica.style.top = r.top + "px";
+  }
+
+  function grafico(grupo, dias, valores) {
+    var caixa = el("div", "cartao");
+    var total = valores.reduce(function (a, b) { return a + b; }, 0);
+    caixa.appendChild(el("h2", null, grupo.nome));
+    caixa.appendChild(el("p", "suave", numero(total) + " nos últimos 30 dias"));
+    var maior = Math.max.apply(null, valores);
+    var area = el("div", "grafico"), painel = el("div", "painel");
+    if (maior > 0) { painel.appendChild(el("div", "guia")); painel.appendChild(el("span", "max", numero(maior))); }
+    dias.forEach(function (dia, i) {
+      var v = valores[i], texto = dataCurta(dia) + ": " + numero(v);
+      var col = el("div", "coluna"); col.tabIndex = 0; col.setAttribute("role", "img"); col.setAttribute("aria-label", texto);
+      if (v > 0) { var b = el("div", "barra"); b.style.height = Math.max(v / maior * 100, 3) + "%"; col.appendChild(b); }
+      col.addEventListener("pointerenter", function () { mostrarDica(col, texto); });
+      col.addEventListener("focus", function () { mostrarDica(col, texto); });
+      col.addEventListener("pointerleave", function () { dica.hidden = true; });
+      col.addEventListener("blur", function () { dica.hidden = true; });
+      painel.appendChild(col);
+    });
+    area.appendChild(painel);
+    var eixo = el("div", "eixo");
+    eixo.appendChild(el("span", null, dataCurta(dias[0])));
+    eixo.appendChild(el("span", null, dataCurta(dias[15])));
+    eixo.appendChild(el("span", null, "hoje"));
+    area.appendChild(eixo);
+    caixa.appendChild(area);
+    return { caixa: caixa, total: total };
+  }
+
+  fetch("/api/evento", { cache: "no-store" }).then(function (r) {
+    if (r.status === 401) throw "restrito";
+    return r.json();
+  }).then(function (d) {
+    document.getElementById("carregando").remove();
+    var dias = listaDeDias(d.desde);
+    GRUPOS.forEach(function (g) {
+      var valores = dias.map(function (dia) {
+        var achado = d.dias.find(function (x) { return x.dia === dia && x.grupo === g.id; });
+        return achado ? achado.n : 0;
+      });
+      var r = grafico(g, dias, valores);
+      document.getElementById("graficos").appendChild(r.caixa);
+    });
+    var corpo = document.getElementById("tabela");
+    if (!d.totais.length) corpo.innerHTML = '<tr><td colspan="3">Nenhum clique contado ainda.</td></tr>';
+    d.totais.forEach(function (t) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, t.nome));
+      tr.appendChild(el("td", null, numero(t.ultimos_30_dias)));
+      tr.appendChild(el("td", null, numero(t.total)));
+      corpo.appendChild(tr);
+    });
+  }).catch(function (e) {
+    var aviso = document.getElementById("carregando");
+    if (e === "restrito") {
+      aviso.innerHTML = 'Página restrita. Entre com a conta Google autorizada no <a href="/planejar-pedal/">Planejar pedal</a> (botão Entrar) e volte aqui.';
+      document.querySelector(".secao").hidden = true;
+    } else aviso.textContent = "Não foi possível carregar os números agora.";
+  });
+</script>
+</body>
+</html>
