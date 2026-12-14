@@ -53,6 +53,16 @@ def videos_do_feed():
     return videos
 
 
+def capa(vid):
+    """A capa do vídeo em 16:9, sem as faixas pretas da hqdefault: a maxres (1280x720) quando existe, senão a mqdefault (320x180)."""
+    alta = f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg"
+    try:
+        urllib.request.urlopen(urllib.request.Request(alta, method="HEAD"), timeout=15)
+        return alta
+    except Exception:
+        return f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"
+
+
 def enviar(video, chave_privada):
     from pywebpush import WebPushException, webpush
 
@@ -60,7 +70,7 @@ def enviar(video, chave_privada):
     dados = json.dumps({
         "titulo": "Vídeo novo no Brote na Trilha",
         "texto": video["titulo"],
-        "imagem": f"https://i.ytimg.com/vi/{video['id']}/hqdefault.jpg",
+        "imagem": capa(video["id"]),
         "url": f"https://www.youtube.com/watch?v={video['id']}",
         "tag": "video-" + video["id"],
     })
