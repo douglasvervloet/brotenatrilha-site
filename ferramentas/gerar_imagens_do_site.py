@@ -105,20 +105,14 @@ def imagem_analises(logo):
 
 
 def imagem_ferramentas(logo):
-    """A mesma imagem para a página de Ferramentas e para cada ferramenta: a bike do Tamanho do quadro e o texto ao lado."""
-    tela = fundo_degrade()
+    """A mesma imagem para a página de Ferramentas e para cada ferramenta: a bike grande no centro, sem texto,
+    porque o WhatsApp mostra só um quadrado cortado no meio da imagem (o título já vem no card)."""
+    tela = Image.new("RGB", (L, A), (246, 243, 234))                  # fundo claro: a bike verde se destaca
     bike = Image.open(os.path.join(RAIZ, "ferramentas", "tamanho-do-quadro", "bike.webp")).convert("RGBA")
-    largura = 600
+    bike = bike.crop(bike.getbbox())                                    # tira a borda transparente
+    largura = 600                                                       # cabe no quadrado central de 630 px
     bike = bike.resize((largura, round(bike.height * largura / bike.width)), Image.LANCZOS)
-    tela.paste(bike, (40, (A - bike.height) // 2), bike)
-    d = ImageDraw.Draw(tela)
-    x = 40 + largura + 40
-    d.text((x, 150), "Ferramentas", font=fonte(64), fill=(255, 255, 255))
-    yy = 250
-    for linha in linhas(d, "Pressão dos pneus, tamanho do quadro, relação de marchas e outras calculadoras para o dia a dia na bike.", fonte(27, False), L - x - 40):
-        d.text((x, yy), linha, font=fonte(27, False), fill=(224, 238, 228))
-        yy += 40
-    d.text((x, A - 90), "brotenatrilha.com.br/ferramentas", font=fonte(24), fill=(232, 163, 61))
+    tela.paste(bike, ((L - largura) // 2, (A - bike.height) // 2), bike)
     salvar(tela, os.path.join(RAIZ, "ferramentas", "compartilhar.jpg"))
 
 
