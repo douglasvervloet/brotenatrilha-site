@@ -358,6 +358,7 @@
   .acoes.barra-rota button { padding: 9px 16px; font-size: .92rem; }      /* mais botões numa fila: um pouco menores */
   @media (max-width: 560px) { .acoes { gap: 8px; } .acoes button { padding: 10px 14px; font-size: .88rem; } .acoes button svg.ic { width: 15px; height: 15px; } }      /* celular: dois botões por linha */
   .nota { color: var(--suave); font-size: .88rem; margin-top: 16px; }
+  .kit-link { margin: 18px 0 0; padding: 12px 16px; border: 1px solid var(--linha); border-left: 4px solid var(--verde); border-radius: 12px; background: var(--cartao); }
   #grafico { touch-action: pan-y; cursor: crosshair; }
   .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 6px; }
   .campos label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 4px; }
@@ -569,6 +570,7 @@
     <h2>Subidas da rota</h2>
     <div class="tabela"><table id="tabela"></table></div>
   </div>
+  <p class="kit-link"><b>Antes de sair:</b> confira <a href="/analises/o-que-levo-no-pedal/">o que levo no pedal</a>, o kit para resolver pneu furado, corrente arrebentada e gancheira torta na trilha.</p>
   <p class="nota">A altitude vem do relevo do mapa (SRTM), a cada 25 m ao longo da linha, e pode diferir da de um aparelho de GPS. O ganho total ignora oscilações de até 12 m, ajustado com os pedais do canal contra o Strava (erro médio de uns 12%). O GPX baixado traz só o traçado e a altitude. Com “Grudar nas ruas” desligado as linhas são retas entre os pontos: para seguir uma curva, clique com mais frequência.</p>
   <p class="nota">O link curto (brotenatrilha.com.br/r/...) leva à rota guardada no banco do site; sem conexão, sai o link longo, com a rota no próprio endereço. Quem abrir o link vê a mesma rota, com as chaves do mapa que estavam ligadas (Grudar nas ruas, terreno e camadas): elas ligam sozinhas ao abrir e fazem os mesmos pedidos de quando a pessoa as liga. Um pedal aberto do canal vai simplificado no link (só os pontos, sem o caminho inteiro).</p>
 </main>
