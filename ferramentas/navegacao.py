@@ -102,6 +102,7 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   html body h1 { font-size: clamp(1.6rem, 4.4vw, 2.3rem) !important; line-height: 1.15 !important; letter-spacing: -.02em !important; }
   html body main h2, html body section h2 { font-size: clamp(1.15rem, 2.4vw, 1.4rem) !important; line-height: 1.25 !important; }
   html body main h3 { font-size: 1.05rem !important; line-height: 1.3 !important; }
+  [hidden] { display: none !important; }      /* o que o código esconde some sempre: um display:flex da página não pode vencer o hidden */
   .ns-barra { background: #0f1a13; border-bottom: 1px solid rgba(255,255,255,.08); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }      /* a Inter, como o resto do site: com a fonte do Windows o texto ficava abaixo do logo e da lua */
   .ns-barra .ns-miolo { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 10px; min-height: 40px; }
   .ns-marca { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: .98rem; line-height: 1.2; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; flex: none; }
