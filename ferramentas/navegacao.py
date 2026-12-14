@@ -102,13 +102,13 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   html body h1 { font-size: clamp(1.6rem, 4.4vw, 2.3rem) !important; line-height: 1.15 !important; letter-spacing: -.02em !important; }
   html body main h2, html body section h2 { font-size: clamp(1.15rem, 2.4vw, 1.4rem) !important; line-height: 1.25 !important; }
   html body main h3 { font-size: 1.05rem !important; line-height: 1.3 !important; }
-  .ns-barra { background: #0f1a13; border-bottom: 1px solid rgba(255,255,255,.08); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .ns-barra { background: #0f1a13; border-bottom: 1px solid rgba(255,255,255,.08); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }      /* a Inter, como o resto do site: com a fonte do Windows o texto ficava abaixo do logo e da lua */
   .ns-barra .ns-miolo { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 10px; min-height: 40px; }
-  .ns-marca { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: .98rem; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; flex: none; }
+  .ns-marca { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: .98rem; line-height: 1.2; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; flex: none; }
   .ns-marca img { width: 26px; height: 26px; border-radius: 50%; }
   .ns-menu { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .ns-menu::-webkit-scrollbar { display: none; }
-  .ns-menu a { color: #cfdcd3; text-decoration: none; font-size: .84rem; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .ns-menu a { color: #cfdcd3; text-decoration: none; font-size: .84rem; font-weight: 600; line-height: 1.2; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
   .ns-menu a:hover { color: #fff; background: rgba(255,255,255,.07); }
   .ns-menu a[aria-current="page"] { color: #fff; background: #1f8448; }
   .ns-trilha { font-size: .8rem; margin-bottom: 4px; }
@@ -135,7 +135,7 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
     .ns-menu { order: 3; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; gap: 4px; overflow: visible; }
     .ns-menu a { padding: 4px 10px; }
   }
-  @media (min-width: 900px) { .ns-barra .ns-tema { margin-left: auto; } }      /* tela larga: logo e menu alinhados à esquerda com o conteúdo; o botão de tema na direita */
+  @media (min-width: 900px) { .ns-barra .ns-miolo { justify-content: center; } }      /* tela larga: o logo e o menu juntos, no meio */
   /* o cabeçalho verde de cada página fica mais baixo: o menu já está em cima (a inicial tem o cabeçalho dela e fica como está) */
   .ns-barra ~ header { padding-top: 12px !important; padding-bottom: 18px !important; }
   .ns-barra ~ header h1 { margin-top: 6px !important; }
