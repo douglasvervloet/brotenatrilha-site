@@ -162,6 +162,7 @@
   .video iframe { width: 100%; height: 100%; border: 0; display: block; }
   .texto { margin: 22px 0 0; color: var(--suave); font-size: 1.05rem; }
   .links { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 560px) { .links > * { flex: 1 1 100%; justify-content: center; } }  /* no celular, botões um embaixo do outro com a mesma largura */
   .botao { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px; background: var(--verde); color: #fff; font-weight: 700; text-decoration: none; transition: background .15s ease; }
   .botao:hover { background: var(--verde-escuro); }
   .botao svg { width: 18px; height: 18px; flex: none; }
