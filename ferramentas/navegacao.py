@@ -271,6 +271,8 @@ def pagina_e_trilha(rel, doc, ano_mais_novo):
         return "pedais", [inicio, ("Pedais", "/pedais/"), ("Subidas", None)]
     if topo == "mapas" and len(partes) >= 2:
         return "mapas", [inicio, ("Mapas GPS", "/mapas/"), (titulo(doc) or partes[1], None)]
+    if topo == "analises" and len(partes) >= 2:
+        return "analises", [inicio, ("Análises", "/analises/"), (titulo(doc) or partes[1], None)]
     if topo == "ferramentas" and len(partes) >= 2:
         return "ferramentas", [inicio, ("Ferramentas", "/ferramentas/"), (titulo(doc) or partes[1], None)]
     return topo, None

@@ -652,7 +652,7 @@ ESTATICAS = [("https://brotenatrilha.com.br/privacidade/", "2026-12-10"), ("http
             ("https://brotenatrilha.com.br/ferramentas/calculadora-de-raios/", "2026-11-16"),
             ("https://brotenatrilha.com.br/ferramentas/pressao-dos-pneus/", "2026-11-17"),
             ("https://brotenatrilha.com.br/ferramentas/tamanho-do-quadro/", "2026-12-14"),
-            ("https://brotenatrilha.com.br/ferramentas/o-que-levo-no-pedal/", "2026-12-14"),
+            ("https://brotenatrilha.com.br/analises/o-que-levo-no-pedal/", "2026-12-14"),
             ("https://brotenatrilha.com.br/mapas/", "2026-12-08"), ("https://brotenatrilha.com.br/mapas/igpsport-v3/", "2026-12-10"), ("https://brotenatrilha.com.br/mapas/igpsport-v1/", "2026-12-10"),
             ("https://brotenatrilha.com.br/planejar-pedal/", "2026-11-17"),
             ("https://brotenatrilha.com.br/sobre/", "2026-11-17")]
