@@ -219,7 +219,7 @@ def pagina_das_subidas(pedais):
   <div class="miolo">
     <a href="/pedais/">&larr; Pedais</a>
     <h1>Subidas dos pedais</h1>
-    <p>Todas as subidas dos pedais do canal, da mais dura à mais leve. A categoria vai do Cat 4 ao HC, pelo comprimento e pela inclinação média.</p>
+    <p>Todas as subidas que já encaramos nos pedais, da mais dura à mais leve. A categoria, do Cat 4 ao HC, leva em conta o tamanho e a inclinação média.</p>
     <p class="resumo">{len(linhas)} subidas · {com_categoria} com categoria · {len(por_id)} pedais</p>
     <p><a href="/ferramentas/categoria-de-subida/">Como a categoria é calculada &rarr;</a></p>
   </div>

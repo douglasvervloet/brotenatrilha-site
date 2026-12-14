@@ -131,7 +131,7 @@ def secao_da_inicial(midias, pasta):
     return f"""<section id="instagram">
     <div class="miolo">
       <h2 class="titulo">No Instagram</h2>
-      <p class="lead">As últimas publicações de @brotenatrilha.</p>
+      <p class="lead">Fotos e bastidores dos pedais no @brotenatrilha.</p>
       <div class="insta-grade">
         {azulejos(midias, pasta, com_pequena=True)}
       </div>

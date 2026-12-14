@@ -97,7 +97,7 @@ def imagem_analises(logo):
     x = 90 + 400 + 70
     d.text((x, 190), "Análises", font=fonte(76), fill=(255, 255, 255))
     yy = 300
-    for linha in linhas(d, "Reviews de quadros, peças e equipamentos, testados nos pedais do canal.", fonte(28, False), L - x - 60):
+    for linha in linhas(d, "Quadros, peças e equipamentos que a gente usou de verdade nos pedais, com o que achou de bom e de ruim.", fonte(28, False), L - x - 60):
         d.text((x, yy), linha, font=fonte(28, False), fill=(224, 238, 228))
         yy += 42
     d.text((x, A - 90), "brotenatrilha.com.br/analises", font=fonte(26), fill=(232, 163, 61))
