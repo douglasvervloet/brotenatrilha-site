@@ -147,7 +147,7 @@
   .botao.verde { background: var(--verde); color: #fff; }
   .botao.verde:hover { background: var(--verde-escuro); }
 
-  .escolha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .escolha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
   .chip {
     font: inherit; font-weight: 600; cursor: pointer;
     padding: 10px 18px; border-radius: 999px;
