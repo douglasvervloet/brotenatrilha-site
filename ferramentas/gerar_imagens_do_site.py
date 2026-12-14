@@ -2,7 +2,7 @@
 
     python ferramentas/gerar_imagens_do_site.py
 
-Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg, analises/compartilhar.jpg, ferramentas/compartilhar.jpg (1200x630, JPEG 4:4:4 para as bordas
+Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg, analises/compartilhar.jpg (1200x630, JPEG 4:4:4 para as bordas
 do logo não ficarem borradas), icone-512.png e favicon.ico (a partir do logo.png). As imagens de cada pedal vêm do gerar_pedais.py.
 """
 import os
@@ -104,18 +104,6 @@ def imagem_analises(logo):
     salvar(tela, os.path.join(RAIZ, "analises", "compartilhar.jpg"))
 
 
-def imagem_ferramentas(logo):
-    """A mesma imagem para a página de Ferramentas e para cada ferramenta: a bike grande no centro, sem texto,
-    porque o WhatsApp mostra só um quadrado cortado no meio da imagem (o título já vem no card)."""
-    tela = Image.new("RGB", (L, A), (246, 243, 234))                  # fundo claro: a bike verde se destaca
-    bike = Image.open(os.path.join(RAIZ, "ferramentas", "tamanho-do-quadro", "bike.webp")).convert("RGBA")
-    bike = bike.crop(bike.getbbox())                                    # tira a borda transparente
-    largura = 600                                                       # cabe no quadrado central de 630 px
-    bike = bike.resize((largura, round(bike.height * largura / bike.width)), Image.LANCZOS)
-    tela.paste(bike, ((L - largura) // 2, (A - bike.height) // 2), bike)
-    salvar(tela, os.path.join(RAIZ, "ferramentas", "compartilhar.jpg"))
-
-
 def icones(logo):
     base = Image.open(os.path.join(RAIZ, "logo.png")).convert("RGBA")
     base.resize((512, 512), Image.LANCZOS).quantize(colors=256, method=Image.FASTOCTREE).save(os.path.join(RAIZ, "icone-512.png"), optimize=True)
@@ -129,6 +117,5 @@ if __name__ == "__main__":
     imagem_inicial(logo)
     imagem_planejar(logo)
     imagem_analises(logo)
-    imagem_ferramentas(logo)
     icones(logo)
     sys.exit(0)
