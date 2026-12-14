@@ -25,9 +25,12 @@
 # Segurança em todas as páginas (2026-11-22): o site não pode ser posto dentro de outro (contra clique enganado no login e no
 # "Apagar conta"), o navegador não adivinha o tipo dos arquivos, os outros sites recebem só o domínio de onde a pessoa veio e
 # câmera, microfone, pagamento e USB ficam desligados (a localização continua: o Planejar pedal usa).
+# HSTS (2026-12-14): por 6 meses o navegador só abre o site em HTTPS, mesmo se digitarem http. Sem preload nem subdomínios,
+# para dar para voltar atrás se um dia precisar.
 /*
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=15552000
