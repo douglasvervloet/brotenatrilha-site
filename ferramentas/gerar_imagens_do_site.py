@@ -2,7 +2,7 @@
 
     python ferramentas/gerar_imagens_do_site.py
 
-Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg, analises/compartilhar.jpg (1200x630, JPEG 4:4:4 para as bordas
+Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg, analises/compartilhar.jpg, ferramentas/compartilhar.jpg (1200x630, JPEG 4:4:4 para as bordas
 do logo não ficarem borradas), icone-512.png e favicon.ico (a partir do logo.png). As imagens de cada pedal vêm do gerar_pedais.py.
 """
 import os
@@ -104,6 +104,24 @@ def imagem_analises(logo):
     salvar(tela, os.path.join(RAIZ, "analises", "compartilhar.jpg"))
 
 
+def imagem_ferramentas(logo):
+    """A mesma imagem para a página de Ferramentas e para cada ferramenta: a bike do Tamanho do quadro e o texto ao lado."""
+    tela = fundo_degrade()
+    bike = Image.open(os.path.join(RAIZ, "ferramentas", "tamanho-do-quadro", "bike.webp")).convert("RGBA")
+    largura = 600
+    bike = bike.resize((largura, round(bike.height * largura / bike.width)), Image.LANCZOS)
+    tela.paste(bike, (40, (A - bike.height) // 2), bike)
+    d = ImageDraw.Draw(tela)
+    x = 40 + largura + 40
+    d.text((x, 150), "Ferramentas", font=fonte(64), fill=(255, 255, 255))
+    yy = 250
+    for linha in linhas(d, "Pressão dos pneus, tamanho do quadro, relação de marchas e outras calculadoras para o dia a dia na bike.", fonte(27, False), L - x - 40):
+        d.text((x, yy), linha, font=fonte(27, False), fill=(224, 238, 228))
+        yy += 40
+    d.text((x, A - 90), "brotenatrilha.com.br/ferramentas", font=fonte(24), fill=(232, 163, 61))
+    salvar(tela, os.path.join(RAIZ, "ferramentas", "compartilhar.jpg"))
+
+
 def icones(logo):
     base = Image.open(os.path.join(RAIZ, "logo.png")).convert("RGBA")
     base.resize((512, 512), Image.LANCZOS).quantize(colors=256, method=Image.FASTOCTREE).save(os.path.join(RAIZ, "icone-512.png"), optimize=True)
@@ -117,5 +135,6 @@ if __name__ == "__main__":
     imagem_inicial(logo)
     imagem_planejar(logo)
     imagem_analises(logo)
+    imagem_ferramentas(logo)
     icones(logo)
     sys.exit(0)
