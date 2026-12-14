@@ -79,10 +79,6 @@
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
   footer a { color: #fff; }
   @media (prefers-reduced-motion: reduce) { .tocar .play { transition: none; } }
-  .destaque-kit { display: block; margin: 0 0 18px; padding: 16px 20px; border: 1px solid var(--linha); border-left: 4px solid var(--verde); border-radius: 12px; background: var(--cartao); text-decoration: none; color: inherit; }
-  .destaque-kit:hover { border-color: var(--verde); }
-  .destaque-kit b { display: block; font-size: 1.1rem; }
-  .destaque-kit span { color: var(--suave); font-size: .95rem; }
 </style>
 </head>
 <body>
@@ -96,7 +92,6 @@
 </header>
 
 <main class="miolo">
-<a class="destaque-kit" href="o-que-levo-no-pedal/"><b>O que levo no pedal</b><span>As ferramentas e peças de reserva que vão comigo em todo pedal, com foto e link de cada uma.</span></a>
 {{AVISO_AFILIADO}}
 {{CONTEUDO}}
 </main>

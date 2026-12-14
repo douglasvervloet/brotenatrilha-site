@@ -83,6 +83,10 @@ SELO_AFILIADO = '<span class="selo-afiliado" title="Link de afiliado: se você c
 AVISO_AFILIADO = '<aside class="aviso-afiliado" role="note"><strong>Links de afiliado.</strong> Alguns links desta página são de afiliados e vêm marcados com &ldquo;afiliado&rdquo;. Se você comprar por eles, o canal recebe uma comissão, sem custo extra para você.</aside>'
 
 
+# O cartão fixo da página "O que levo no pedal" (analises/o-que-levo-no-pedal/), o primeiro da lista, no formato dos vídeos
+CARTAO_KIT = '  <article class="analise">\n    <a class="video" href="o-que-levo-no-pedal/" aria-label="O que levo no pedal"><img src="o-que-levo-no-pedal/capa.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></a>\n    <div class="corpo">\n      <h2>O que levo no pedal</h2>\n      <p class="texto">As ferramentas e peças de reserva que vão comigo em todo pedal: multiferramenta, reparo tubeless, câmara, power link, gancheira e o resto do kit, com foto e link de cada uma.</p>\n      <a class="abrir" href="o-que-levo-no-pedal/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Ver o kit</a>\n    </div>\n  </article>'
+
+
 def eh_afiliado(url):
     return any(a in url for a in AFILIADOS)
 
@@ -188,7 +192,7 @@ def montar(videos, modelo):
               for i, v in enumerate(videos)]}
     tem_afiliado = any(eh_afiliado(u) for v in videos for _, u in partes_da_descricao(v["descricao"])[0]) or \
         any(links_da_peca(v["titulo"], a) for v in videos for a, _ in partes_da_descricao(v["descricao"])[1])
-    troca = {"{{AVISO_AFILIADO}}": AVISO_AFILIADO if tem_afiliado else "", "{{CONTEUDO}}": '<div class="lista">\n' + "\n".join(cartao(v) for v in videos) + "\n</div>",
+    troca = {"{{AVISO_AFILIADO}}": AVISO_AFILIADO if tem_afiliado else "", "{{CONTEUDO}}": '<div class="lista">\n' + "\n".join([CARTAO_KIT] + [cartao(v) for v in videos]) + "\n</div>",
              "{{RESUMO}}": resumo, "{{PLAYLIST}}": PLAYLIST,
              "{{OG_IMAGE}}": "https://brotenatrilha.com.br/analises/compartilhar.jpg?v=2",      # imagem fixa e grande (a capa do vídeo, em 480 px, ficava em baixa resolução no WhatsApp)
              "{{JSONLD}}": '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n"}
