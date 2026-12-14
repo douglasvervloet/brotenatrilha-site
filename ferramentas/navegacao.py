@@ -135,7 +135,7 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
     .ns-menu { order: 3; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; gap: 4px; overflow: visible; }
     .ns-menu a { padding: 4px 10px; }
   }
-  @media (min-width: 900px) { .ns-barra .ns-miolo { justify-content: center; } }      /* tela larga: o logo e o menu juntos, no meio */
+  @media (min-width: 900px) { .ns-barra .ns-tema { margin-left: auto; } }      /* tela larga: logo e menu alinhados à esquerda com o conteúdo; o botão de tema na direita */
   /* o cabeçalho verde de cada página fica mais baixo: o menu já está em cima (a inicial tem o cabeçalho dela e fica como está) */
   .ns-barra ~ header { padding-top: 12px !important; padding-bottom: 18px !important; }
   .ns-barra ~ header h1 { margin-top: 6px !important; }
