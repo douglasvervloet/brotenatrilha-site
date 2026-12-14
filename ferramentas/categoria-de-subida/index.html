@@ -69,6 +69,11 @@
   footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
   footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
   footer a { color: #fff; }
+  .veja-tambem { margin-top: 28px; }
+  .veja-tambem h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .veja-tambem div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .veja-tambem a { padding: 8px 14px; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); color: var(--texto); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .veja-tambem a:hover { border-color: var(--verde); color: var(--verde); }
 </style>
 </head>
 <body>
@@ -108,6 +113,10 @@
   <h2>Como é calculado</h2>
   <p class="nota" style="margin-top:0">Pontuação = extensão (em metros) × inclinação média (em %). Como a inclinação é o ganho dividido pela extensão, a conta se resume a <b>100 × o ganho de altitude</b>.
   Para valer como subida, ela precisa ter pelo menos 500 m, 3% de média e 3.500 pontos. Esta é a mesma regra usada no gráfico de altimetria das páginas de pedais do site.</p>
+  <nav class="veja-tambem" aria-label="Veja também">
+    <h2>Veja também</h2>
+    <div><a href="../relacao-de-marchas/">Relação de marchas</a><a href="/planejar-pedal/">Planejar pedal</a><a href="../">Todas as ferramentas</a></div>
+  </nav>
 </main>
 <footer>
   <div class="miolo">

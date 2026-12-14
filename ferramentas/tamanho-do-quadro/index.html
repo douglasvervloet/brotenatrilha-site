@@ -109,6 +109,11 @@
   .partes i { color: var(--suave); font-style: normal; }
   .partes li { break-inside: avoid; margin-bottom: 8px; }
   .partes span { color: var(--suave); }
+  .veja-tambem { margin-top: 28px; }
+  .veja-tambem h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .veja-tambem div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .veja-tambem a { padding: 8px 14px; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); color: var(--texto); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .veja-tambem a:hover { border-color: var(--verde); color: var(--verde); }
 </style>
 </head>
 <body>
@@ -182,6 +187,10 @@
   </div>
 
   <div class="aviso-seguranca"><b>É uma estimativa.</b> Cada marca mede de um jeito: confira a tabela do fabricante do quadro e, se puder, pedale antes de comprar. Os quadros que a gente testou estão em <a href="../../analises/">Análises</a>.</div>
+  <nav class="veja-tambem" aria-label="Veja também">
+    <h2>Veja também</h2>
+    <div><a href="../pressao-dos-pneus/">Pressão dos pneus</a><a href="../relacao-de-marchas/">Relação de marchas</a><a href="../">Todas as ferramentas</a></div>
+  </nav>
 </main>
 <footer>
   <div class="miolo">
