@@ -3547,7 +3547,7 @@
       "b-grudar": "grudar-nas-ruas", "b-evitar": "usar-ciclovia-evitar-rodovia", "b-ciclovias": "camada-ciclovias", "b-passeio": "como-usar", "busca-ok": "buscar-lugar", "b-abrir-gpx": "abrir-gpx", "b-minhas": "minhas-rotas", "b-salvar": "salvar-rota", "traco-abrir": "abrir-pedal-do-canal" };
     USOS["b-alternativas"] = "rotas-alternativas"; USOS["b-bike-speed"] = "bike-speed"; USOS["b-bike-gravel"] = "bike-gravel"; USOS["b-bike-mtb"] = "bike-mtb";
     function contarUso(nome) {
-      try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "uso/planejar-pedal/" + nome, title: "Planejar pedal: " + nome, event: true }); } catch (x) { /* o contador é opcional */ }
+      try { navigator.sendBeacon("/api/evento", "uso/planejar-pedal/" + nome); } catch (x) { /* o contador é opcional */ }
     }
     document.addEventListener("click", function (e) { if (!e.isTrusted) return; var b = e.target.closest ? e.target.closest("button") : null; if (b && USOS[b.id] && !b.disabled) contarUso(USOS[b.id]); }, true);      // fase de captura: alguns botões trocam o ícone no próprio clique. Só o clique de verdade da pessoa: os que o próprio site faz por script (o Exemplo liga 4 chaves) não contam
 
@@ -3729,6 +3729,5 @@
     try { localStorage.removeItem("modo-pedal"); } catch (x) { /* nada guardado */ }
   })();
 </script>
-<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

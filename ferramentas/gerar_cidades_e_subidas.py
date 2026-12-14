@@ -110,7 +110,6 @@ def rodape_html():
     });
   });
 </script>
-<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
@@ -250,7 +249,7 @@ def pagina_das_subidas(pedais):
 </script>
 """
     pagina = cabecalho_html(titulo, descricao, url, ld).replace("</style>\n", "</style>\n" + extra_css + "\n", 1) + "\n</head>\n" + corpo + rodape_html()
-    pagina = pagina.replace("<script data-goatcounter", script + "<script data-goatcounter", 1)
+    pagina = pagina.replace("</body>", script + "</body>", 1)
     return pagina, len(linhas)
 
 

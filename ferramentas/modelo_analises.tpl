@@ -123,6 +123,5 @@
   [].forEach.call(document.querySelectorAll(".tocar"), function (b) { b.addEventListener("click", function () { tocar(b.dataset.id, 0); }); });
   [].forEach.call(document.querySelectorAll(".capitulo"), function (b) { b.addEventListener("click", function () { tocar(b.dataset.id, parseInt(b.dataset.inicio, 10)); }); });
 </script>
-<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

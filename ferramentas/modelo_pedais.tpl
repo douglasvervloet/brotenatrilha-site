@@ -271,6 +271,5 @@
     aplicar();
   })();
 </script>
-<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

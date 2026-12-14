@@ -102,8 +102,7 @@ function dizerNoBotao(botao, texto) {
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok || !d.urls) throw new Error(d.erro || "o servidor não respondeu");
-        if (window.goatcounter && window.goatcounter.count)
-          arquivos.forEach(function (a) { window.goatcounter.count({ path: "download-" + a, title: "Download do mapa", event: true }); });
+        try { arquivos.forEach(function (a) { navigator.sendBeacon("/api/evento", "download-" + a); }); } catch (x) { /* o contador é opcional */ }
         if (d.urls.length > 1) aviso.textContent = "Se o navegador perguntar, permita vários downloads.";
         return baixarTodos(d.urls);
       });

@@ -379,12 +379,11 @@
       } catch (e) { /* sem a imagem, vai só o endereço */ }
       try {
         await navigator.share(dados);
-        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "uso/pedal/compartilhar", title: "Compartilhar pedal", event: true });
+        try { navigator.sendBeacon("/api/evento", "uso/pedal/compartilhar"); } catch (x) { /* o contador é opcional */ }
       } catch (e) { /* a pessoa fechou a folha */ }
     });
   })();
 </script>
-<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
   // O botão do gráfico de altimetria: as cores pela inclinação ou pelas subidas (sem script o gráfico fica pela inclinação e o botão não aparece)
   document.querySelectorAll(".perfil .vistas").forEach(function (vistas) {
