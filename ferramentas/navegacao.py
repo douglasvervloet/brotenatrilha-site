@@ -19,7 +19,7 @@ MENU = [("pedais", "/pedais/", "Pedais"),       # sem "Vídeos": eles ficam na i
         ("analises", "/analises/", "Análises"), ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("mapas", "/mapas/", "Mapas GPS"),
         ("ferramentas", "/ferramentas/", "Ferramentas"), ("sobre", "/sobre/", "Sobre")]
 RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/analises/", "Análises"), ("/planejar-pedal/", "Planejar pedal"), ("/mapas/", "Mapas GPS"),
-                ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"),
+                ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"), ("/estatisticas/", "Estatísticas"),
                 ("https://www.youtube.com/@BroteNaTrilha", "Canal no YouTube")]
 
 # A serra no pé da faixa verde de cada página (montanhas, morros e pinheiros em branco translúcido) e o "easter egg":
