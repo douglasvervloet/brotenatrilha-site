@@ -161,6 +161,8 @@
   .aviso-video button { flex: none; padding: 9px 18px; border: 1px solid var(--verde); border-radius: 999px; background: var(--verde); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
   .aviso-video button:hover { background: var(--verde-escuro); }
   .aviso-video button[aria-pressed="true"] { background: transparent; border-color: var(--linha); color: var(--texto-suave); }
+  .aviso-video button.fechar { padding: 0; width: 32px; height: 32px; margin-left: -6px; border: 0; background: transparent; color: var(--texto-suave); font-size: 1.4rem; font-weight: 400; line-height: 1; }  /* o × do cartão do app */
+  .aviso-video button.fechar:hover { background: var(--linha); }
   .aviso-video button:disabled { opacity: .6; cursor: wait; }
   @media (prefers-color-scheme: dark) { .aviso-video .sino { background: rgba(127,207,157,.12); color: #7fcf9d; } }
   #app-caixa { margin: 0 0 28px; }  /* na inicial, o cartão do app fica acima de "Últimos vídeos" */
@@ -357,7 +359,7 @@
       <div class="aviso-video" id="app-caixa" hidden>
         <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
         <div class="texto"><b>Instale o app</b><span id="app-sub">Abra o site direto da tela inicial do celular.</span></div>
-        <button type="button" id="app-instalar">Instalar</button>
+        <button type="button" id="app-instalar">Instalar</button><button type="button" class="fechar" id="app-fechar" aria-label="Não mostrar mais" title="Não mostrar mais">×</button>
       </div>
       <h2 class="titulo">Últimos vídeos</h2>
       <p class="lead">O que a gente pedalou por último. Dá o play e vem junto.</p>
@@ -577,7 +579,7 @@
   const inicial = [...botoes].find((b) => b.dataset.versao !== idUltimo) || botoes[0];
   inicial.click();
 </script>
-<script src="/aviso-video.js?v=2" defer></script>
+<script src="/aviso-video.js?v=3" defer></script>
   <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

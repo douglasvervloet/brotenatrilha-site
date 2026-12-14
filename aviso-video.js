@@ -8,14 +8,20 @@
   const dica = el("dica-aviso");
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const celular = matchMedia("(pointer: coarse)").matches;   // tela de toque: no computador o cartão do app não aparece
+  const celular = !matchMedia("(any-pointer: fine)").matches;   // sem mouse nem touchpad: celular ou tablet (no computador, mesmo com tela de toque, o cartão do app não aparece)
 
   function mostrarDica(texto) { dica.textContent = texto; dica.hidden = false; }
 
   // ---------- Instalar o app ----------
   const app = el("app-caixa"), instalar = el("app-instalar");
   let pedido = null;                                   // o pedido de instalação que o Chrome guarda para a gente
-  if (!instalado && celular) {
+  let fechado = false;                                 // a pessoa tocou no × antes: não mostra mais neste aparelho
+  try { fechado = localStorage.getItem("app-fechado") === "1"; } catch (e) {}
+  el("app-fechar").addEventListener("click", () => {
+    app.hidden = true;
+    try { localStorage.setItem("app-fechado", "1"); } catch (e) {}
+  });
+  if (!instalado && celular && !fechado) {
     if (iphone) {                                       // o Safari não tem botão de instalar: só o caminho pelo menu
       el("app-sub").textContent = "No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Instalado, ele também avisa quando sai vídeo novo.";
       instalar.hidden = true;
