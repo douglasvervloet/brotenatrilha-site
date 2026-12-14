@@ -106,7 +106,8 @@
   function cartaoGrafico(titulo, dias, valores) {
     var caixa = el("section", "cartao");
     caixa.appendChild(el("h2", null, titulo));
-    caixa.appendChild(el("p", "suave", numero(somar(valores)) + " nos últimos 30 dias"));
+    caixa.appendChild(el("p", "suave", somar(valores) ? numero(somar(valores)) + " nos últimos 30 dias" : "Nenhum nos últimos 30 dias."));
+    if (!somar(valores)) return caixa;                       // sem nenhum: só o aviso, sem um gráfico vazio
     var area = el("div", "grafico");
     area.appendChild(barras(dias, valores));
     var eixo = el("div", "eixo");
