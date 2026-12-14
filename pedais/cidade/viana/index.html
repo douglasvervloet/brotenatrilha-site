@@ -57,7 +57,7 @@
   .anos small { opacity: .75; font-weight: 400; margin-left: 4px; }
   .anos a[aria-current="page"] small { opacity: 1; }
   #contagem { margin: 0; color: var(--suave); font-size: .9rem; }
-  .barra-filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .barra-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .barra-filtros input { flex: 1 1 240px; width: auto; min-width: 0; }
   .grupo-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: var(--cartao); color: var(--texto); border: 2px solid var(--linha); }
   .grupo-btn svg { width: 17px; height: 17px; flex: none; }
@@ -120,7 +120,7 @@
   dl div { text-align: center; }
   dt { font-size: .68rem; letter-spacing: .5px; text-transform: uppercase; color: var(--suave); }
   dd { margin: 2px 0 0; font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; }
-  .links { margin: auto 0 0; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .links { margin: auto 0 0; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
   .botao { display: inline-block; padding: 8px 16px; border-radius: 999px; background: var(--verde); color: #fff; font-weight: 700; font-size: .9rem; text-decoration: none; transition: background .15s ease; }
   .botao:hover { background: var(--verde-escuro); }
   .botao.claro { background: transparent; color: var(--texto); border: 2px solid var(--linha); padding: 6px 14px; }
