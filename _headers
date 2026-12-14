@@ -18,6 +18,8 @@
   Cache-Control: public, max-age=604800
 /icone-*
   Cache-Control: public, max-age=604800
+/sw.js
+  Cache-Control: no-cache
 /fontes/*
   Cache-Control: public, max-age=31536000, immutable
 # Segurança em todas as páginas (2026-11-22): o site não pode ser posto dentro de outro (contra clique enganado no login e no

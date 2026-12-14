@@ -151,6 +151,10 @@
   .facade .rotulo { font-size: 1.05rem; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); padding: 0 16px; text-align: center; }
   .mais { margin-top: 22px; }
   .botao.verde { background: var(--verde); color: #fff; }
+  .botao.aviso { background: transparent; border-color: var(--verde); color: var(--verde); font: inherit; font-weight: 700; cursor: pointer; margin-left: 8px; }
+  .botao.aviso[aria-pressed="true"] { background: var(--verde); color: #fff; }
+  @media (prefers-color-scheme: dark) { .botao.aviso:not([aria-pressed="true"]) { color: #7fcf9d; border-color: #7fcf9d; } }
+  .dica-aviso { font-size: .9rem; opacity: .8; margin-top: 10px; }
   .botao.verde:hover { background: var(--verde-escuro); }
 
   .escolha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
@@ -346,7 +350,9 @@
       </div>
       <p class="mais">
         <a class="botao verde" href="https://www.youtube.com/@BroteNaTrilha/videos" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Ver todos no YouTube</a>
+        <button class="botao aviso" type="button" id="aviso-video" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Avisar quando sair vídeo novo</span></button>
       </p>
+      <p class="dica-aviso" id="dica-aviso" hidden></p>
     </div>
   </section>
 
@@ -550,6 +556,65 @@
   // Começa numa playlist cujo vídeo mais novo não é o último vídeo do canal (que já aparece no player de cima)
   const inicial = [...botoes].find((b) => b.dataset.versao !== idUltimo) || botoes[0];
   inicial.click();
+</script>
+<script>
+// Aviso de vídeo novo: o navegador cria uma "inscrição" de notificação e ela vai para /api/avisos (sw.js mostra o aviso).
+(function () {
+  const CHAVE_PUBLICA = "";                   // chave pública VAPID (a privada fica só no segredo VAPID_PRIVADA do GitHub)
+  const botao = document.getElementById("aviso-video");
+  const dica = document.getElementById("dica-aviso");
+  const rotulo = botao.querySelector("span");
+  const suporta = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (!CHAVE_PUBLICA) return;
+  if (!suporta) {
+    if (iphone) { dica.textContent = "No iPhone, o aviso de vídeo novo funciona com o site instalado: Compartilhar → Adicionar à Tela de Início."; dica.hidden = false; }
+    return;
+  }
+  function mostrar(ligado) {
+    botao.setAttribute("aria-pressed", ligado ? "true" : "false");
+    rotulo.textContent = ligado ? "Aviso ligado (tocar para desligar)" : "Avisar quando sair vídeo novo";
+    botao.hidden = false;
+  }
+  function chaveEmBytes(b64) {
+    const s = atob((b64 + "=".repeat((4 - b64.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(s, (c) => c.charCodeAt(0));
+  }
+  async function inscricaoAtual() {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  async function enviar(metodo, inscricao) {
+    const r = await fetch("/api/avisos", { method: metodo, headers: { "Content-Type": "application/json" }, body: JSON.stringify(inscricao) });
+    if (!r.ok) throw new Error("o site respondeu " + r.status);
+  }
+  inscricaoAtual().then((i) => mostrar(!!i)).catch(() => mostrar(false));
+  botao.addEventListener("click", async () => {
+    botao.disabled = true; dica.hidden = true;
+    try {
+      const atual = await inscricaoAtual();
+      if (atual) {                                                       // desligar
+        await enviar("DELETE", atual.toJSON()).catch(() => {});
+        await atual.unsubscribe();
+        mostrar(false);
+      } else {                                                           // ligar
+        const permissao = await Notification.requestPermission();
+        if (permissao !== "granted") throw new Error("bloqueado");
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
+        const nova = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveEmBytes(CHAVE_PUBLICA) });
+        try { await enviar("POST", nova.toJSON()); } catch (e) { await nova.unsubscribe(); throw e; }   // sem o site guardar, desfaz
+        mostrar(true);
+      }
+    } catch (e) {
+      dica.textContent = e.message === "bloqueado"
+        ? "As notificações estão bloqueadas para este site. Libere nas configurações do navegador e tente de novo."
+        : "Não deu para ligar o aviso agora. Tente de novo mais tarde.";
+      dica.hidden = false;
+    }
+    botao.disabled = false;
+  });
+})();
 </script>
   <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

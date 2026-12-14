@@ -18,6 +18,11 @@ export const ROBOS = [
   { hora: "12:00", arquivo: "pedais.yml" },            // 9h em Brasília: aos domingos o vídeo sai às 8h
   { hora: "12:30", arquivo: "instagram.yml" },
   { hora: "12:30", arquivo: "links.yml", diaDaSemana: SEGUNDA },
+  // aviso de vídeo novo: confere o canal algumas vezes por dia (aos domingos o vídeo sai às 8h de Brasília)
+  { hora: "11:30", arquivo: "aviso-video.yml" },
+  { hora: "15:00", arquivo: "aviso-video.yml" },
+  { hora: "18:30", arquivo: "aviso-video.yml" },
+  { hora: "22:30", arquivo: "aviso-video.yml" },
 ];
 
 export function robosDoHorario(data) {

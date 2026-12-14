@@ -1,0 +1,38 @@
+name: Aviso de vídeo novo
+
+# Confere se saiu vídeo novo no canal e manda a notificação para quem ligou o aviso no site (ferramentas/avisar_video.py).
+# A partida vem da agenda dos robôs (.github/agenda/agenda.js); o cron abaixo é só reserva.
+on:
+  schedule:
+    - cron: "45 14 * * *"
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: "Mandar o último vídeo de novo, para testar o aviso"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aviso-video
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar o pacote de notificações
+        if: env.VAPID_PRIVADA != ''
+        run: pip install --quiet pywebpush==2.5.0
+
+      - name: Conferir o canal e avisar
+        run: python3 ferramentas/avisar_video.py ${{ inputs.teste && '--teste' || '' }}
