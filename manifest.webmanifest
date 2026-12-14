@@ -1,0 +1,21 @@
+{
+  "name": "Brote na Trilha",
+  "short_name": "Brote",
+  "description": "Pedais com amigos pelo Espírito Santo: planejar pedal, rotas, mapas para GPS e ferramentas para a bike.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ea",
+  "theme_color": "#1f8448",
+  "icons": [
+    {"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"}
+  ],
+  "shortcuts": [
+    {"name": "Planejar pedal", "url": "/planejar-pedal/", "icons": [{"src": "/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Pedais", "url": "/pedais/", "icons": [{"src": "/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Ferramentas", "url": "/ferramentas/", "icons": [{"src": "/icone-192.png", "sizes": "192x192"}]}
+  ]
+}

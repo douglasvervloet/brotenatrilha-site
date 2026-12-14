@@ -284,6 +284,9 @@ def aplicar(doc, atual, trilha):
     doc = re.sub(r'<style id="ns-estilo">.*?</style>\n?', "", doc, flags=re.S)      # com a quebra de linha: rodar de novo não acumula linhas
     doc = re.sub(r'<script id="ns-tema">.*?</script>\n?', "", doc, flags=re.S)
     doc = doc.replace("</head>", ESTILO + "\n</head>", 1)
+    # o manifesto: permite instalar o site como app na tela inicial do celular
+    doc = re.sub(r'<link rel="manifest"[^>]*>\n?', "", doc)
+    doc = doc.replace("</head>", '<link rel="manifest" href="/manifest.webmanifest">\n</head>', 1)
     doc = tema_escolhido(doc)                                  # o modo escuro segue o botão de sol e lua (ou o aparelho, sem escolha)
     # a trilha para o Google
     doc = re.sub(r'<script type="application/ld\+json" id="ns-trilha-ld">.*?</script>\n?', "", doc, flags=re.S)
