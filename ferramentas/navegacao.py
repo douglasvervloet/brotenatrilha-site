@@ -162,7 +162,16 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   @media (prefers-color-scheme: dark) { html:not([data-tema="claro"]) .ns-tema .ns-sol { display: block; } html:not([data-tema="claro"]) .ns-tema .ns-lua { display: none; } }
   html[data-tema="escuro"] { color-scheme: dark; } html[data-tema="claro"] { color-scheme: light; }
 </style>
-<script id="ns-tema">try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "escuro") document.documentElement.setAttribute("data-tema", t); } catch (e) {}</script>"""
+<script id="ns-tema">try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "escuro") document.documentElement.setAttribute("data-tema", t); } catch (e) {}
+window.nsCorDaBarra = function () {
+  var t = document.documentElement.getAttribute("data-tema");
+  var escuro = t === "escuro" || (t !== "claro" && matchMedia("(prefers-color-scheme: dark)").matches);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+  m.content = escuro ? "#0f1a13" : "#1f8448";
+};
+nsCorDaBarra();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", nsCorDaBarra);</script>"""
 
 
 SOL = ('<svg class="ns-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
@@ -173,7 +182,7 @@ LUA = ('<svg class="ns-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor
 BOTAO_TEMA = ('<button class="ns-tema" type="button" aria-label="Modo claro ou escuro" title="Modo claro/escuro" onclick="(function () {'
               " var h = document.documentElement, t = h.getAttribute('data-tema');"
               " var escuro = t === 'escuro' || (t !== 'claro' &amp;&amp; matchMedia('(prefers-color-scheme: dark)').matches);"
-              " var novo = escuro ? 'claro' : 'escuro'; h.setAttribute('data-tema', novo); try { localStorage.setItem('tema', novo); } catch (e) {} })()\">"
+              " var novo = escuro ? 'claro' : 'escuro'; h.setAttribute('data-tema', novo); try { localStorage.setItem('tema', novo); } catch (e) {} nsCorDaBarra(); })()\">"
               + SOL + LUA + '</button>')
 
 
