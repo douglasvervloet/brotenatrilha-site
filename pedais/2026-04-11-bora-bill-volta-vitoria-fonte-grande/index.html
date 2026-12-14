@@ -244,6 +244,8 @@
   .aviso-video button { flex: none; padding: 9px 18px; border: 1px solid var(--verde); border-radius: 999px; background: var(--verde); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
   .aviso-video button:hover { background: var(--verde-escuro); }
   .aviso-video button[aria-pressed="true"] { background: transparent; border-color: var(--linha); color: var(--suave); }
+  .aviso-video button.fechar { padding: 0; width: 32px; height: 32px; margin-left: -6px; border: 0; background: transparent; color: var(--suave); font-size: 1.4rem; font-weight: 400; line-height: 1; }  /* o × do cartão do app */
+  .aviso-video button.fechar:hover { background: var(--linha); }
   .aviso-video button:disabled { opacity: .6; cursor: wait; }
   @media (prefers-color-scheme: dark) { .aviso-video .sino { background: rgba(127,207,157,.12); color: #7fcf9d; } }
   .dica-aviso { max-width: 560px; font-size: .88rem; color: var(--suave); margin-top: 8px; }
@@ -286,7 +288,7 @@
     <div class="aviso-video" id="app-caixa" hidden>
       <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
       <div class="texto"><b>Instale o app</b><span id="app-sub">Abra o site direto da tela inicial do celular.</span></div>
-      <button type="button" id="app-instalar">Instalar</button>
+      <button type="button" id="app-instalar">Instalar</button><button type="button" class="fechar" id="app-fechar" aria-label="Não mostrar mais" title="Não mostrar mais">×</button>
     </div>
     <p class="dica-aviso" id="dica-aviso" hidden></p>
   </div>
@@ -394,6 +396,6 @@
     });
   });
 </script>
-<script src="/aviso-video.js?v=2" defer></script>
+<script src="/aviso-video.js?v=3" defer></script>
 </body>
 </html>
