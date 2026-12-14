@@ -85,15 +85,32 @@
   .resposta { margin-top: 18px; font-size: 1.05rem; }
   .resposta b { font-size: 1.6rem; display: block; color: var(--verde); }
   @media (prefers-color-scheme: dark) { .resposta b { color: #7fd39f; } }
-  .desenho { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto 8px; }
-  .desenho .tubo { fill: none; stroke: var(--texto); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-  .desenho .roda { fill: none; stroke: var(--linha); stroke-width: 4; }
-  .desenho .peca { fill: none; stroke: var(--suave); stroke-width: 4; stroke-linecap: round; }
-  .desenho .medida { stroke: var(--ambar); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
-  .desenho circle.num { fill: var(--verde); }
-  .desenho text { fill: #fff; font: 700 13px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
-  .desenho text.rot { fill: var(--ambar); font-size: 12px; }
-  .partes { columns: 2 260px; column-gap: 28px; margin: 12px 0 0; padding-left: 22px; }
+  .rolar-desenho { overflow-x: auto; margin: 0 -8px 8px; }
+  .arraste { display: none; margin: 0 0 6px; color: var(--suave); font-size: .85rem; }
+  @media (max-width: 680px) { .arraste { display: block; } }
+  .desenho { display: block; width: 100%; min-width: 640px; height: auto; }
+  .desenho .pneu { fill: none; stroke: #2f3a33; stroke-width: 14; }
+  .desenho .aro { fill: none; stroke: #9aa59d; stroke-width: 5; }
+  .desenho .raio { stroke: #b9c2bb; stroke-width: 1.3; }
+  .desenho .cubo, .desenho .peca-f { fill: #6b766f; }
+  .desenho .corrente { stroke: #6b766f; stroke-width: 3; fill: none; }
+  .desenho .coroa { fill: none; stroke: #6b766f; stroke-width: 6; }
+  .desenho .cambio { fill: none; stroke: #4a554e; stroke-width: 5; stroke-linejoin: round; }
+  .desenho .peca { stroke: #4a554e; stroke-width: 9; stroke-linecap: round; fill: none; }
+  .desenho .pedal, .desenho .guidao { stroke: #2f3a33; stroke-width: 9; stroke-linecap: round; }
+  .desenho .suspensao { stroke: #c9cfca; stroke-width: 11; stroke-linecap: round; }
+  .desenho .garfo { stroke: #2f3a33; stroke-width: 15; stroke-linecap: round; }
+  .desenho .selim { fill: #2f3a33; }
+  .desenho .quadro { fill: none; stroke: var(--verde); stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+  .desenho .caixa { fill: var(--verde); stroke: #fff; stroke-width: 3; }
+  .desenho .guia { stroke: var(--ambar); stroke-width: 1.6; fill: none; }
+  .desenho .ponto { fill: var(--ambar); stroke: #fff; stroke-width: 2; }
+  .desenho text { text-anchor: middle; font-family: system-ui, sans-serif; }
+  .desenho .pt { fill: var(--texto); font-size: 19px; font-weight: 700; }
+  .desenho .en { fill: var(--suave); font-size: 16px; font-style: italic; }
+  @media (prefers-color-scheme: dark) { .desenho .pneu, .desenho .garfo, .desenho .selim, .desenho .pedal, .desenho .guidao { stroke: #8d9a91; } .desenho .selim { fill: #8d9a91; stroke: none; } .desenho .raio { stroke: #3d5546; } }
+  .partes { columns: 2 260px; column-gap: 28px; margin: 12px 0 0; padding-left: 20px; }
+  .partes i { color: var(--suave); }
   .partes li { break-inside: avoid; margin-bottom: 8px; }
   .partes span { color: var(--suave); }
 </style>
@@ -137,36 +154,34 @@
 
   <h2>As partes do quadro</h2>
   <div class="painel">
-    <svg class="desenho" viewBox="0 0 560 340" role="img" aria-label="Desenho de uma bike com as partes do quadro numeradas">
-      <circle class="roda" cx="120" cy="235" r="88"/><circle class="roda" cx="455" cy="235" r="88"/>
-      <path class="peca" d="M395 140 L455 235 M385 100 L390 84 M376 82 H408 M225 120 L219 90 M198 86 H240"/>
-      <path class="tubo" d="M120 235 L250 245 L225 120 Z M225 120 L385 100 L395 140 L250 245"/>
-      <path class="medida" d="M250 245 V100 H385"/>
-      <text class="rot" x="262" y="190" style="text-anchor:start">stack</text><text class="rot" x="318" y="88">reach</text>
-      <g><circle class="num" cx="300" cy="128" r="13"/><text x="300" y="128">1</text></g>
-      <g><circle class="num" cx="340" cy="206" r="13"/><text x="340" y="206">2</text></g>
-      <g><circle class="num" cx="207" cy="165" r="13"/><text x="207" y="165">3</text></g>
-      <g><circle class="num" cx="414" cy="114" r="13"/><text x="414" y="114">4</text></g>
-      <g><circle class="num" cx="250" cy="270" r="13"/><text x="250" y="270">5</text></g>
-      <g><circle class="num" cx="185" cy="260" r="13"/><text x="185" y="260">6</text></g>
-      <g><circle class="num" cx="150" cy="170" r="13"/><text x="150" y="170">7</text></g>
-      <g><circle class="num" cx="100" cy="255" r="13"/><text x="100" y="255">8</text></g>
-      <g><circle class="num" cx="448" cy="182" r="13"/><text x="448" y="182">9</text></g>
-      <g><circle class="num" cx="190" cy="106" r="13"/><text x="190" y="106">10</text></g>
-    </svg>
-    <ol class="partes">
-      <li><b>Tubo superior</b> <span>liga a caixa de direção ao tubo do selim. O comprimento dele muda quanto você fica esticado.</span></li>
-      <li><b>Tubo inferior</b> <span>o mais grosso, da caixa de direção ao movimento central. Aguenta a maior parte da força da pedalada.</span></li>
-      <li><b>Tubo do selim</b> <span>onde entra o canote. É a medida usada no tamanho do quadro (o número em cm ou polegadas).</span></li>
-      <li><b>Caixa de direção</b> <span>o tubo da frente, onde ficam o garfo, a mesa e o guidão.</span></li>
-      <li><b>Caixa do movimento central</b> <span>onde giram o eixo e o pedivela.</span></li>
-      <li><b>Chainstay (bainha inferior)</b> <span>do movimento central até a roda traseira. Curto deixa a bike ágil; longo, estável.</span></li>
-      <li><b>Seatstay (bainha superior)</b> <span>do tubo do selim até a roda traseira. Ajuda a absorver a trepidação.</span></li>
-      <li><b>Gancheira</b> <span>onde a roda traseira se encaixa. A do câmbio é uma peça separada, que entorta para proteger o quadro.</span></li>
-      <li><b>Garfo</b> <span>segura a roda da frente. No MTB costuma ser de suspensão; não é parte do quadro, mas muda a geometria.</span></li>
-      <li><b>Canote e selim</b> <span>não fazem parte do quadro, mas é com eles que se ajusta a altura certa.</span></li>
-    </ol>
-    <p style="margin:14px 0 0"><b>Stack e reach</b> <span style="color:var(--suave)">(as linhas tracejadas) são as medidas que melhor comparam quadros de marcas diferentes: o stack é a altura da caixa de direção acima do movimento central; o reach, a distância à frente. Com stack e reach parecidos, dois quadros vestem quase igual, mesmo com números de tamanho diferentes.</span></p>
+    <p class="arraste">Arraste o desenho para o lado para ver tudo.</p>
+    <div class="rolar-desenho"><svg class="desenho" viewBox="0 0 1060 660" role="img" aria-label="Desenho de uma mountain bike de lado, com o nome de cada parte do quadro em português e em inglês">
+      <circle class="pneu" cx="300" cy="410" r="140"/><circle class="aro" cx="300" cy="410" r="128"/><path class="raio" d="M312.0 410.0L420.2 453.9M311.1 414.6L394.3 496.6M308.5 418.5L354.0 526.1M304.6 421.1L305.5 537.9M300.0 422.0L256.1 530.2M295.4 421.1L213.4 504.3M291.5 418.5L183.9 464.0M288.9 414.6L172.1 415.5M288.0 410.0L179.8 366.1M288.9 405.4L205.7 323.4M291.5 401.5L246.0 293.9M295.4 398.9L294.5 282.1M300.0 398.0L343.9 289.8M304.6 398.9L386.6 315.7M308.5 401.5L416.1 356.0M311.1 405.4L427.9 404.5"/><circle class="cubo" cx="300" cy="410" r="11"/><circle class="pneu" cx="750" cy="410" r="140"/><circle class="aro" cx="750" cy="410" r="128"/><path class="raio" d="M762.0 410.0L870.2 453.9M761.1 414.6L844.3 496.6M758.5 418.5L804.0 526.1M754.6 421.1L755.5 537.9M750.0 422.0L706.1 530.2M745.4 421.1L663.4 504.3M741.5 418.5L633.9 464.0M738.9 414.6L622.1 415.5M738.0 410.0L629.8 366.1M738.9 405.4L655.7 323.4M741.5 401.5L696.0 293.9M745.4 398.9L744.5 282.1M750.0 398.0L793.9 289.8M754.6 398.9L836.6 315.7M758.5 401.5L866.1 356.0M761.1 405.4L877.9 404.5"/><circle class="cubo" cx="750" cy="410" r="11"/>
+      <path class="corrente" d="M480 406L300 392M480 474L300 428"/>
+      <circle class="coroa" cx="480" cy="440" r="34"/><circle class="peca-f" cx="300" cy="410" r="20"/>
+      <path class="cambio" d="M306 430l-6 34h-18l10-12"/>
+      <path class="peca" d="M480 440L524 512"/><path class="pedal" d="M508 514h34"/>
+      <path class="suspensao" d="M684 274L713 336"/><path class="garfo" d="M708 326L750 410"/><path class="peca" d="M680 276h22"/>
+      <path class="peca" d="M426 236L416 182"/><path class="selim" d="M378 176c18-8 52-9 76-4 6 2 6 8 0 9-26 3-54 4-74 2-6-1-7-5-2-7z"/>
+      <path class="peca" d="M660 214L664 198L704 188"/><path class="guidao" d="M700 186l14-4"/>
+      <path class="quadro" d="M300 410L480 440L426 236M300 410L432 262L660 214L684 274L480 440"/>
+      <circle class="caixa" cx="480" cy="440" r="12"/>
+      <path class="guia" d="M358 326L165 96"/><circle class="ponto" cx="358" cy="326" r="5"/><text class="pt" x="165" y="52">Bainha superior</text><text class="en" x="165" y="72">seat stay</text><path class="guia" d="M420 182L325 96"/><circle class="ponto" cx="420" cy="182" r="5"/><text class="pt" x="325" y="52">Selim e canote</text><text class="en" x="325" y="72">saddle / seatpost</text><path class="guia" d="M452 345L480 96"/><circle class="ponto" cx="452" cy="345" r="5"/><text class="pt" x="480" y="52">Tubo do selim</text><text class="en" x="480" y="72">seat tube</text><path class="guia" d="M548 238L640 96"/><circle class="ponto" cx="548" cy="238" r="5"/><text class="pt" x="640" y="52">Tubo superior</text><text class="en" x="640" y="72">top tube</text><path class="guia" d="M705 186L800 96"/><circle class="ponto" cx="705" cy="186" r="5"/><text class="pt" x="800" y="52">Mesa e guidão</text><text class="en" x="800" y="72">stem / handlebar</text><path class="guia" d="M672 244L950 96"/><circle class="ponto" cx="672" cy="244" r="5"/><text class="pt" x="950" y="52">Caixa de direção</text><text class="en" x="950" y="72">head tube</text><path class="guia" d="M300 410L150 590"/><circle class="ponto" cx="300" cy="410" r="5"/><text class="pt" x="150" y="622">Gancheira</text><text class="en" x="150" y="642">dropout</text><path class="guia" d="M392 428L320 590"/><circle class="ponto" cx="392" cy="428" r="5"/><text class="pt" x="320" y="622">Bainha inferior</text><text class="en" x="320" y="642">chainstay</text><path class="guia" d="M480 440L500 590"/><circle class="ponto" cx="480" cy="440" r="5"/><text class="pt" x="500" y="622">Movimento central</text><text class="en" x="500" y="642">bottom bracket</text><path class="guia" d="M585 352L690 590"/><circle class="ponto" cx="585" cy="352" r="5"/><text class="pt" x="690" y="622">Tubo inferior</text><text class="en" x="690" y="642">down tube</text><path class="guia" d="M722 348L880 590"/><circle class="ponto" cx="722" cy="348" r="5"/><text class="pt" x="880" y="622">Garfo</text><text class="en" x="880" y="642">fork</text>
+    </svg></div>
+    <ul class="partes">
+      <li><b>Tubo superior</b> <i>(top tube)</i> <span>liga a caixa de direção ao tubo do selim. O comprimento dele muda quanto você fica esticado.</span></li>
+      <li><b>Tubo inferior</b> <i>(down tube)</i> <span>o mais grosso, da caixa de direção ao movimento central. Aguenta a maior parte da força da pedalada.</span></li>
+      <li><b>Tubo do selim</b> <i>(seat tube)</i> <span>onde entra o canote. É a medida usada no tamanho do quadro (o número em cm ou polegadas).</span></li>
+      <li><b>Caixa de direção</b> <i>(head tube)</i> <span>o tubo da frente, onde ficam o garfo, a mesa e o guidão.</span></li>
+      <li><b>Movimento central</b> <i>(bottom bracket)</i> <span>a caixa onde giram o eixo e o pedivela.</span></li>
+      <li><b>Bainha inferior</b> <i>(chainstay)</i> <span>do movimento central até a roda traseira. Curta deixa a bike ágil; longa, estável.</span></li>
+      <li><b>Bainha superior</b> <i>(seat stay)</i> <span>do tubo do selim até a roda traseira. Ajuda a absorver a trepidação.</span></li>
+      <li><b>Gancheira</b> <i>(dropout)</i> <span>onde a roda traseira se encaixa. A do câmbio <i>(derailleur hanger)</i> é uma peça separada, que entorta para proteger o quadro.</span></li>
+      <li><b>Garfo</b> <i>(fork)</i> <span>segura a roda da frente. No MTB costuma ser de suspensão; não é parte do quadro, mas muda a geometria.</span></li>
+      <li><b>Selim e canote</b> <i>(saddle / seatpost)</i> <span>não fazem parte do quadro, mas é com eles que se ajusta a altura certa.</span></li>
+      <li><b>Mesa e guidão</b> <i>(stem / handlebar)</i> <span>a mesa liga o guidão ao garfo. Mesa mais curta ou mais longa ajusta o quanto você fica esticado.</span></li>
+    </ul>
+    <p style="margin:14px 0 0"><b>Stack e reach</b> <span style="color:var(--suave)">são as medidas que melhor comparam quadros de marcas diferentes: o stack é a altura do topo da caixa de direção acima do movimento central; o reach, a distância à frente dele. Com stack e reach parecidos, dois quadros vestem quase igual, mesmo com números de tamanho diferentes.</span></p>
   </div>
 
   <div class="aviso-seguranca"><b>É uma estimativa.</b> Cada marca mede de um jeito: confira a tabela do fabricante do quadro e, se puder, pedale antes de comprar. Os quadros que a gente testou estão em <a href="../../analises/">Análises</a>.</div>
