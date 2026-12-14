@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="max-image-preview:large">
+<title>Tamanho do quadro | Brote na Trilha</title>
+<meta name="description" content="Descubra o tamanho do quadro da sua bike (MTB, speed ou gravel) pela altura e pelo cavalo, com a tabela de tamanhos e como medir.">
+<link rel="canonical" href="https://brotenatrilha.com.br/ferramentas/tamanho-do-quadro/">
+<meta name="theme-color" content="#1f8448">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Brote na Trilha">
+<meta property="og:title" content="Tamanho do quadro | Brote na Trilha">
+<meta property="og:description" content="Descubra o tamanho do quadro da sua bike (MTB, speed ou gravel) pela altura e pelo cavalo, com a tabela de tamanhos e como medir.">
+<meta property="og:url" content="https://brotenatrilha.com.br/ferramentas/tamanho-do-quadro/">
+<meta property="og:image" content="https://brotenatrilha.com.br/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="../../favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icone-512.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Tamanho do quadro", "url": "https://brotenatrilha.com.br/ferramentas/tamanho-do-quadro/", "inLanguage": "pt-BR", "description": "Descubra o tamanho do quadro da sua bike (MTB, speed ou gravel) pela altura e pelo cavalo, com a tabela de tamanhos e como medir.", "isPartOf": {"@type": "WebSite", "name": "Brote na Trilha", "url": "https://brotenatrilha.com.br/"}}</script>
+<style>
+  :root { --verde: #1f8448; --verde-escuro: #176a39; --verde-fundo: #0f4a28; --ambar: #e8a33d; --fundo: #f6f3ea; --cartao: #fff; --texto: #1c2a22; --suave: #4d5e53; --linha: #dcd8c9; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #0f1a13; --cartao: #172a1e; --texto: #e9f0ea; --suave: #a9bbae; --linha: #284534; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; border-radius: 4px; }
+  .miolo { width: min(1080px, 100% - 32px); margin-inline: auto; }
+  header { background: linear-gradient(180deg, var(--verde), var(--verde-fundo)); color: #fff; padding: 18px 0 38px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; opacity: .9; }
+  header a:hover { opacity: 1; text-decoration: underline; }
+  h1 { margin: 22px 0 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.5px; }
+  header h1 { display: flex; align-items: center; gap: 14px; }
+  header h1 .icone { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .16); color: #fff; }
+  header p { margin: 10px 0 0; color: #dcebe0; max-width: 62ch; }
+  main { padding: 30px 0 56px; }
+  h2 { font-size: 1.3rem; margin: 34px 0 10px; }
+  .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 4px; }
+  input, select { width: 100%; font: inherit; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--linha); background: var(--fundo); color: var(--texto); }
+  input:focus, select:focus { border-color: var(--verde); outline: none; }
+  .dica { color: var(--suave); font-size: .85rem; margin: 4px 0 0; }
+  .resultado { margin-top: 20px; }
+  .tabela-rolavel { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: .85rem; color: var(--suave); }
+  td small { display: block; color: var(--suave); font-size: .78rem; }
+  .leve td, .leve th { }
+  .destaque { background: rgba(232, 163, 61, .16); }
+  .selo { display: inline-block; padding: 6px 18px; border-radius: 999px; font-weight: 800; font-size: 1.1rem; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .numeros div { background: var(--fundo); border-radius: 12px; padding: 10px 14px; }
+  .numeros span { display: block; font-size: .8rem; color: var(--suave); }
+  .numeros b { font-size: 1.3rem; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .cartao { display: block; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 22px; text-decoration: none; }
+  .cartao:hover { border-color: var(--verde); }
+  .cartao b { font-size: 1.15rem; display: block; margin-bottom: 4px; }
+  .cartao span { color: var(--suave); }
+  .nota { color: var(--suave); font-size: .9rem; margin-top: 22px; }
+  footer { background: var(--verde-fundo); color: #cfe0d3; padding: 28px 0; font-size: .92rem; margin-top: 20px; }
+  footer .miolo { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  footer a { color: #fff; }
+  .passos { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: p; }
+  .passos li { counter-increment: p; display: flex; gap: 14px; align-items: flex-start; }
+  .passos li::before { content: counter(p); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 800; }
+  .passos b { display: block; }
+  .passos span { color: var(--suave); font-size: .95rem; }
+  .botao-silca svg { width: 18px; height: 18px; flex: none; }
+  .botao-silca { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 13px 28px; border-radius: 999px; background: var(--verde); border: 2px solid var(--verde); color: #fff; font-weight: 800; text-decoration: none; }
+  .botao-silca:hover { background: var(--verde-escuro); }
+  .peso { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 12px; }
+  .aviso-seguranca { border-left: 4px solid var(--ambar); padding: 10px 16px; background: var(--cartao); border-radius: 0 12px 12px 0; margin-top: 22px; }
+  .tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tipos button { font: inherit; font-weight: 700; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--linha); background: var(--fundo); color: var(--texto); cursor: pointer; }
+  .tipos button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .resposta { margin-top: 18px; font-size: 1.05rem; }
+  .resposta b { font-size: 1.6rem; display: block; color: var(--verde); }
+  @media (prefers-color-scheme: dark) { .resposta b { color: #7fd39f; } }
+  .desenho { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto 8px; }
+  .desenho .tubo { fill: none; stroke: var(--texto); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .desenho .roda { fill: none; stroke: var(--linha); stroke-width: 4; }
+  .desenho .peca { fill: none; stroke: var(--suave); stroke-width: 4; stroke-linecap: round; }
+  .desenho .medida { stroke: var(--ambar); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+  .desenho circle.num { fill: var(--verde); }
+  .desenho text { fill: #fff; font: 700 13px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .desenho text.rot { fill: var(--ambar); font-size: 12px; }
+  .partes { columns: 2 260px; column-gap: 28px; margin: 12px 0 0; padding-left: 22px; }
+  .partes li { break-inside: avoid; margin-bottom: 8px; }
+  .partes span { color: var(--suave); }
+</style>
+</head>
+<body>
+<header>
+  <div class="miolo">
+    <a href="../../">&larr; Brote na Trilha</a>
+    <h1><span class="icone"><svg class="icone-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9 9h8l1.5 7.5M9 9l3.5 7.5L17 9M8 6.5h3M16 6.5l1 2.5"/></svg></span>Tamanho do quadro</h1>
+    <p>Pela sua altura e pelo cavalo, o tamanho de quadro de MTB, speed ou gravel que costuma servir.</p>
+  </div>
+</header>
+<main class="miolo">
+  <div class="painel">
+    <div class="tipos" role="group" aria-label="Tipo de bike">
+      <button type="button" data-tipo="mtb" aria-pressed="true">MTB</button>
+      <button type="button" data-tipo="speed" aria-pressed="false">Speed</button>
+      <button type="button" data-tipo="gravel" aria-pressed="false">Gravel</button>
+    </div>
+    <div class="campos">
+      <div><label for="altura">Sua altura (cm)</label><input id="altura" inputmode="decimal" value="175"></div>
+      <div><label for="cavalo">Cavalo (cm), opcional</label><input id="cavalo" inputmode="decimal" placeholder="ex.: 82"><p class="dica">Deixa a conta mais certa. Veja abaixo como medir.</p></div>
+    </div>
+    <div class="resposta" id="resposta" aria-live="polite"></div>
+    <div class="tabela-rolavel" style="margin-top:16px"><table><thead><tr><th>Tamanho</th><th>Altura</th><th id="col-quadro">Quadro</th></tr></thead><tbody id="tabela"></tbody></table></div>
+  </div>
+
+  <h2>Como medir o cavalo</h2>
+  <div class="painel">
+    <ol class="passos">
+      <li><div><b>Descalço, de costas para a parede</b><span>Pés afastados uns 15 cm, como em cima da bike.</span></div></li>
+      <li><div><b>Um livro entre as pernas</b><span>Com a lombada para cima, puxado com firmeza, como se fosse o selim.</span></div></li>
+      <li><div><b>Meça do chão até o topo do livro</b><span>Marque na parede e meça. Faça duas ou três vezes e use a média.</span></div></li>
+    </ol>
+  </div>
+
+  <h2>Ficou entre dois tamanhos?</h2>
+  <div class="painel">
+    <p style="margin:0">O menor deixa a bike mais ágil e fácil de manobrar, bom para trilha. O maior fica mais estável e esticado, bom para pedal longo e estrada. Se tiver braços ou tronco compridos, tende ao maior.</p>
+  </div>
+
+  <h2>As partes do quadro</h2>
+  <div class="painel">
+    <svg class="desenho" viewBox="0 0 560 340" role="img" aria-label="Desenho de uma bike com as partes do quadro numeradas">
+      <circle class="roda" cx="120" cy="235" r="88"/><circle class="roda" cx="455" cy="235" r="88"/>
+      <path class="peca" d="M395 140 L455 235 M385 100 L390 84 M376 82 H408 M225 120 L219 90 M198 86 H240"/>
+      <path class="tubo" d="M120 235 L250 245 L225 120 Z M225 120 L385 100 L395 140 L250 245"/>
+      <path class="medida" d="M250 245 V100 H385"/>
+      <text class="rot" x="262" y="190" style="text-anchor:start">stack</text><text class="rot" x="318" y="88">reach</text>
+      <g><circle class="num" cx="300" cy="128" r="13"/><text x="300" y="128">1</text></g>
+      <g><circle class="num" cx="340" cy="206" r="13"/><text x="340" y="206">2</text></g>
+      <g><circle class="num" cx="207" cy="165" r="13"/><text x="207" y="165">3</text></g>
+      <g><circle class="num" cx="414" cy="114" r="13"/><text x="414" y="114">4</text></g>
+      <g><circle class="num" cx="250" cy="270" r="13"/><text x="250" y="270">5</text></g>
+      <g><circle class="num" cx="185" cy="260" r="13"/><text x="185" y="260">6</text></g>
+      <g><circle class="num" cx="150" cy="170" r="13"/><text x="150" y="170">7</text></g>
+      <g><circle class="num" cx="100" cy="255" r="13"/><text x="100" y="255">8</text></g>
+      <g><circle class="num" cx="448" cy="182" r="13"/><text x="448" y="182">9</text></g>
+      <g><circle class="num" cx="190" cy="106" r="13"/><text x="190" y="106">10</text></g>
+    </svg>
+    <ol class="partes">
+      <li><b>Tubo superior</b> <span>liga a caixa de direção ao tubo do selim. O comprimento dele muda quanto você fica esticado.</span></li>
+      <li><b>Tubo inferior</b> <span>o mais grosso, da caixa de direção ao movimento central. Aguenta a maior parte da força da pedalada.</span></li>
+      <li><b>Tubo do selim</b> <span>onde entra o canote. É a medida usada no tamanho do quadro (o número em cm ou polegadas).</span></li>
+      <li><b>Caixa de direção</b> <span>o tubo da frente, onde ficam o garfo, a mesa e o guidão.</span></li>
+      <li><b>Caixa do movimento central</b> <span>onde giram o eixo e o pedivela.</span></li>
+      <li><b>Chainstay (bainha inferior)</b> <span>do movimento central até a roda traseira. Curto deixa a bike ágil; longo, estável.</span></li>
+      <li><b>Seatstay (bainha superior)</b> <span>do tubo do selim até a roda traseira. Ajuda a absorver a trepidação.</span></li>
+      <li><b>Gancheira</b> <span>onde a roda traseira se encaixa. A do câmbio é uma peça separada, que entorta para proteger o quadro.</span></li>
+      <li><b>Garfo</b> <span>segura a roda da frente. No MTB costuma ser de suspensão; não é parte do quadro, mas muda a geometria.</span></li>
+      <li><b>Canote e selim</b> <span>não fazem parte do quadro, mas é com eles que se ajusta a altura certa.</span></li>
+    </ol>
+    <p style="margin:14px 0 0"><b>Stack e reach</b> <span style="color:var(--suave)">(as linhas tracejadas) são as medidas que melhor comparam quadros de marcas diferentes: o stack é a altura da caixa de direção acima do movimento central; o reach, a distância à frente. Com stack e reach parecidos, dois quadros vestem quase igual, mesmo com números de tamanho diferentes.</span></p>
+  </div>
+
+  <div class="aviso-seguranca"><b>É uma estimativa.</b> Cada marca mede de um jeito: confira a tabela do fabricante do quadro e, se puder, pedale antes de comprar. Os quadros que a gente testou estão em <a href="../../analises/">Análises</a>.</div>
+</main>
+<footer>
+  <div class="miolo">
+    <span>© <span id="ano">2026</span> Brote na Trilha</span>
+    <span><a href="../../privacidade/">Política de privacidade</a> · <a href="../../">Voltar ao site</a></span>
+  </div>
+</footer>
+<script>
+  document.getElementById("ano").textContent = new Date().getFullYear();
+  // tabelas comuns de tamanho: [tamanho, altura até (cm), quadro, maior número que ainda cabe nesse tamanho]
+  // o número do MTB é em polegadas (cavalo × 0,226); o de speed e gravel, em cm (cavalo × 0,665)
+  var TABELAS = {
+    mtb: { unidade: '"', fator: 0.226, linhas: [["PP", 155, "13 a 14\"", 14.5], ["P", 165, "15 a 16\"", 16.5], ["M", 175, "17\"", 17.9], ["G", 185, "19\"", 19.9], ["GG", 195, "21\"", 21.9], ["XG", 999, "23\"", 99]] },
+    speed: { unidade: " cm", fator: 0.665, linhas: [["PP", 158, "47 a 49", 49.5], ["P", 168, "50 a 52", 52.5], ["M", 176, "53 a 54", 54.5], ["G", 184, "55 a 56", 56.5], ["GG", 192, "57 a 58", 58.5], ["XG", 999, "59 a 61", 99]] }
+  };
+  TABELAS.gravel = TABELAS.speed;      // gravel costuma seguir a mesma tabela da speed
+  var tipo = "mtb";
+  function numero(id) { var v = parseFloat(String(document.getElementById(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : 0; }
+  function formatar(v) { return v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }); }
+  function calcular() {
+    var t = TABELAS[tipo], altura = numero("altura"), cavalo = numero("cavalo"), linha = null, texto = "";
+    if (cavalo >= 50 && cavalo <= 110) {                         // com o cavalo: o número do quadro pela fórmula, e o tamanho pela tabela
+      var quadro = cavalo * t.fator;
+      linha = t.linhas.filter(function (l) { return quadro <= l[3]; })[0];
+      texto = "<b>" + linha[0] + " · quadro de " + formatar(quadro) + t.unidade + "</b>Pelo cavalo de " + formatar(cavalo) + " cm.";
+    } else if (altura >= 130 && altura <= 220) {                 // só com a altura: o tamanho pela faixa de altura
+      linha = t.linhas.filter(function (l) { return altura < l[1]; })[0];
+      texto = "<b>" + linha[0] + " · quadro " + linha[2] + (tipo === "mtb" ? "" : " cm") + "</b>Pela altura de " + formatar(altura) + " cm. Com o cavalo, a conta fica mais certa.";
+    } else {
+      texto = "Informe a altura entre 130 e 220 cm.";
+    }
+    document.getElementById("resposta").innerHTML = texto;
+    document.getElementById("col-quadro").textContent = tipo === "mtb" ? "Quadro (polegadas)" : "Quadro (cm)";
+    var anterior = 0;
+    document.getElementById("tabela").innerHTML = t.linhas.map(function (l) {
+      var faixa = l[1] === 999 ? "acima de " + anterior + " cm" : (anterior ? anterior + " a " : "até ") + l[1] + " cm";
+      anterior = l[1];
+      return '<tr' + (l === linha ? ' class="destaque"' : "") + "><td><b>" + l[0] + "</b></td><td>" + faixa + "</td><td>" + l[2] + "</td></tr>";
+    }).join("");
+  }
+  document.querySelectorAll(".tipos button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tipo = b.dataset.tipo;
+      document.querySelectorAll(".tipos button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      calcular();
+    });
+  });
+  ["altura", "cavalo"].forEach(function (id) { document.getElementById(id).addEventListener("input", calcular); });
+  calcular();
+</script>
+<script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
