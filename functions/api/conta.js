@@ -35,6 +35,16 @@ function sortear(n, alfabeto) {
   return Array.from(bytes, (b) => alfabeto[b % alfabeto.length]).join("");
 }
 
+// contas que podem ver /estatisticas/: a variável ESTATISTICAS_EMAILS do Pages (e-mails separados por vírgula) ou esta
+export function podeVerEstatisticas(env, email) {
+  const liberados = (env.ESTATISTICAS_EMAILS || "brotenatrilha@gmail.com").toLowerCase().split(",").map((e) => e.trim());
+  return !!email && liberados.includes(String(email).toLowerCase());
+}
+// marca (não secreta) que só faz o link "Estatísticas" do rodapé aparecer; os números continuam protegidos pela sessão
+function cookieDoAdmin(liberado, idade) {
+  return liberado ? `adm=1; Path=/; Max-Age=${idade}; Secure; SameSite=Lax` : "adm=; Path=/; Max-Age=0; Secure; SameSite=Lax";
+}
+
 function cookieDaSessao(token, idade) {
   return `sessao=${token}; Path=/; Max-Age=${idade}; HttpOnly; Secure; SameSite=Lax`;
 }
@@ -83,7 +93,7 @@ export async function onRequestGet({ request, env }) {
   if (!cliente) return resposta({ cliente: "", conta: null });
   await criarTabelas(env.DB);
   const conta = await contaDaSessao(env, request);
-  if (conta) return resposta({ cliente, conta });
+  if (conta) return resposta({ cliente, conta }, 200, cookieDoAdmin(podeVerEstatisticas(env, conta.email), SEIS_MESES));
   const nonce = sortear(32, "0123456789abcdef");              // para o login que pode vir: vale um dia
   return resposta({ cliente, conta: null, nonce }, 200, cookieDoNonce(nonce, 86400));
 }
@@ -109,7 +119,8 @@ export async function onRequestPost({ request, env }) {
     env.DB.prepare("INSERT INTO sessoes (token, sub, expira) VALUES (?, ?, ?)").bind(await hex256(token), quem.sub, agora + SEIS_MESES * 1000),
     env.DB.prepare("DELETE FROM sessoes WHERE expira < ?").bind(agora),        // a limpeza das sessões vencidas
   ]);
-  return resposta({ conta: { nome: quem.nome, email: quem.email } }, 200, cookieDaSessao(token, SEIS_MESES), cookieDoNonce("", 0));
+  return resposta({ conta: { nome: quem.nome, email: quem.email } }, 200, cookieDaSessao(token, SEIS_MESES), cookieDoNonce("", 0),
+    cookieDoAdmin(podeVerEstatisticas(env, quem.email), SEIS_MESES));
 }
 
 export async function onRequestDelete({ request, env }) {
@@ -131,5 +142,5 @@ export async function onRequestDelete({ request, env }) {
       await env.DB.prepare("DELETE FROM sessoes WHERE token = ?").bind(await hex256(token)).run();
     }
   }
-  return resposta({ ok: true }, 200, cookieDaSessao("", 0));
+  return resposta({ ok: true }, 200, cookieDaSessao("", 0), cookieDoAdmin(false, 0));
 }

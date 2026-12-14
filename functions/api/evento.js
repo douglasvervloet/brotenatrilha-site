@@ -3,11 +3,7 @@
 // Vai só o nome do evento: nada de rota, texto digitado, lugar ou quem clicou. GET (só para as contas liberadas) devolve os totais (30 dias e geral) e a soma de cada dia por grupo.
 
 import { passouDoLimite } from "./contagem.js";
-import { contaDaSessao } from "./conta.js";
-
-// quem pode ver os números (GET): contas Google que entraram no site (o login do Planejar pedal). A lista pode ser trocada
-// pela variável ESTATISTICAS_EMAILS do Pages (e-mails separados por vírgula), sem mexer no código.
-const LIBERADOS = "brotenatrilha@gmail.com";
+import { contaDaSessao, podeVerEstatisticas } from "./conta.js";      // quem pode ver os números: ver podeVerEstatisticas
 
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // nomes aceitos: os que o site manda hoje (ex.: "download-BR0000.img", "uso/planejar-pedal/exemplo", "uso/pedal/compartilhar")
@@ -33,9 +29,8 @@ export async function onRequestPost({ request, env }) {
 const GRUPO = "CASE WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
 
 export async function onRequestGet({ request, env }) {
-  const liberados = (env.ESTATISTICAS_EMAILS || LIBERADOS).toLowerCase().split(",").map((e) => e.trim());
   const conta = await contaDaSessao(env, request).catch(() => null);
-  if (!conta || !liberados.includes(String(conta.email || "").toLowerCase()))
+  if (!conta || !podeVerEstatisticas(env, conta.email))
     return new Response(JSON.stringify({ erro: "restrito" }), { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   await criarTabela(env.DB);
   const desde = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);   // hoje e os 29 dias antes

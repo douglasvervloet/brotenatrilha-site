@@ -19,7 +19,7 @@ MENU = [("pedais", "/pedais/", "Pedais"),       # sem "Vídeos": eles ficam na i
         ("analises", "/analises/", "Análises"), ("planejar-pedal", "/planejar-pedal/", "Planejar pedal"), ("mapas", "/mapas/", "Mapas GPS"),
         ("ferramentas", "/ferramentas/", "Ferramentas"), ("sobre", "/sobre/", "Sobre")]
 RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/analises/", "Análises"), ("/planejar-pedal/", "Planejar pedal"), ("/mapas/", "Mapas GPS"),
-                ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"), ("/estatisticas/", "Estatísticas"),
+                ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"),
                 ("https://www.youtube.com/@BroteNaTrilha", "Canal no YouTube")]
 
 # A serra no pé da faixa verde de cada página (montanhas, morros e pinheiros em branco translúcido) e o "easter egg":
@@ -240,7 +240,10 @@ def barra(atual):
 def rodape():
     links = " ".join(f'<a href="{h}"' + (' target="_blank" rel="noopener"' if h.startswith("http") else "") + f">{t}</a>" for h, t in RODAPE_LINKS)
     return ('<!--ns:rodape--><footer class="ns-rodape"><div class="ns-miolo">'
-            f'<span>© <span id="ano">{ANO}</span> Brote na Trilha</span><nav aria-label="Rodapé">{links}</nav>'
+            f'<span>© <span id="ano">{ANO}</span> Brote na Trilha</span><nav aria-label="Rodapé">{links}'
+            # "Estatísticas" só aparece para as contas liberadas (a marca adm=1 vem do login; os números são conferidos no servidor)
+            '<a href="/estatisticas/" id="ns-estatisticas" hidden>Estatísticas</a></nav>'
+            '<script>if (/(?:^|; )adm=1/.test(document.cookie)) document.getElementById("ns-estatisticas").hidden = false;</script>'
             '<a class="ns-strava" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/strava_powered_by.png" width="197" height="20" '
             'alt="Powered by Strava" loading="lazy" decoding="async"></a></div></footer><!--/ns:rodape-->')
 
