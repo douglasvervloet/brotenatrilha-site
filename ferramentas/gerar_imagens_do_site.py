@@ -2,7 +2,7 @@
 
     python ferramentas/gerar_imagens_do_site.py
 
-Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg, analises/compartilhar.jpg (1200x630, JPEG 4:4:4 para as bordas
+Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg (imagem padrão dos links de rota /r/; 1200x630, JPEG 4:4:4 para as bordas
 do logo não ficarem borradas), icone-512.png e favicon.ico (a partir do logo.png). As imagens de cada pedal vêm do gerar_pedais.py.
 """
 import os
@@ -89,21 +89,6 @@ def imagem_planejar(logo):
     salvar(tela, os.path.join(RAIZ, "planejar-pedal", "compartilhar.jpg"))
 
 
-def imagem_analises(logo):
-    tela = fundo_degrade()
-    grande = logo.resize((400, 400), Image.LANCZOS)
-    tela.paste(grande, (90, (A - 400) // 2), grande)
-    d = ImageDraw.Draw(tela)
-    x = 90 + 400 + 70
-    d.text((x, 190), "Análises", font=fonte(76), fill=(255, 255, 255))
-    yy = 300
-    for linha in linhas(d, "Quadros, peças e equipamentos que a gente usou de verdade nos pedais, com o que achou de bom e de ruim.", fonte(28, False), L - x - 60):
-        d.text((x, yy), linha, font=fonte(28, False), fill=(224, 238, 228))
-        yy += 42
-    d.text((x, A - 90), "brotenatrilha.com.br/analises", font=fonte(26), fill=(232, 163, 61))
-    salvar(tela, os.path.join(RAIZ, "analises", "compartilhar.jpg"))
-
-
 def icones(logo):
     base = Image.open(os.path.join(RAIZ, "logo.png")).convert("RGBA")
     base.resize((512, 512), Image.LANCZOS).quantize(colors=256, method=Image.FASTOCTREE).save(os.path.join(RAIZ, "icone-512.png"), optimize=True)
@@ -116,6 +101,5 @@ if __name__ == "__main__":
     logo = Image.open(os.path.join(RAIZ, "logo.png")).convert("RGBA")
     imagem_inicial(logo)
     imagem_planejar(logo)
-    imagem_analises(logo)
     icones(logo)
     sys.exit(0)
