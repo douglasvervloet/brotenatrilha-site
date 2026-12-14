@@ -241,9 +241,11 @@ def rodape():
     links = " ".join(f'<a href="{h}"' + (' target="_blank" rel="noopener"' if h.startswith("http") else "") + f">{t}</a>" for h, t in RODAPE_LINKS)
     return ('<!--ns:rodape--><footer class="ns-rodape"><div class="ns-miolo">'
             f'<span>© <span id="ano">{ANO}</span> Brote na Trilha</span><nav aria-label="Rodapé">{links}'
-            # "Estatísticas" só aparece para as contas liberadas (a marca adm=1 vem do login; os números são conferidos no servidor)
+            # "Estatísticas" só aparece para as contas liberadas (a marca adm=1 vem do login; os números são conferidos no servidor).
+            # Cada página aberta conta 1 no contador do próprio site (/api/evento, só o endereço da página); as visitas do dono não contam.
             '<a href="/estatisticas/" id="ns-estatisticas" hidden>Estatísticas</a></nav>'
-            '<script>if (/(?:^|; )adm=1/.test(document.cookie)) document.getElementById("ns-estatisticas").hidden = false;</script>'
+            '<script>if (/(?:^|; )adm=1/.test(document.cookie)) document.getElementById("ns-estatisticas").hidden = false;'
+            ' else try { navigator.sendBeacon("/api/evento", "pagina:" + location.pathname.toLowerCase()); } catch (e) {}</script>'
             '<a class="ns-strava" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/strava_powered_by.png" width="197" height="20" '
             'alt="Powered by Strava" loading="lazy" decoding="async"></a></div></footer><!--/ns:rodape-->')
 

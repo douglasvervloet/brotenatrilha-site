@@ -7,7 +7,8 @@ import { contaDaSessao, podeVerEstatisticas } from "./conta.js";      // quem po
 
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // nomes aceitos: os que o site manda hoje (ex.: "download-BR0000.img", "uso/planejar-pedal/exemplo", "uso/pedal/compartilhar")
-const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60})$/;
+// e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas)
+const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60}|pagina:\/[a-z0-9/_.-]{0,150})$/;
 
 async function criarTabela(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS eventos (nome TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (nome, dia))").run();
@@ -15,6 +16,7 @@ async function criarTabela(db) {
 
 export async function onRequestPost({ request, env }) {
   if (!ORIGENS.test(request.headers.get("Origin") || "")) return new Response(null, { status: 403 });
+  if (new URL(request.url).searchParams.has("importar")) return importar(request, env);
   if (await passouDoLimite(env, request, "evento", 30)) return new Response(null, { status: 429 });
   const nome = (await request.text()).trim();
   if (!NOME_VALIDO.test(nome)) return new Response(null, { status: 400 });
@@ -25,8 +27,48 @@ export async function onRequestPost({ request, env }) {
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
 
+// importação do histórico (feita uma vez, com o arquivo exportado do GoatCounter): só as contas liberadas. O corpo é uma lista
+// [nome, dia, n]; cada par nome+dia recebe o valor (refazer a importação não soma de novo).
+async function importar(request, env) {
+  const conta = await contaDaSessao(env, request).catch(() => null);
+  if (!conta || !podeVerEstatisticas(env, conta.email)) return new Response(null, { status: 401 });
+  let lista;
+  try { lista = await request.json(); } catch { return new Response(null, { status: 400 }); }
+  const validas = (Array.isArray(lista) ? lista : []).filter((l) => Array.isArray(l) && NOME_VALIDO.test(l[0]) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(l[1]) && Number.isInteger(l[2]) && l[2] > 0);
+  await criarTabela(env.DB);
+  const gravar = env.DB.prepare("INSERT INTO eventos (nome, dia, n) VALUES (?, ?, ?) ON CONFLICT(nome, dia) DO UPDATE SET n = excluded.n");
+  for (let i = 0; i < validas.length; i += 100) await env.DB.batch(validas.slice(i, i + 100).map((l) => gravar.bind(l[0], l[1], l[2])));
+  return new Response(JSON.stringify({ importadas: validas.length }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+
 // grupo de cada evento, para o gráfico da página /estatisticas/
-const GRUPO = "CASE WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
+const GRUPO = "CASE WHEN nome LIKE 'pagina:%' THEN 'paginas' WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
+
+// um número do banco, ou null se a tabela ainda não existe (ela só nasce no primeiro uso do recurso)
+async function umNumero(db, sql, ...valores) {
+  try { return await db.prepare(sql).bind(...valores).first("n"); } catch { return null; }
+}
+async function linhas(db, sql, ...valores) {
+  try { return (await db.prepare(sql).bind(...valores).all()).results; } catch { return []; }
+}
+
+// o resumo do que o site guarda no D1: rotas criadas, downloads, avisos, contas, links curtos, relatos e erros
+async function resumo(db) {
+  const seteDias = new Date(Date.now() - 7 * 86400000).toISOString();
+  return {
+    rotas_criadas: await umNumero(db, "SELECT n FROM contadores WHERE nome = 'rotas-criadas'"),
+    downloads: await umNumero(db, "SELECT SUM(n) AS n FROM downloads"),
+    downloads_por_arquivo: await linhas(db, "SELECT arquivo, n FROM downloads ORDER BY n DESC LIMIT 15"),
+    inscritos_avisos: await umNumero(db, "SELECT COUNT(*) AS n FROM avisos"),
+    contas: await umNumero(db, "SELECT COUNT(*) AS n FROM usuarios"),
+    rotas_guardadas: await umNumero(db, "SELECT COUNT(*) AS n FROM colecoes"),
+    links_curtos: await umNumero(db, "SELECT COUNT(*) AS n FROM links"),
+    relatos: await linhas(db, "SELECT aparelho, resultado, COUNT(*) AS n FROM relatos GROUP BY aparelho, resultado ORDER BY aparelho, n DESC"),
+    erros_7_dias: await umNumero(db, "SELECT COUNT(*) AS n FROM erros WHERE quando >= ?", seteDias),
+    ultimos_erros: await linhas(db, "SELECT quando, metodo, caminho, status, substr(mensagem, 1, 160) AS mensagem FROM erros ORDER BY id DESC LIMIT 5"),
+  };
+}
 
 export async function onRequestGet({ request, env }) {
   const conta = await contaDaSessao(env, request).catch(() => null);
@@ -34,13 +76,14 @@ export async function onRequestGet({ request, env }) {
     return new Response(JSON.stringify({ erro: "restrito" }), { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   await criarTabela(env.DB);
   const desde = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);   // hoje e os 29 dias antes
-  const totais = (await env.DB.prepare(
-    "SELECT nome, SUM(CASE WHEN dia >= ? THEN n ELSE 0 END) AS ultimos_30_dias, SUM(n) AS total FROM eventos GROUP BY nome ORDER BY total DESC"
-  ).bind(desde).all()).results;
-  const dias = (await env.DB.prepare(
-    `SELECT dia, ${GRUPO} AS grupo, SUM(n) AS n FROM eventos WHERE dia >= ? GROUP BY dia, grupo ORDER BY dia`
-  ).bind(desde).all()).results;
-  return new Response(JSON.stringify({ desde, totais, dias }), {
+  const totais = await linhas(env.DB,
+    "SELECT nome, SUM(CASE WHEN dia >= ? THEN n ELSE 0 END) AS ultimos_30_dias, SUM(n) AS total FROM eventos WHERE nome NOT LIKE 'pagina:%' GROUP BY nome ORDER BY total DESC", desde);
+  const dias = await linhas(env.DB,
+    `SELECT dia, ${GRUPO} AS grupo, SUM(n) AS n FROM eventos WHERE dia >= ? GROUP BY dia, grupo ORDER BY dia`, desde);
+  // cada página aberta, dia a dia (a página monta a lista das mais vistas com um gráfico pequeno para cada)
+  const paginas = await linhas(env.DB,
+    "SELECT substr(nome, 8) AS pagina, dia, n FROM eventos WHERE dia >= ? AND nome LIKE 'pagina:%'", desde);
+  return new Response(JSON.stringify({ desde, totais, dias, paginas, resumo: await resumo(env.DB) }), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 }

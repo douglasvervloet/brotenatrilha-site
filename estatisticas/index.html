@@ -20,26 +20,36 @@
   header a { color: #fff; text-decoration: none; opacity: .9; }
   h1 { margin: 22px 0 0; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.15; }
   header p { margin: 8px 0 0; color: #dcebe0; }
-  main { padding: 28px 0 56px; }
+  main { padding: 28px 0 56px; display: grid; gap: 10px; }
   h2 { margin: 0 0 2px; font-size: 1.05rem; }
   .suave { color: var(--suave); font-size: .9rem; margin: 0; }
-  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+  /* resumo: números soltos */
+  .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .numero { font-size: 1.7rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  /* gráfico de barras por dia */
   .grafico { margin-top: 14px; }
   .painel { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--linha); }
+  .painel.mini { height: 34px; margin-top: 0; }
   .painel .guia { position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed var(--linha); pointer-events: none; }
   .painel .max { position: absolute; right: 0; top: -1.4em; font-size: .78rem; color: var(--suave); }
   .coluna { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; }
   .barra { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; }
+  .mini .barra { border-radius: 2px 2px 0 0; }
   .coluna:hover .barra, .coluna:focus-visible .barra { filter: brightness(1.15); }
   .coluna:focus-visible { box-shadow: inset 0 0 0 2px var(--ambar); border-radius: 4px; }
   .eixo { display: flex; justify-content: space-between; font-size: .78rem; color: var(--suave); margin-top: 4px; }
-  #dica { position: fixed; pointer-events: none; background: var(--texto); color: var(--fundo); font-size: .85rem; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
-  .graficos { display: grid; gap: 10px; margin-top: 10px; }
+  #dica { position: fixed; pointer-events: none; background: var(--texto); color: var(--fundo); font-size: .85rem; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 5; }
+  /* lista das páginas mais vistas, cada uma com o seu gráfico pequeno */
+  .pagina { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) minmax(90px, 40%); gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+  .pagina:last-child { border-bottom: 0; }
+  .pagina .qtd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .pagina a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 560px) { .pagina { grid-template-columns: 3.4em minmax(0, 1fr); } .pagina .painel { grid-column: 1 / -1; } }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--linha); }
-  th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
-  td:first-child { word-break: break-all; }
-  .secao { margin-top: 28px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.quebra { word-break: break-all; }
 </style>
 </head>
 <body>
@@ -47,34 +57,20 @@
   <div class="miolo">
     <a href="../">&larr; Brote na Trilha</a>
     <h1>Estatísticas de uso</h1>
-    <p>Cliques contados pelo próprio site nos últimos 30 dias (sem cookies e sem identificar ninguém). As visitas ficam no Cloudflare Web Analytics.</p>
+    <p>Números do próprio site: páginas abertas e cliques dos últimos 30 dias (sem cookies e sem identificar ninguém) e o que fica guardado no banco. Suas visitas não contam.</p>
   </div>
 </header>
-<main class="miolo">
+<main class="miolo" id="conteudo">
   <p id="carregando" class="suave">Carregando…</p>
-  <div class="graficos" id="graficos"></div>
-  <div class="secao cartao">
-    <h2>Todos os eventos</h2>
-    <p class="suave">Cada botão e cada arquivo de mapa, nos últimos 30 dias e desde o início da contagem (14/12/2026).</p>
-    <table>
-      <thead><tr><th>Evento</th><th>30 dias</th><th>Total</th></tr></thead>
-      <tbody id="tabela"></tbody>
-    </table>
-  </div>
 </main>
 <div id="dica" hidden></div>
 <script>
-  // os três grupos de eventos, na ordem em que aparecem
-  var GRUPOS = [
-    { id: "downloads", nome: "Downloads de mapa" },
-    { id: "planejar", nome: "Botões do Planejar pedal" },
-    { id: "compartilhar", nome: "Compartilhar pedal" }
-  ];
-  var dica = document.getElementById("dica");
+  var conteudo = document.getElementById("conteudo"), dica = document.getElementById("dica");
 
-  function dataCurta(iso) { var p = iso.split("-"); return p[2] + "/" + p[1]; }
-  function numero(n) { return Number(n).toLocaleString("pt-BR"); }
+  function dataCurta(iso) { var p = iso.slice(0, 10).split("-"); return p[2] + "/" + p[1]; }
+  function numero(n) { return n == null ? "–" : Number(n).toLocaleString("pt-BR"); }
   function el(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto != null) e.textContent = texto; return e; }
+  function somar(lista) { return lista.reduce(function (a, b) { return a + b; }, 0); }
 
   // os 30 dias, do mais antigo para hoje (datas em UTC, como no banco)
   function listaDeDias(desde) {
@@ -90,32 +86,119 @@
     dica.style.top = r.top + "px";
   }
 
-  function grafico(grupo, dias, valores) {
-    var caixa = el("div", "cartao");
-    var total = valores.reduce(function (a, b) { return a + b; }, 0);
-    caixa.appendChild(el("h2", null, grupo.nome));
-    caixa.appendChild(el("p", "suave", numero(total) + " nos últimos 30 dias"));
-    var maior = Math.max.apply(null, valores);
-    var area = el("div", "grafico"), painel = el("div", "painel");
-    if (maior > 0) { painel.appendChild(el("div", "guia")); painel.appendChild(el("span", "max", numero(maior))); }
+  // barras de um valor por dia; "mini" é a versão pequena da lista de páginas
+  function barras(dias, valores, mini) {
+    var maior = Math.max.apply(null, valores), painel = el("div", "painel" + (mini ? " mini" : ""));
+    if (maior > 0 && !mini) { painel.appendChild(el("div", "guia")); painel.appendChild(el("span", "max", numero(maior))); }
     dias.forEach(function (dia, i) {
       var v = valores[i], texto = dataCurta(dia) + ": " + numero(v);
-      var col = el("div", "coluna"); col.tabIndex = 0; col.setAttribute("role", "img"); col.setAttribute("aria-label", texto);
-      if (v > 0) { var b = el("div", "barra"); b.style.height = Math.max(v / maior * 100, 3) + "%"; col.appendChild(b); }
+      var col = el("div", "coluna"); col.tabIndex = mini ? -1 : 0; col.setAttribute("role", "img"); col.setAttribute("aria-label", texto);
+      if (v > 0) { var b = el("div", "barra"); b.style.height = Math.max(v / maior * 100, 4) + "%"; col.appendChild(b); }
       col.addEventListener("pointerenter", function () { mostrarDica(col, texto); });
       col.addEventListener("focus", function () { mostrarDica(col, texto); });
       col.addEventListener("pointerleave", function () { dica.hidden = true; });
       col.addEventListener("blur", function () { dica.hidden = true; });
       painel.appendChild(col);
     });
-    area.appendChild(painel);
+    return painel;
+  }
+
+  function cartaoGrafico(titulo, dias, valores) {
+    var caixa = el("section", "cartao");
+    caixa.appendChild(el("h2", null, titulo));
+    caixa.appendChild(el("p", "suave", numero(somar(valores)) + " nos últimos 30 dias"));
+    var area = el("div", "grafico");
+    area.appendChild(barras(dias, valores));
     var eixo = el("div", "eixo");
-    eixo.appendChild(el("span", null, dataCurta(dias[0])));
-    eixo.appendChild(el("span", null, dataCurta(dias[15])));
-    eixo.appendChild(el("span", null, "hoje"));
+    [dataCurta(dias[0]), dataCurta(dias[15]), "hoje"].forEach(function (t) { eixo.appendChild(el("span", null, t)); });
     area.appendChild(eixo);
     caixa.appendChild(area);
-    return { caixa: caixa, total: total };
+    return caixa;
+  }
+
+  // tabela simples: colunas = [[título, chave, numérica?]]
+  function tabela(colunas, linhas) {
+    var t = el("table"), cab = el("tr");
+    colunas.forEach(function (c) { cab.appendChild(el("th", c[2] ? "n" : null, c[0])); });
+    t.appendChild(el("thead")).appendChild(cab);
+    var corpo = t.appendChild(el("tbody"));
+    if (!linhas.length) { var vazio = el("td", null, "Nada ainda."); vazio.colSpan = colunas.length; corpo.appendChild(el("tr")).appendChild(vazio); }
+    linhas.forEach(function (l) {
+      var tr = el("tr");
+      colunas.forEach(function (c) { tr.appendChild(el("td", c[2] ? "n" : "quebra", c[2] ? numero(l[c[1]]) : l[c[1]])); });
+      corpo.appendChild(tr);
+    });
+    return t;
+  }
+
+  function secao(titulo, explicacao) {
+    var s = el("section", "cartao");
+    s.appendChild(el("h2", null, titulo));
+    if (explicacao) s.appendChild(el("p", "suave", explicacao));
+    conteudo.appendChild(s);
+    return s;
+  }
+
+  function montar(d) {
+    var dias = listaDeDias(d.desde), r = d.resumo || {};
+    function porDia(grupo) {
+      return dias.map(function (dia) {
+        var achado = d.dias.find(function (x) { return x.dia === dia && x.grupo === grupo; });
+        return achado ? achado.n : 0;
+      });
+    }
+    var vistas = porDia("paginas");
+
+    // 1) o resumo em números
+    var numeros = el("div", "numeros");
+    [["Páginas vistas (30 dias)", somar(vistas)], ["Rotas criadas no Planejar pedal", r.rotas_criadas],
+     ["Downloads de mapa (desde o início)", r.downloads], ["Inscritos no aviso de vídeo", r.inscritos_avisos],
+     ["Contas Google", r.contas], ["Coleções de Minhas rotas", r.rotas_guardadas],
+     ["Links curtos criados", r.links_curtos], ["Erros do servidor (7 dias)", r.erros_7_dias]].forEach(function (item) {
+      var c = el("div", "cartao");
+      c.appendChild(el("p", "suave", item[0]));
+      c.appendChild(el("div", "numero", numero(item[1])));
+      numeros.appendChild(c);
+    });
+    conteudo.appendChild(numeros);
+
+    // 2) os gráficos por dia
+    conteudo.appendChild(cartaoGrafico("Páginas vistas", dias, vistas));
+    conteudo.appendChild(cartaoGrafico("Downloads de mapa", dias, porDia("downloads")));
+    conteudo.appendChild(cartaoGrafico("Botões do Planejar pedal", dias, porDia("planejar")));
+    conteudo.appendChild(cartaoGrafico("Compartilhar pedal", dias, porDia("compartilhar")));
+
+    // 3) as páginas mais vistas, cada uma com o seu gráfico pequeno
+    var porPagina = {};
+    d.paginas.forEach(function (p) {
+      if (!porPagina[p.pagina]) porPagina[p.pagina] = dias.map(function () { return 0; });
+      var i = dias.indexOf(p.dia); if (i >= 0) porPagina[p.pagina][i] += p.n;
+    });
+    var ordem = Object.keys(porPagina).map(function (k) { return { pagina: k, valores: porPagina[k], total: somar(porPagina[k]) }; })
+      .sort(function (a, b) { return b.total - a.total; }).slice(0, 30);
+    var lista = secao("Páginas mais vistas", "As 30 mais abertas nos últimos 30 dias.");
+    if (!ordem.length) lista.appendChild(el("p", null, "Nada ainda."));
+    ordem.forEach(function (p) {
+      var linha = el("div", "pagina");
+      linha.appendChild(el("span", "qtd", numero(p.total)));
+      var a = el("a", null, p.pagina); a.href = p.pagina; a.title = p.pagina;
+      linha.appendChild(a);
+      linha.appendChild(barras(dias, p.valores, true));
+      lista.appendChild(linha);
+    });
+
+    // 4) cliques, downloads, relatos e erros
+    secao("Cliques", "Cada botão contado, nos últimos 30 dias e no total (desde 12/10/2026, com o histórico do GoatCounter).")
+      .appendChild(tabela([["Evento", "nome"], ["30 dias", "ultimos_30_dias", true], ["Total", "total", true]], d.totais));
+    secao("Downloads por arquivo de mapa", "Desde o início, contados no servidor.")
+      .appendChild(tabela([["Arquivo", "arquivo"], ["Downloads", "n", true]], r.downloads_por_arquivo || []));
+    secao("Relatos de mapa", "Testes enviados por quem usou os mapas, por aparelho.")
+      .appendChild(tabela([["Aparelho", "aparelho"], ["Resultado", "resultado"], ["Relatos", "n", true]], r.relatos || []));
+    var erros = (r.ultimos_erros || []).map(function (e) {
+      return { quando: dataCurta(e.quando) + " " + e.quando.slice(11, 16), onde: e.metodo + " " + e.caminho + " (" + e.status + ")", mensagem: e.mensagem || "" };
+    });
+    secao("Últimos erros do servidor", "Os 5 mais recentes (horário UTC).")
+      .appendChild(tabela([["Quando", "quando"], ["Onde", "onde"], ["Mensagem", "mensagem"]], erros));
   }
 
   fetch("/api/evento", { cache: "no-store" }).then(function (r) {
@@ -123,30 +206,11 @@
     return r.json();
   }).then(function (d) {
     document.getElementById("carregando").remove();
-    var dias = listaDeDias(d.desde);
-    GRUPOS.forEach(function (g) {
-      var valores = dias.map(function (dia) {
-        var achado = d.dias.find(function (x) { return x.dia === dia && x.grupo === g.id; });
-        return achado ? achado.n : 0;
-      });
-      var r = grafico(g, dias, valores);
-      document.getElementById("graficos").appendChild(r.caixa);
-    });
-    var corpo = document.getElementById("tabela");
-    if (!d.totais.length) corpo.innerHTML = '<tr><td colspan="3">Nenhum clique contado ainda.</td></tr>';
-    d.totais.forEach(function (t) {
-      var tr = el("tr");
-      tr.appendChild(el("td", null, t.nome));
-      tr.appendChild(el("td", null, numero(t.ultimos_30_dias)));
-      tr.appendChild(el("td", null, numero(t.total)));
-      corpo.appendChild(tr);
-    });
+    montar(d);
   }).catch(function (e) {
     var aviso = document.getElementById("carregando");
-    if (e === "restrito") {
-      aviso.innerHTML = 'Página restrita. Entre com a conta Google autorizada no <a href="/planejar-pedal/">Planejar pedal</a> (botão Entrar) e volte aqui.';
-      document.querySelector(".secao").hidden = true;
-    } else aviso.textContent = "Não foi possível carregar os números agora.";
+    if (e === "restrito") aviso.innerHTML = 'Página restrita. Entre com a conta Google autorizada no <a href="/planejar-pedal/">Planejar pedal</a> (botão Minhas rotas) e volte aqui.';
+    else aviso.textContent = "Não foi possível carregar os números agora.";
   });
 </script>
 </body>
