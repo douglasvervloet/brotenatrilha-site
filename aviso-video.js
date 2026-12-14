@@ -8,7 +8,8 @@
   const dica = el("dica-aviso");
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const celular = !matchMedia("(any-pointer: fine)").matches;   // sem mouse nem touchpad: celular ou tablet (no computador, mesmo com tela de toque, o cartão do app não aparece)
+  // celular ou tablet pelo próprio navegador (o iPad se apresenta como Mac, mas tem toque); no computador o cartão do app não aparece
+  const celular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
   function mostrarDica(texto) { dica.textContent = texto; dica.hidden = false; }
 
