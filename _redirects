@@ -19,6 +19,11 @@
 /pedais/2026-11-21-tentando-pedalar-no-trilho-no-trem/ /pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/ 301
 /pedais/2026-11-21-tentando-pedalar-no-trilho-no-trem /pedais/2026-11-21-tentando-pedalar-no-trilho-do-trem/ 301
 
+# O que levo no pedal saiu de Ferramentas e foi para Análises
+/ferramentas/o-que-levo-no-pedal/ /analises/o-que-levo-no-pedal/ 301
+/ferramentas/o-que-levo-no-pedal /analises/o-que-levo-no-pedal/ 301
+/ferramentas/o-que-levo-no-pedal/* /analises/o-que-levo-no-pedal/:splat 301
+
 # --- pedais: endereços antigos (gerado pelo gerar_pedais.py; não editar à mão) ---
 /pedais/2025-01-12-ciladinha-de-leve-igreja-sao-jose-do-queimado/ /pedais/2025-01-12-ciladinha-de-leve-igreja-sao-jose-do-queimado-serra/ 301
 /pedais/2025-01-12-ciladinha-de-leve-igreja-sao-jose-do-queimado /pedais/2025-01-12-ciladinha-de-leve-igreja-sao-jose-do-queimado-serra/ 301
@@ -95,7 +100,3 @@
 /pedais/2026-12-12-chuta-balde-2026-versao-peba/ /pedais/2026-12-12-pedal-chuta-balde-2026-versao-peba-moxuara-e-duas-bocas/ 301
 /pedais/2026-12-12-chuta-balde-2026-versao-peba /pedais/2026-12-12-pedal-chuta-balde-2026-versao-peba-moxuara-e-duas-bocas/ 301
 # --- fim dos pedais ---
-# O que levo no pedal saiu de Ferramentas e foi para Análises
-/ferramentas/o-que-levo-no-pedal/ /analises/o-que-levo-no-pedal/ 301
-/ferramentas/o-que-levo-no-pedal /analises/o-que-levo-no-pedal/ 301
-/ferramentas/o-que-levo-no-pedal/* /analises/o-que-levo-no-pedal/:splat 301

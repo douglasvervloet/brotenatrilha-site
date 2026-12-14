@@ -232,6 +232,20 @@
     .numeros { grid-template-columns: repeat(2, 1fr); }
     .numeros .num:last-child:nth-child(odd) { grid-column: span 2; }
   }
+  /* cartões do app (aviso de vídeo novo e instalar), os mesmos do início; o script é o /aviso-video.js */
+  .cartoes-app { margin-top: 28px; }
+  .aviso-video { display: flex; align-items: center; gap: 14px; max-width: 560px; margin-top: 12px; padding: 14px 16px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; }
+  .aviso-video .sino { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(31,132,72,.12); color: var(--verde); }
+  .aviso-video .sino svg { width: 21px; height: 21px; }
+  .aviso-video .texto { flex: 1; min-width: 0; line-height: 1.35; }
+  .aviso-video .texto b { display: block; font-size: .98rem; }
+  .aviso-video .texto span { font-size: .87rem; color: var(--suave); }
+  .aviso-video button { flex: none; padding: 9px 18px; border: 1px solid var(--verde); border-radius: 999px; background: var(--verde); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .aviso-video button:hover { background: var(--verde-escuro); }
+  .aviso-video button[aria-pressed="true"] { background: transparent; border-color: var(--linha); color: var(--suave); }
+  .aviso-video button:disabled { opacity: .6; cursor: wait; }
+  @media (prefers-color-scheme: dark) { .aviso-video .sino { background: rgba(127,207,157,.12); color: #7fcf9d; } }
+  .dica-aviso { max-width: 560px; font-size: .88rem; color: var(--suave); margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -262,6 +276,19 @@
   <p class="links"><a class="botao" href="https://www.youtube.com/watch?v=GqkbVOYzI_M" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Assistir</a> <a class="botao claro" href="https://www.strava.com/activities/16667621053" target="_blank" rel="noopener">View on Strava</a> <a class="botao claro" href="/pedais/gpx/16667621053.gpx" download="Cachoeira Rio do Meio - Santa Leopoldina.gpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar GPX</a> <a class="botao claro" href="/planejar-pedal/?pedal=16667621053"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.3 18H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.7"/></svg>Planejar este pedal</a><button type="button" class="botao claro" id="compartilhar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar</button></p>
   <p class="nota-gpx">O GPX traz o percurso sem os primeiros e os últimos 800 m, para não mostrar de onde o pedal sai.</p>
   <section class="parecidos"><h2>Pedais parecidos</h2><div class="grade-parecidos"><a href="/pedais/2026-04-25-cachoeira-de-holanda-santa-leopoldina/"><b>Cachoeira de Holanda - Santa Leopoldina</b><span>25 de abril de 2026 · 100,7 km · 1.297 m de subida</span><em>Também passa por Cariacica, Santa Leopoldina</em></a><a href="/pedais/2026-09-05-duas-bocas-sabao-e-uma-cilada-by-strava/"><b>Duas Bocas, Sabão e uma cilada by Strava</b><span>5 de setembro de 2026 · 82,6 km · 988 m de subida</span><em>Também passa por Cariacica, Santa Leopoldina</em></a><a href="/pedais/2026-01-17-vale-da-lua-capixaba-santa-leopoldina/"><b>Vale da Lua Capixaba - Santa Leopoldina</b><span>17 de janeiro de 2026 · 111,5 km · 1.010 m de subida</span><em>Também passa por Santa Leopoldina, Serra</em></a></div></section>
+  <div class="cartoes-app">
+    <div class="aviso-video" id="aviso-caixa" hidden>
+      <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+      <div class="texto"><b>Aviso de vídeo novo</b><span id="aviso-sub">Receba uma notificação quando sair vídeo no canal.</span></div>
+      <button type="button" id="aviso-video" aria-pressed="false">Ativar</button>
+    </div>
+    <div class="aviso-video" id="app-caixa" hidden>
+      <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+      <div class="texto"><b>Instale o app</b><span id="app-sub">Abra o site direto da tela inicial do celular.</span></div>
+      <button type="button" id="app-instalar">Instalar</button>
+    </div>
+    <p class="dica-aviso" id="dica-aviso" hidden></p>
+  </div>
   <nav class="navegacao" aria-label="Outros pedais"><a class="anterior" href="/pedais/2025-11-16-3-mtb-rota-28-anchieta/"><small>← Pedal anterior</small>3º MTB Rota 28 - Anchieta</a><a class="proximo" href="/pedais/2025-12-14-pedal-do-gato-preto/"><small>Próximo pedal →</small>Pedal do Gato Preto</a></nav>
   <p class="todos"><a href="/pedais/">Ver todos os pedais</a></p>
 </main>
@@ -366,5 +393,6 @@
     });
   });
 </script>
+<script src="/aviso-video.js?v=1" defer></script>
 </body>
 </html>
