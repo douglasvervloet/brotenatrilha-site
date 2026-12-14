@@ -3,7 +3,7 @@
 // Vai só o nome do evento: nada de rota, texto digitado, lugar ou quem clicou. GET (só para as contas liberadas) devolve os totais (30 dias e geral) e a soma de cada dia por grupo.
 
 import { passouDoLimite } from "./contagem.js";
-import { contaDaSessao, podeVerEstatisticas } from "./conta.js";      // quem pode ver os números: ver podeVerEstatisticas
+import { contaDaSessao, podeVerEstatisticas, cookieDoAdmin } from "./conta.js";      // quem pode ver os números: ver podeVerEstatisticas
 
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // nomes aceitos: os que o site manda hoje (ex.: "download-BR0000.img", "uso/planejar-pedal/exemplo", "uso/pedal/compartilhar")
@@ -91,6 +91,7 @@ export async function onRequestGet({ request, env }) {
   const paginas = await linhas(env.DB,
     "SELECT substr(nome, 8) AS pagina, dia, n FROM eventos WHERE dia >= ? AND nome LIKE 'pagina:%'", desde);
   return new Response(JSON.stringify({ desde, totais, dias, paginas, resumo: await resumo(env.DB) }), {
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    // renova a marca "adm": quem abre as estatísticas não entra na conta das próprias visitas
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": cookieDoAdmin(true, 15552000) },
   });
 }

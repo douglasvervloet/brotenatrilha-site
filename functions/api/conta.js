@@ -41,7 +41,7 @@ export function podeVerEstatisticas(env, email) {
   return !!email && liberados.includes(String(email).toLowerCase());
 }
 // marca (não secreta) que só faz o link "Estatísticas" do rodapé aparecer; os números continuam protegidos pela sessão
-function cookieDoAdmin(liberado, idade) {
+export function cookieDoAdmin(liberado, idade) {
   return liberado ? `adm=1; Path=/; Max-Age=${idade}; Secure; SameSite=Lax` : "adm=; Path=/; Max-Age=0; Secure; SameSite=Lax";
 }
 
