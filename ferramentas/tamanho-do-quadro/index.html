@@ -92,6 +92,17 @@
   .desenho text { text-anchor: middle; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   .desenho .pt { fill: var(--texto); font-size: 27px; font-weight: 600; }
   .desenho .en { fill: var(--suave); font-size: 22px; }
+  .geometria { color: var(--texto); margin-top: 12px; }
+  .geometria .medida, .geometria .cota { stroke: currentColor; stroke-width: 3; fill: none; marker-start: url(#seta); marker-end: url(#seta); }
+  .geometria .eixo { stroke: currentColor; stroke-width: 2; stroke-dasharray: 10 7; fill: none; opacity: .8; }
+  .geometria .chao { stroke: currentColor; stroke-width: 2; opacity: .5; }
+  .geometria .arco { stroke: currentColor; stroke-width: 2.5; fill: rgba(232, 163, 61, .55); }
+  .geometria .colchete { stroke: #e8a33d; stroke-width: 5; fill: none; }
+  .geometria .ponto-bb { fill: #e8a33d; stroke: #1c2a22; stroke-width: 2; }
+  .geometria .guia { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: .7; }
+  .geometria text { paint-order: stroke; stroke: var(--cartao); stroke-width: 7px; stroke-linejoin: round; }
+  .geometria .pt { font-size: 25px; }
+  .geometria .en { font-size: 20px; }
   .arraste { display: none; margin: 0 0 6px; color: var(--suave); font-size: .85rem; }
   @media (max-width: 680px) { .arraste { display: block; } }
   .partes { columns: 2 260px; column-gap: 28px; margin: 12px 0 0; padding-left: 20px; }
@@ -161,6 +172,7 @@
   <h2>Ângulos, BB drop e entre-eixos</h2>
   <div class="painel">
     <p style="margin:0;color:var(--suave)">São as medidas da tabela de geometria que mudam o jeito de a bike andar, mais que o tamanho.</p>
+    <div class="rolar-desenho"><svg class="desenho geometria" viewBox="0 0 1344 800" role="img" aria-label="Desenho da bike de lado com as medidas de geometria: ângulo da caixa de direção, ângulo do selim, stack, reach, BB drop e entre-eixos"><defs><marker id="seta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><image href="bike.webp?v=2" x="0" y="0" width="1344" height="756"/><path class="chao" d="M80 700L1270 700"/><path class="eixo" d="M836.0 104.0L925.6 305.6"/><path class="eixo" d="M884 212L994 212"/><path class="arco" d="M884 212L964 212A80 80 0 0 1 916 285Z"/><text class="pt" x="985" y="228" style="text-anchor:start">Ângulo da caixa</text><text class="en" x="985" y="253" style="text-anchor:start">head tube angle</text><path class="eixo" d="M476.9 148.14999999999998L512 262"/><path class="eixo" d="M392 262L512 262"/><path class="arco" d="M512 262L432 262A80 80 0 0 1 488 186Z"/><text class="pt" x="440" y="205" style="text-anchor:end">Ângulo do selim</text><text class="en" x="440" y="230" style="text-anchor:end">seat tube angle</text><path class="medida" d="M590 515L590 140"/><path class="medida" d="M590 140L852 140"/><text class="pt" x="608" y="360" transform="rotate(-90 608 360)" text-anchor="middle">Stack</text><text class="pt" x="721" y="126" text-anchor="middle">Reach</text><path class="eixo" d="M315 486L1030 488"/><path class="colchete" d="M590 515H647M623 487H647M635 487V515"/><circle class="ponto-bb" cx="590" cy="515" r="7"/><path class="guia" d="M642 509L695 585"/><text class="pt" x="700" y="600" style="text-anchor:start">BB drop</text><path class="guia" d="M315 506L315 747"/><path class="guia" d="M1030 508L1030 747"/><path class="cota" d="M315 735L1030 735"/><text class="pt" x="672" y="772" style="text-anchor:middle">Entre-eixos</text><text class="en" x="672" y="797" style="text-anchor:middle">wheelbase</text></svg></div>
     <ul class="partes">
       <li><b>Ângulo da caixa de direção</b> <i>(head tube angle)</i> <span>quanto o garfo fica deitado. Mais aberto (número menor) deixa a bike mais estável na descida e em velocidade; mais fechado deixa a direção mais rápida, boa para subida e curva fechada. No MTB de XC fica perto de 67 a 69°, no trail perto de 65 a 66°, e na speed perto de 72 a 73°.</span></li>
       <li><b>Ângulo do selim</b> <i>(seat tube angle)</i> <span>quanto o tubo do selim fica em pé. Mais vertical põe o quadril em cima do pedal: a subida rende mais e a roda da frente não levanta. Os MTBs novos ficam perto de 75 a 78°; as speeds, perto de 73 a 74°. Na tabela, olhe o ângulo efetivo, que é o que vale na altura do seu selim.</span></li>
