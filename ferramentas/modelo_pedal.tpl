@@ -391,6 +391,6 @@
     });
   });
 </script>
-<script src="/aviso-video.js?v=1" defer></script>
+<script src="/aviso-video.js?v=2" defer></script>
 </body>
 </html>

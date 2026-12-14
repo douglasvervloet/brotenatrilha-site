@@ -8,13 +8,14 @@
   const dica = el("dica-aviso");
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const celular = matchMedia("(pointer: coarse)").matches;   // tela de toque: no computador o cartão do app não aparece
 
   function mostrarDica(texto) { dica.textContent = texto; dica.hidden = false; }
 
   // ---------- Instalar o app ----------
   const app = el("app-caixa"), instalar = el("app-instalar");
   let pedido = null;                                   // o pedido de instalação que o Chrome guarda para a gente
-  if (!instalado) {
+  if (!instalado && celular) {
     if (iphone) {                                       // o Safari não tem botão de instalar: só o caminho pelo menu
       el("app-sub").textContent = "No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Instalado, ele também avisa quando sai vídeo novo.";
       instalar.hidden = true;

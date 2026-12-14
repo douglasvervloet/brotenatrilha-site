@@ -163,6 +163,7 @@
   .aviso-video button[aria-pressed="true"] { background: transparent; border-color: var(--linha); color: var(--texto-suave); }
   .aviso-video button:disabled { opacity: .6; cursor: wait; }
   @media (prefers-color-scheme: dark) { .aviso-video .sino { background: rgba(127,207,157,.12); color: #7fcf9d; } }
+  #app-caixa { margin: 0 0 28px; }  /* na inicial, o cartão do app fica acima de "Últimos vídeos" */
   .dica-aviso { max-width: 560px; font-size: .88rem; color: var(--texto-suave); margin-top: 8px; }
   .botao.verde:hover { background: var(--verde-escuro); }
 
@@ -353,6 +354,11 @@
 
   <section id="videos">
     <div class="miolo">
+      <div class="aviso-video" id="app-caixa" hidden>
+        <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+        <div class="texto"><b>Instale o app</b><span id="app-sub">Abra o site direto da tela inicial do celular.</span></div>
+        <button type="button" id="app-instalar">Instalar</button>
+      </div>
       <h2 class="titulo">Últimos vídeos</h2>
       <p class="lead">O que a gente pedalou por último. Dá o play e vem junto.</p>
       <div class="player facade" id="player-ultimos" data-src="https://www.youtube-nocookie.com/embed/videoseries?list=UU2uS9f0ACz0LZC7HwZWVBPQ" data-titulo="Vídeos do Brote na Trilha">
@@ -365,11 +371,6 @@
         <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
         <div class="texto"><b>Aviso de vídeo novo</b><span id="aviso-sub">Receba uma notificação quando sair vídeo no canal.</span></div>
         <button type="button" id="aviso-video" aria-pressed="false">Ativar</button>
-      </div>
-      <div class="aviso-video" id="app-caixa" hidden>
-        <span class="sino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-        <div class="texto"><b>Instale o app</b><span id="app-sub">Abra o site direto da tela inicial do celular.</span></div>
-        <button type="button" id="app-instalar">Instalar</button>
       </div>
       <p class="dica-aviso" id="dica-aviso" hidden></p>
     </div>
@@ -576,7 +577,7 @@
   const inicial = [...botoes].find((b) => b.dataset.versao !== idUltimo) || botoes[0];
   inicial.click();
 </script>
-<script src="/aviso-video.js?v=1" defer></script>
+<script src="/aviso-video.js?v=2" defer></script>
   <script data-goatcounter="https://brotenatrilha.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
