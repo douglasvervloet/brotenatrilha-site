@@ -16,7 +16,9 @@ async function criarTabela(db) {
 
 export async function onRequestPost({ request, env }) {
   if (!ORIGENS.test(request.headers.get("Origin") || "")) return new Response(null, { status: 403 });
-  if (new URL(request.url).searchParams.has("importar")) return importar(request, env);
+  const params = new URL(request.url).searchParams;
+  if (params.has("importar")) return importar(request, env, false);
+  if (params.has("descontar")) return importar(request, env, true);
   if (await passouDoLimite(env, request, "evento", 30)) return new Response(null, { status: 429 });
   const nome = (await request.text()).trim();
   if (!NOME_VALIDO.test(nome)) return new Response(null, { status: 400 });
@@ -29,7 +31,8 @@ export async function onRequestPost({ request, env }) {
 
 // importação do histórico (feita uma vez, com o arquivo exportado do GoatCounter): só as contas liberadas. O corpo é uma lista
 // [nome, dia, n]; cada par nome+dia recebe o valor (refazer a importação não soma de novo).
-async function importar(request, env) {
+// Com "descontar", tira n de cada par (para apagar cliques de teste); o que chega a zero sai da tabela.
+async function importar(request, env, descontar) {
   const conta = await contaDaSessao(env, request).catch(() => null);
   if (!conta || !podeVerEstatisticas(env, conta.email)) return new Response(null, { status: 401 });
   let lista;
@@ -37,9 +40,13 @@ async function importar(request, env) {
   const validas = (Array.isArray(lista) ? lista : []).filter((l) => Array.isArray(l) && NOME_VALIDO.test(l[0]) &&
     /^\d{4}-\d{2}-\d{2}$/.test(l[1]) && Number.isInteger(l[2]) && l[2] > 0);
   await criarTabela(env.DB);
-  const gravar = env.DB.prepare("INSERT INTO eventos (nome, dia, n) VALUES (?, ?, ?) ON CONFLICT(nome, dia) DO UPDATE SET n = excluded.n");
-  for (let i = 0; i < validas.length; i += 100) await env.DB.batch(validas.slice(i, i + 100).map((l) => gravar.bind(l[0], l[1], l[2])));
-  return new Response(JSON.stringify({ importadas: validas.length }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  const gravar = descontar
+    ? env.DB.prepare("UPDATE eventos SET n = n - ? WHERE nome = ? AND dia = ?")
+    : env.DB.prepare("INSERT INTO eventos (nome, dia, n) VALUES (?, ?, ?) ON CONFLICT(nome, dia) DO UPDATE SET n = excluded.n");
+  for (let i = 0; i < validas.length; i += 100)
+    await env.DB.batch(validas.slice(i, i + 100).map((l) => descontar ? gravar.bind(l[2], l[0], l[1]) : gravar.bind(l[0], l[1], l[2])));
+  if (descontar) await env.DB.prepare("DELETE FROM eventos WHERE n <= 0").run();
+  return new Response(JSON.stringify({ [descontar ? "descontadas" : "importadas"]: validas.length }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
 // grupo de cada evento, para o gráfico da página /estatisticas/
