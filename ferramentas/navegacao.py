@@ -250,7 +250,13 @@ def rodape():
             ' var nsC = "pagina:" + location.pathname.toLowerCase();'
             ' if (!/brotenatrilha/.test(nsR)) nsC += "\\norigem:" + (nsR.replace(/^(www|m|l|lm|mobile)\\./, "") || "direto")'
             ' + "\\naparelho:" + (matchMedia("(pointer: coarse)").matches ? (Math.min(screen.width, screen.height) < 600 ? "celular" : "tablet") : "pc");'
-            ' navigator.sendBeacon("/api/evento", nsC); } catch (e) {}</script>'
+            ' navigator.sendBeacon("/api/evento", nsC); } catch (e) {}'
+            # clique num link para fora do site: conta o destino (site e caminho; nos vídeos do YouTube, o código do vídeo)
+            ' if (!/(?:^|; )adm=1/.test(document.cookie)) document.addEventListener("click", function (e) { try {'
+            ' var a = e.target.closest && e.target.closest("a[href^=\'http\']"); if (!a || /brotenatrilha/.test(a.hostname)) return;'
+            ' var u = new URL(a.href), c = u.pathname + (u.searchParams.get("v") ? "/" + u.searchParams.get("v") : "");'
+            ' navigator.sendBeacon("/api/evento", "saida:" + u.hostname.replace(/^www\\./, "") + c.replace(/[^A-Za-z0-9\\/_.-]/g, "").replace(/\\/+$/, "").slice(0, 100));'
+            ' } catch (x) {} });</script>'
             '<a class="ns-strava" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/strava_powered_by.png" width="197" height="20" '
             'alt="Powered by Strava" loading="lazy" decoding="async"></a></div></footer><!--/ns:rodape-->')
 

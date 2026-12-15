@@ -1,7 +1,8 @@
 // Cuidados com o contador do site (tabela "eventos" do D1, ver functions/api/evento.js), chamados pela agenda a cada meia hora:
 //   aviso de erro: e-mail na meia hora seguinte a cada erro novo das funções do site (tabela "erros");
 //   resumo semanal: e-mail toda segunda, 9h em Brasília, com os números da semana que passou;
-//   limpeza: todo dia 1º, as contagens diárias com mais de 2 anos viram uma linha por mês (o total não muda).
+//   limpeza: todo dia 1º, as contagens diárias com mais de 2 anos viram uma linha por mês (o total não muda);
+//   site fora do ar: abre as páginas principais e avisa quando param de responder (e quando voltam).
 
 const PARA = "brotenatrilha@gmail.com";                  // o único destino liberado no Cloudflare (ver wrangler.toml)
 const DE = { email: "avisos@brotenatrilha.com.br", name: "Site Brote na Trilha" };
@@ -16,11 +17,16 @@ async function enviar(env, assunto, texto) {
   await env.EMAIL.send({ to: PARA, from: DE, subject: assunto, text: texto + "\n" });
 }
 
+// o que já foi avisado (último erro, site fora do ar) fica na tabela "avisos_estado"
+async function criarEstado(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avisos_estado (nome TEXT PRIMARY KEY, valor INTEGER NOT NULL)").run();
+}
+
 // ---------- aviso de erro ----------
 
 // guarda o id do último erro já avisado; na primeira vez só marca o ponto de partida (sem mandar os erros antigos)
 export async function avisarErros(env) {
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avisos_estado (nome TEXT PRIMARY KEY, valor INTEGER NOT NULL)").run();
+  await criarEstado(env);
   let maior;
   try { maior = (await env.DB.prepare("SELECT MAX(id) AS n FROM erros").first("n")) || 0; } catch { return; }   // sem a tabela: nenhum erro
   const ultimo = await env.DB.prepare("SELECT valor FROM avisos_estado WHERE nome = 'erros'").first("valor");
@@ -38,6 +44,40 @@ export async function avisarErros(env) {
   await enviar(env, `Site: ${novos} ${novos === 1 ? "erro novo" : "erros novos"}`,
     linhas.join("\n\n") + (novos > results.length ? `\n\n…e mais ${novos - results.length}.` : "") + `\n\nTodos os números: ${PAGINA}`);
   await env.DB.prepare("UPDATE avisos_estado SET valor = ? WHERE nome = 'erros'").bind(maior).run();   // só depois de enviar
+}
+
+// ---------- site fora do ar ----------
+
+const PAGINAS_VIGIADAS = ["https://brotenatrilha.com.br/", "https://brotenatrilha.com.br/planejar-pedal/", "https://brotenatrilha.com.br/mapas/"];
+
+// devolve o problema da página, ou "" se ela respondeu bem
+async function problemaDa(endereco) {
+  try {
+    const r = await fetch(endereco, { headers: { "User-Agent": "brotenatrilha-agenda (vigia do site)" }, cf: { cacheTtl: 0 } });
+    return r.ok ? "" : `respondeu ${r.status}`;
+  } catch (e) {
+    return `não respondeu (${e.message})`;
+  }
+}
+
+// a cada meia hora: se alguma página falhar duas vezes seguidas (com 20 s entre as tentativas), avisa uma vez; avisa de novo quando voltar
+export async function vigiarSite(env) {
+  let problemas = [];
+  for (const endereco of PAGINAS_VIGIADAS) {
+    let problema = await problemaDa(endereco);
+    if (problema) {
+      await new Promise((ok) => setTimeout(ok, 20000));
+      problema = await problemaDa(endereco);
+    }
+    if (problema) problemas.push(`${endereco} ${problema}`);
+  }
+  await criarEstado(env);
+  const estava = (await env.DB.prepare("SELECT valor FROM avisos_estado WHERE nome = 'site_fora'").first("valor")) || 0;
+  const esta = problemas.length ? 1 : 0;
+  if (esta === estava) return;
+  if (esta) await enviar(env, "Site fora do ar", problemas.join("\n") + "\n\nAvisarei de novo quando voltar.");
+  else await enviar(env, "Site de volta ao ar", "As páginas principais voltaram a responder.");
+  await env.DB.prepare("INSERT INTO avisos_estado (nome, valor) VALUES ('site_fora', ?) ON CONFLICT(nome) DO UPDATE SET valor = excluded.valor").bind(esta).run();
 }
 
 // ---------- resumo semanal ----------
@@ -88,6 +128,10 @@ export async function resumoSemanal(data, env) {
     "Aparelhos:", await ranking("aparelho:", 3),
     "",
     "Estados e países:", await ranking("local:", 5),
+    "",
+    "Links para fora mais clicados:", await ranking("saida:", 5),
+    "",
+    "Endereços não encontrados:", await ranking("naoachada:", 5),
     "",
     `Todos os números: ${PAGINA}`,
   ].join("\n");

@@ -31,5 +31,7 @@
   <a class="botao" href="/">Voltar ao início</a>
   <nav class="atalhos" aria-label="Atalhos"><a href="/pedais/">Pedais</a><a href="/subidas/">Subidas</a><a href="/analises/">Análises</a><a href="/planejar-pedal/">Planejar pedal</a><a href="/mapas/">Mapas GPS</a><a href="/ferramentas/">Ferramentas</a><a href="/fotos/">Fotos</a><a href="/sobre/">Sobre</a></nav>
 </main>
+<script>/* conta o endereço não encontrado no contador do site (para achar links quebrados); as visitas do dono não contam */
+if (!/(?:^|; )adm=1/.test(document.cookie)) try { navigator.sendBeacon("/api/evento", "naoachada:" + location.pathname.toLowerCase().replace(/[^a-z0-9\/_.-]/g, "").slice(0, 150)); } catch (e) {}</script>
 </body>
 </html>

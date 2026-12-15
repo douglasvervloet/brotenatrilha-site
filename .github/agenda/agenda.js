@@ -3,10 +3,10 @@
 // Segredo: GH_PAT_ROBOS (chave do GitHub só deste repositório, permissão "Actions: Read and write").
 // A agenda do GitHub (cron de cada workflow) continua como reserva.
 // Também manda por e-mail as respostas do formulário dos mapas (avisos.js) e cuida do contador do site (relatorio.js):
-// aviso de erro, resumo semanal e limpeza.
+// aviso de erro, resumo semanal, limpeza e aviso de site fora do ar.
 
 import { avisarRelatos } from "./avisos.js";
-import { avisarErros, resumoSemanal, limparContador } from "./relatorio.js";
+import { avisarErros, resumoSemanal, limparContador, vigiarSite } from "./relatorio.js";
 
 const REPOSITORIO = "douglasvervloet/brotenatrilha-site";
 const SEGUNDA = 1;
@@ -53,7 +53,7 @@ export default {
     const data = new Date(evento.scheduledTime);
     const partidas = robosDoHorario(data).map((r) => darPartida(r, env.GH_PAT_ROBOS));
     const resultados = await Promise.allSettled([...partidas, avisarRelatos(data, env),
-      avisarErros(env), resumoSemanal(data, env), limparContador(data, env)]);
+      avisarErros(env), resumoSemanal(data, env), limparContador(data, env), vigiarSite(env)]);
     const erros = resultados.filter((r) => r.status === "rejected").map((r) => r.reason.message);
     if (erros.length) throw new Error(erros.join("; "));   // a execução aparece com erro no painel do Cloudflare
   },

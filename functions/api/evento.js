@@ -10,8 +10,9 @@ import { contaDaSessao, podeVerEstatisticas, cookieDoAdmin } from "./conta.js"; 
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // nomes aceitos: os que o site manda hoje (ex.: "download-BR0000.img", "uso/planejar-pedal/exemplo", "uso/pedal/compartilhar")
 // (o "local:BR-ES" não vem do navegador: o servidor acrescenta, ver onRequestPost)
-// e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas), com "origem:google.com" e "aparelho:celular"
-const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60}|pagina:\/[a-z0-9/_.-]{0,150}|origem:[a-z0-9.-]{1,80}|aparelho:(celular|tablet|pc))$/;
+// e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas), com "origem:google.com" e "aparelho:celular";
+// os endereços que não existem ("naoachada:/pedais/velho/", pela página 404) e os cliques em links para fora ("saida:youtube.com/watch/abc")
+const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60}|pagina:\/[a-z0-9/_.-]{0,150}|origem:[a-z0-9.-]{1,80}|aparelho:(celular|tablet|pc)|naoachada:\/[a-z0-9/_.-]{0,150}|saida:[a-z0-9.-]{1,80}(\/[A-Za-z0-9/_.-]{0,100})?)$/;
 
 const LOCAL = /^local:[A-Z]{2}(-[A-Z0-9]{1,3})?$/;      // país e estado: só o servidor grava (e a correção, em importar)
 
@@ -61,7 +62,7 @@ async function importar(request, env, descontar) {
 
 // grupo de cada evento, para os gráficos da página /estatisticas/ ("visitas" = primeiras páginas, as que trazem a origem)
 const GRUPO = "CASE WHEN nome LIKE 'pagina:%' THEN 'paginas' WHEN nome LIKE 'origem:%' THEN 'visitas' WHEN nome LIKE 'aparelho:%' THEN 'aparelhos'" +
-  " WHEN nome LIKE 'local:%' THEN 'locais' WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
+  " WHEN nome LIKE 'local:%' THEN 'locais' WHEN nome LIKE 'naoachada:%' THEN 'naoachadas' WHEN nome LIKE 'saida:%' THEN 'saidas' WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
 const PERIODOS = [7, 30, 90, 365];            // em dias; "tudo" é 0
 const DIA = 86400000;
 function diaISO(ms) { return new Date(ms).toISOString().slice(0, 10); }
@@ -124,10 +125,14 @@ export async function onRequestGet({ request, env }) {
   const aparelhos = await linhas(env.DB,
     "SELECT substr(nome, 10) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'aparelho:%' GROUP BY 1 ORDER BY n DESC", filtro);
 
+  const naoachadas = await linhas(env.DB,
+    "SELECT substr(nome, 11) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'naoachada:%' GROUP BY 1 ORDER BY n DESC LIMIT 30", filtro);
+  const saidas = await linhas(env.DB,
+    "SELECT substr(nome, 7) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'saida:%' GROUP BY 1 ORDER BY n DESC LIMIT 30", filtro);
   const locais = await linhas(env.DB,
     "SELECT substr(nome, 7) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'local:%' GROUP BY 1 ORDER BY n DESC", filtro);
 
-  return new Response(JSON.stringify({ dias, unidade, desde, hoje, comparacao, totais, serie, paginas, origens, aparelhos, locais, resumo: await resumo(env.DB) }), {
+  return new Response(JSON.stringify({ dias, unidade, desde, hoje, comparacao, totais, serie, paginas, origens, aparelhos, locais, naoachadas, saidas, resumo: await resumo(env.DB) }), {
     // renova a marca "adm": quem abre as estatísticas não entra na conta das próprias visitas
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": cookieDoAdmin(true, 15552000) },
   });

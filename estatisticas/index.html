@@ -212,6 +212,16 @@
     return s;
   }
 
+  // canal no YouTube: o histórico diário (canal-historico.json) vira o ganho de cada dia ou mês do período
+  function ganhosDoCanal(historico, pontos, campo) {
+    var valores = pontos.map(function () { return 0; });
+    for (var i = 1; i < historico.length; i++) {
+      var ponto = historico[i].dia.slice(0, pontos[0].length), k = pontos.indexOf(ponto);
+      if (k >= 0) valores[k] += historico[i][campo] - historico[i - 1][campo];
+    }
+    return valores;
+  }
+
   function montar(d) {
     var pontos = listaDePontos(d.desde, d.hoje, d.unidade), r = d.resumo || {};
     var nomeDoPeriodo = d.dias ? (d.dias === 365 ? "12 meses" : d.dias + " dias") : null;
@@ -228,10 +238,13 @@
       return comparar(c.atual, c.anterior, nomeDoPeriodo);
     }
     var visitas = porPonto("visitas"), vistas = porPonto("paginas");
+    var canal = d.canal || [], atual = canal[canal.length - 1] || {};
+    var novosInscritos = ganhosDoCanal(canal, pontos, "inscritos"), novasVisualizacoes = ganhosDoCanal(canal, pontos, "visualizacoes");
 
     // 1) o resumo em números (os dois primeiros com a comparação ao período anterior)
     var numeros = el("div", "numeros");
     [["Visitas", somar(visitas), "visitas"], ["Páginas vistas", somar(vistas), "paginas"],
+     ["Inscritos no canal", atual.inscritos, null, novosInscritos], ["Visualizações do canal", atual.visualizacoes, null, novasVisualizacoes],
      ["Rotas criadas no Planejar pedal", r.rotas_criadas], ["Downloads de mapa (desde o início)", r.downloads],
      ["Inscritos no aviso de vídeo", r.inscritos_avisos], ["Contas Google", r.contas], ["Coleções de Minhas rotas", r.rotas_guardadas],
      ["Links curtos criados", r.links_curtos], ["Erros do servidor (7 dias)", r.erros_7_dias]].forEach(function (item) {
@@ -240,6 +253,7 @@
       c.appendChild(el("div", "numero", numero(item[1])));
       var texto = item[2] && comparacaoDe(item[2]);
       if (texto) c.appendChild(el("p", "compara", texto));
+      if (item[3]) { var ganho = somar(item[3]); c.appendChild(el("p", "compara", (ganho >= 0 ? "+" : "") + numero(ganho) + " " + d.textoPeriodo)); }
       numeros.appendChild(c);
     });
     conteudo.appendChild(numeros);
@@ -252,6 +266,8 @@
     conteudo.appendChild(cartaoGrafico("Downloads de mapa", d, pontos, porPonto("downloads"), comparacaoDe("downloads")));
     conteudo.appendChild(cartaoGrafico("Botões do Planejar pedal", d, pontos, porPonto("planejar"), comparacaoDe("planejar")));
     conteudo.appendChild(cartaoGrafico("Compartilhar pedal", d, pontos, porPonto("compartilhar"), comparacaoDe("compartilhar")));
+    conteudo.appendChild(cartaoGrafico("Novos inscritos no canal", d, pontos, novosInscritos, null));
+    conteudo.appendChild(cartaoGrafico("Novas visualizações do canal", d, pontos, novasVisualizacoes, null));
 
     // 3) de onde vêm, em que aparelho e de que estado ou país (contados na primeira página de cada visita, desde 14/12/2026)
     var duas = el("div", "duas"); conteudo.appendChild(duas);
@@ -288,7 +304,14 @@
       lista.appendChild(linha);
     });
 
-    // 5) cliques, downloads, relatos e erros
+    // 5) links para fora mais clicados e endereços que não existem (desde 15/12/2026)
+    var outras = el("div", "duas"); conteudo.appendChild(outras);
+    secao("Links para fora mais clicados", "Destino de cada clique (no YouTube, o código do vídeo), " + d.textoPeriodo + ". Contados desde 15/12/2026.", outras)
+      .appendChild(faixas(d.saidas || [], function (n) { return n; }));
+    secao("Endereços não encontrados", "Páginas que não existem e foram abertas (link quebrado ou endereço antigo), " + d.textoPeriodo + ". Contados desde 15/12/2026.", outras)
+      .appendChild(faixas(d.naoachadas || [], function (n) { return n; }));
+
+    // 6) cliques, downloads, relatos e erros
     secao("Cliques", "Cada botão contado, no período e no total (desde 12/10/2026, com o histórico do GoatCounter).")
       .appendChild(tabela([["Evento", "nome"], ["Período", "periodo", true], ["Total", "total", true]], d.totais));
     secao("Downloads por arquivo de mapa", "Desde o início, contados no servidor.")
@@ -307,9 +330,12 @@
   function carregar(periodo) {
     botoes.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.dias === periodo ? "true" : "false"); });
     conteudo.innerHTML = '<p id="carregando" class="suave">Carregando…</p>';
+    var canal = fetch("/canal-historico.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
     fetch("/api/evento?dias=" + periodo, { cache: "no-store" }).then(function (r) {
       if (r.status === 401) throw "restrito";
       return r.json();
+    }).then(function (d) {
+      return canal.then(function (historico) { d.canal = historico; return d; });
     }).then(function (d) {
       conteudo.innerHTML = "";
       montar(d);
