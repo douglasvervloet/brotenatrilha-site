@@ -92,6 +92,15 @@ async function resumo(db) {
   };
 }
 
+// as quedas do site no período (gravadas pela agenda, que confere as páginas principais a cada meia hora)
+// e quanto tempo ele ficou fora; a conferência começou em 15/12/2026, então o período conta dali para cá
+async function quedas(db, inicio, agora) {
+  inicio = Math.max(inicio, Date.parse("2026-12-15T01:00:00Z"));
+  const lista = await linhas(db, "SELECT inicio, fim, problema FROM quedas WHERE fim IS NULL OR fim > ? ORDER BY inicio DESC LIMIT 50", inicio);
+  const fora = lista.reduce((soma, q) => soma + Math.max(0, (q.fim || agora) - Math.max(q.inicio, inicio)), 0);
+  return { lista, fora_ms: fora, vigiado_ms: Math.max(0, agora - inicio) };
+}
+
 export async function onRequestGet({ request, env }) {
   const conta = await contaDaSessao(env, request).catch(() => null);
   if (!conta || !podeVerEstatisticas(env, conta.email))
@@ -132,7 +141,8 @@ export async function onRequestGet({ request, env }) {
   const locais = await linhas(env.DB,
     "SELECT substr(nome, 7) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'local:%' GROUP BY 1 ORDER BY n DESC", filtro);
 
-  return new Response(JSON.stringify({ dias, unidade, desde, hoje, comparacao, totais, serie, paginas, origens, aparelhos, locais, naoachadas, saidas, resumo: await resumo(env.DB) }), {
+  return new Response(JSON.stringify({ dias, unidade, desde, hoje, comparacao, totais, serie, paginas, origens, aparelhos, locais, naoachadas, saidas,
+    quedas: await quedas(env.DB, Date.parse(desde + "T00:00:00Z"), agora), resumo: await resumo(env.DB) }), {
     // renova a marca "adm": quem abre as estatísticas não entra na conta das próprias visitas
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": cookieDoAdmin(true, 15552000) },
   });

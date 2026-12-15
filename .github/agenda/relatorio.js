@@ -2,7 +2,8 @@
 //   aviso de erro: e-mail na meia hora seguinte a cada erro novo das funções do site (tabela "erros");
 //   resumo semanal: e-mail toda segunda, 9h em Brasília, com os números da semana que passou;
 //   limpeza: todo dia 1º, as contagens diárias com mais de 2 anos viram uma linha por mês (o total não muda);
-//   site fora do ar: abre as páginas principais e avisa quando param de responder (e quando voltam).
+//   site fora do ar: abre as páginas principais e avisa quando param de responder (e quando voltam);
+//     cada queda fica na tabela "quedas" (início e fim), mostrada na página de estatísticas.
 
 const PARA = "brotenatrilha@gmail.com";                  // o único destino liberado no Cloudflare (ver wrangler.toml)
 const DE = { email: "avisos@brotenatrilha.com.br", name: "Site Brote na Trilha" };
@@ -75,8 +76,16 @@ export async function vigiarSite(env) {
   const estava = (await env.DB.prepare("SELECT valor FROM agenda_estado WHERE nome = 'site_fora'").first("valor")) || 0;
   const esta = problemas.length ? 1 : 0;
   if (esta === estava) return;
-  if (esta) await enviar(env, "Site fora do ar", problemas.join("\n") + "\n\nAvisarei de novo quando voltar.");
-  else await enviar(env, "Site de volta ao ar", "As páginas principais voltaram a responder.");
+  // a queda começou entre a conferência anterior e esta (ela é a cada meia hora): conta a partir desta
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS quedas (inicio INTEGER PRIMARY KEY, fim INTEGER, problema TEXT)").run();
+  const agora = Date.now();
+  if (esta) {
+    await env.DB.prepare("INSERT INTO quedas (inicio, problema) VALUES (?, ?)").bind(agora, problemas.join("; ").slice(0, 300)).run();
+    await enviar(env, "Site fora do ar", problemas.join("\n") + "\n\nAvisarei de novo quando voltar.");
+  } else {
+    await env.DB.prepare("UPDATE quedas SET fim = ? WHERE fim IS NULL").bind(agora).run();
+    await enviar(env, "Site de volta ao ar", "As páginas principais voltaram a responder.");
+  }
   await env.DB.prepare("INSERT INTO agenda_estado (nome, valor) VALUES ('site_fora', ?) ON CONFLICT(nome) DO UPDATE SET valor = excluded.valor").bind(esta).run();
 }
 
@@ -110,6 +119,7 @@ export async function resumoSemanal(data, env) {
   }
   let erros = 0;
   try { erros = await db.prepare("SELECT COUNT(*) AS n FROM erros WHERE quando >= ?").bind(inicio).first("n"); } catch { /* sem a tabela */ }
+  const links = await linksQuebrados(db, data);
 
   const texto = [
     `Semana de ${dataCurta(inicio)} a ${dataCurta(diaISO(data.getTime() - DIA))}`,
@@ -133,9 +143,30 @@ export async function resumoSemanal(data, env) {
     "",
     "Endereços não encontrados:", await ranking("naoachada:", 5),
     "",
+    links.texto,
+    "",
     `Todos os números: ${PAGINA}`,
   ].join("\n");
-  await enviar(env, `Site: resumo da semana de ${dataCurta(inicio)}`, texto);
+  const aviso = links.quantos ? ` (${links.quantos} ${links.quantos === 1 ? "link quebrado" : "links quebrados"})` : "";
+  await enviar(env, `Site: resumo da semana de ${dataCurta(inicio)}${aviso}`, texto);
+}
+
+// a lista da procura de links quebrados (Manutenção semanal, segunda 6h UTC: ferramentas/links_quebrados.py)
+async function linksQuebrados(db, data) {
+  let quando = null, lista = [];
+  try {
+    quando = await db.prepare("SELECT valor FROM agenda_estado WHERE nome = 'links_verificados'").first("valor");
+    lista = (await db.prepare("SELECT endereco, problema, paginas FROM links_quebrados ORDER BY endereco LIMIT 30").all()).results;
+  } catch { /* a procura ainda não rodou */ }
+  if (!quando || data.getTime() - quando > 2 * DIA) return { quantos: 0, texto: "Links quebrados: a procura desta semana não rodou." };
+  if (!lista.length) return { quantos: 0, texto: "Links quebrados: nenhum." };
+  return {
+    quantos: lista.length,
+    texto: "Links quebrados:\n" + lista.map((l) => {
+      const onde = l.paginas.split(" ");
+      return `  ${l.endereco} (${l.problema})\n    ${onde.length > 1 ? "nas páginas" : "na página"} ${onde.slice(0, 3).join(", ")}${onde.length > 3 ? "…" : ""}`;
+    }).join("\n"),
+  };
 }
 
 // ---------- limpeza ----------

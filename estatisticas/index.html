@@ -222,6 +222,15 @@
     return valores;
   }
 
+  // 7500000 → "2 h 5 min"
+  function duracao(ms) {
+    var min = Math.round(ms / 60000), h = Math.floor(min / 60);
+    return h ? h + " h" + (min % 60 ? " " + (min % 60) + " min" : "") : min + " min";
+  }
+  function dataHora(ms) {
+    return new Date(ms).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
+  }
+
   function montar(d) {
     var pontos = listaDePontos(d.desde, d.hoje, d.unidade), r = d.resumo || {};
     var nomeDoPeriodo = d.dias ? (d.dias === 365 ? "12 meses" : d.dias + " dias") : null;
@@ -256,6 +265,16 @@
       if (item[3]) { var ganho = somar(item[3]); c.appendChild(el("p", "compara", (ganho >= 0 ? "+" : "") + numero(ganho) + " " + d.textoPeriodo)); }
       numeros.appendChild(c);
     });
+    // tempo no ar: a agenda confere as páginas principais a cada meia hora (desde 15/12/2026)
+    var q = d.quedas || { lista: [], fora_ms: 0, vigiado_ms: 0 };
+    if (q.vigiado_ms) {
+      var noAr = Math.floor((1 - q.fora_ms / q.vigiado_ms) * 10000) / 100;    // para baixo: 99,996% não vira 100%
+      var c = el("div", "cartao");
+      c.appendChild(el("p", "suave", "Tempo no ar"));
+      c.appendChild(el("div", "numero", noAr.toLocaleString("pt-BR") + "%"));
+      c.appendChild(el("p", "compara", q.lista.length ? q.lista.length + (q.lista.length === 1 ? " queda" : " quedas") + ", " + duracao(q.fora_ms) + " fora " + d.textoPeriodo : "Nenhuma queda " + d.textoPeriodo));
+      numeros.appendChild(c);
+    }
     conteudo.appendChild(numeros);
 
     // 2) os gráficos por dia (ou por mês)
@@ -323,6 +342,11 @@
     });
     secao("Últimos erros do servidor", "Os 5 mais recentes (horário UTC).")
       .appendChild(tabela([["Quando", "quando"], ["Onde", "onde"], ["Mensagem", "mensagem"]], erros));
+    var listaQuedas = q.lista.map(function (x) {
+      return { inicio: dataHora(x.inicio), duracao: x.fim ? duracao(x.fim - x.inicio) : "fora do ar agora", problema: x.problema || "" };
+    });
+    secao("Quedas do site", "Vezes em que as páginas principais pararam de responder " + d.textoPeriodo + " (horário de Brasília). Conferidas a cada meia hora desde 15/12/2026, então o início e a duração são aproximados.")
+      .appendChild(tabela([["Início", "inicio"], ["Duração", "duracao"], ["Problema", "problema"]], listaQuedas));
   }
 
   // carrega o período escolhido (fica no endereço: /estatisticas/#90)
