@@ -245,7 +245,9 @@
     conteudo.appendChild(numeros);
 
     // 2) os gráficos por dia (ou por mês)
-    conteudo.appendChild(cartaoGrafico("Visitas", d, pontos, visitas, comparacaoDe("visitas")));
+    var cartaoVisitas = cartaoGrafico("Visitas", d, pontos, visitas, comparacaoDe("visitas"));
+    cartaoVisitas.insertBefore(el("p", "compara", "Contadas desde 14/12/2026: cada visita é a primeira página aberta por quem chega de fora do site."), cartaoVisitas.children[2] || null);
+    conteudo.appendChild(cartaoVisitas);
     conteudo.appendChild(cartaoGrafico("Páginas vistas", d, pontos, vistas, comparacaoDe("paginas")));
     conteudo.appendChild(cartaoGrafico("Downloads de mapa", d, pontos, porPonto("downloads"), comparacaoDe("downloads")));
     conteudo.appendChild(cartaoGrafico("Botões do Planejar pedal", d, pontos, porPonto("planejar"), comparacaoDe("planejar")));

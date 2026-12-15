@@ -13,6 +13,8 @@ const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.p
 // e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas), com "origem:google.com" e "aparelho:celular"
 const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60}|pagina:\/[a-z0-9/_.-]{0,150}|origem:[a-z0-9.-]{1,80}|aparelho:(celular|tablet|pc))$/;
 
+const LOCAL = /^local:[A-Z]{2}(-[A-Z0-9]{1,3})?$/;      // país e estado: só o servidor grava (e a correção, em importar)
+
 async function criarTabela(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS eventos (nome TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (nome, dia))").run();
 }
@@ -45,7 +47,7 @@ async function importar(request, env, descontar) {
   if (!conta || !podeVerEstatisticas(env, conta.email)) return new Response(null, { status: 401 });
   let lista;
   try { lista = await request.json(); } catch { return new Response(null, { status: 400 }); }
-  const validas = (Array.isArray(lista) ? lista : []).filter((l) => Array.isArray(l) && NOME_VALIDO.test(l[0]) &&
+  const validas = (Array.isArray(lista) ? lista : []).filter((l) => Array.isArray(l) && (NOME_VALIDO.test(l[0]) || LOCAL.test(l[0])) &&
     /^\d{4}-\d{2}-\d{2}$/.test(l[1]) && Number.isInteger(l[2]) && l[2] > 0);
   await criarTabela(env.DB);
   const gravar = descontar
