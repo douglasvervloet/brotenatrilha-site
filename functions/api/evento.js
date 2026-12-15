@@ -1,14 +1,17 @@
 // Contador de eventos do site (/api/evento), no lugar do GoatCounter: downloads de mapa, botões do Planejar pedal e
 // "Compartilhar" dos pedais. POST com o nome do evento no corpo (texto puro, via navigator.sendBeacon) soma 1 no dia.
-// Vai só o nome do evento: nada de rota, texto digitado, lugar ou quem clicou. GET (só para as contas liberadas) devolve os totais (30 dias e geral) e a soma de cada dia por grupo.
+// Vai só o nome do evento: nada de rota, texto digitado, lugar ou quem clicou. Na primeira página de cada visita o rodapé manda,
+// no mesmo pedido (uma linha cada), o nome do site de onde a pessoa veio e o tipo de aparelho (celular, tablet ou pc).
+// GET (só para as contas liberadas) devolve os números do período pedido (?dias=7, 30, 90, 365 ou tudo) e do período anterior.
 
 import { passouDoLimite } from "./contagem.js";
 import { contaDaSessao, podeVerEstatisticas, cookieDoAdmin } from "./conta.js";      // quem pode ver os números: ver podeVerEstatisticas
 
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // nomes aceitos: os que o site manda hoje (ex.: "download-BR0000.img", "uso/planejar-pedal/exemplo", "uso/pedal/compartilhar")
-// e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas)
-const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60}|pagina:\/[a-z0-9/_.-]{0,150})$/;
+// (o "local:BR-ES" não vem do navegador: o servidor acrescenta, ver onRequestPost)
+// e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas), com "origem:google.com" e "aparelho:celular"
+const NOME_VALIDO = /^(download-[A-Za-z0-9._-]{1,60}|uso\/[a-z0-9/-]{1,60}|pagina:\/[a-z0-9/_.-]{0,150}|origem:[a-z0-9.-]{1,80}|aparelho:(celular|tablet|pc))$/;
 
 async function criarTabela(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS eventos (nome TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (nome, dia))").run();
@@ -20,12 +23,17 @@ export async function onRequestPost({ request, env }) {
   if (params.has("importar")) return importar(request, env, false);
   if (params.has("descontar")) return importar(request, env, true);
   if (await passouDoLimite(env, request, "evento", 30)) return new Response(null, { status: 429 });
-  const nome = (await request.text()).trim();
-  if (!NOME_VALIDO.test(nome)) return new Response(null, { status: 400 });
+  // até 3 nomes, um por linha (página, origem e aparelho); os que não valem são ignorados
+  const nomes = (await request.text()).split("\n").map((l) => l.trim()).filter((l) => NOME_VALIDO.test(l)).slice(0, 3);
+  if (!nomes.length) return new Response(null, { status: 400 });
+  // primeira página da visita: soma também o país e o estado, que o próprio Cloudflare informa (ex.: "local:BR-ES"; o IP não é guardado)
+  const cf = request.cf || {};
+  const local = /^[A-Z]{2}$/.test(cf.country || "") ? "local:" + cf.country + (/^[A-Z0-9]{1,3}$/.test(cf.regionCode || "") ? "-" + cf.regionCode : "") : "";
+  if (local && nomes.some((n) => n.startsWith("origem:"))) nomes.push(local);
   const dia = new Date().toISOString().slice(0, 10);
   await criarTabela(env.DB);
-  await env.DB.prepare("INSERT INTO eventos (nome, dia, n) VALUES (?, ?, 1) ON CONFLICT(nome, dia) DO UPDATE SET n = n + 1")
-    .bind(nome, dia).run();
+  const somar = env.DB.prepare("INSERT INTO eventos (nome, dia, n) VALUES (?, ?, 1) ON CONFLICT(nome, dia) DO UPDATE SET n = n + 1");
+  await env.DB.batch(nomes.map((nome) => somar.bind(nome, dia)));
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -49,8 +57,12 @@ async function importar(request, env, descontar) {
   return new Response(JSON.stringify({ [descontar ? "descontadas" : "importadas"]: validas.length }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
-// grupo de cada evento, para o gráfico da página /estatisticas/
-const GRUPO = "CASE WHEN nome LIKE 'pagina:%' THEN 'paginas' WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
+// grupo de cada evento, para os gráficos da página /estatisticas/ ("visitas" = primeiras páginas, as que trazem a origem)
+const GRUPO = "CASE WHEN nome LIKE 'pagina:%' THEN 'paginas' WHEN nome LIKE 'origem:%' THEN 'visitas' WHEN nome LIKE 'aparelho:%' THEN 'aparelhos'" +
+  " WHEN nome LIKE 'local:%' THEN 'locais' WHEN nome LIKE 'download-%' THEN 'downloads' WHEN nome = 'uso/pedal/compartilhar' THEN 'compartilhar' ELSE 'planejar' END";
+const PERIODOS = [7, 30, 90, 365];            // em dias; "tudo" é 0
+const DIA = 86400000;
+function diaISO(ms) { return new Date(ms).toISOString().slice(0, 10); }
 
 // um número do banco, ou null se a tabela ainda não existe (ela só nasce no primeiro uso do recurso)
 async function umNumero(db, sql, ...valores) {
@@ -82,15 +94,38 @@ export async function onRequestGet({ request, env }) {
   if (!conta || !podeVerEstatisticas(env, conta.email))
     return new Response(JSON.stringify({ erro: "restrito" }), { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   await criarTabela(env.DB);
-  const desde = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);   // hoje e os 29 dias antes
+  const pedido = new URL(request.url).searchParams.get("dias");
+  const dias = pedido === "tudo" ? 0 : (PERIODOS.includes(Number(pedido)) ? Number(pedido) : 30);
+  const agora = Date.now(), hoje = diaISO(agora);
+  // início do período: hoje e os dias antes; em "tudo", o primeiro dia guardado (as linhas antigas viram "AAAA-MM", ver a limpeza na agenda)
+  const primeiro = (await umNumero(env.DB, "SELECT MIN(dia) AS n FROM eventos")) || hoje;
+  const desde = dias ? diaISO(agora - (dias - 1) * DIA) : (primeiro.length === 7 ? primeiro + "-01" : primeiro);
+  const filtro = dias ? desde : "";                       // "" pega também as linhas mensais
+  const unidade = dias && dias <= 90 ? "dia" : "mes";     // períodos longos: um ponto por mês
+  const chave = unidade === "dia" ? "dia" : "substr(dia, 1, 7)";
+
+  // comparação com o período anterior, do mesmo tamanho (em "tudo" não há anterior)
+  const anterior = dias ? diaISO(agora - (2 * dias - 1) * DIA) : null;
+  const comparacao = dias ? await linhas(env.DB,
+    `SELECT ${GRUPO} AS grupo, SUM(CASE WHEN dia >= ? THEN n ELSE 0 END) AS atual, SUM(CASE WHEN dia < ? THEN n ELSE 0 END) AS anterior
+     FROM eventos WHERE dia >= ? GROUP BY grupo`, desde, desde, anterior) : [];
+
   const totais = await linhas(env.DB,
-    "SELECT nome, SUM(CASE WHEN dia >= ? THEN n ELSE 0 END) AS ultimos_30_dias, SUM(n) AS total FROM eventos WHERE nome NOT LIKE 'pagina:%' GROUP BY nome ORDER BY total DESC", desde);
-  const dias = await linhas(env.DB,
-    `SELECT dia, ${GRUPO} AS grupo, SUM(n) AS n FROM eventos WHERE dia >= ? GROUP BY dia, grupo ORDER BY dia`, desde);
-  // cada página aberta, dia a dia (a página monta a lista das mais vistas com um gráfico pequeno para cada)
+    "SELECT nome, SUM(CASE WHEN dia >= ? THEN n ELSE 0 END) AS periodo, SUM(n) AS total FROM eventos WHERE nome LIKE 'uso/%' OR nome LIKE 'download-%' GROUP BY nome ORDER BY total DESC", filtro);
+  const serie = await linhas(env.DB,
+    `SELECT ${chave} AS dia, ${GRUPO} AS grupo, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome NOT LIKE 'aparelho:%' AND nome NOT LIKE 'local:%' GROUP BY 1, 2 ORDER BY 1`, filtro);
+  // cada página aberta, dia a dia (ou mês a mês): a página monta a lista das mais vistas com um gráfico pequeno para cada
   const paginas = await linhas(env.DB,
-    "SELECT substr(nome, 8) AS pagina, dia, n FROM eventos WHERE dia >= ? AND nome LIKE 'pagina:%'", desde);
-  return new Response(JSON.stringify({ desde, totais, dias, paginas, resumo: await resumo(env.DB) }), {
+    `SELECT substr(nome, 8) AS pagina, ${chave} AS dia, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'pagina:%' GROUP BY 1, 2`, filtro);
+  const origens = await linhas(env.DB,
+    "SELECT substr(nome, 8) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'origem:%' GROUP BY 1 ORDER BY n DESC LIMIT 20", filtro);
+  const aparelhos = await linhas(env.DB,
+    "SELECT substr(nome, 10) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'aparelho:%' GROUP BY 1 ORDER BY n DESC", filtro);
+
+  const locais = await linhas(env.DB,
+    "SELECT substr(nome, 7) AS nome, SUM(n) AS n FROM eventos WHERE dia >= ? AND nome LIKE 'local:%' GROUP BY 1 ORDER BY n DESC", filtro);
+
+  return new Response(JSON.stringify({ dias, unidade, desde, hoje, comparacao, totais, serie, paginas, origens, aparelhos, locais, resumo: await resumo(env.DB) }), {
     // renova a marca "adm": quem abre as estatísticas não entra na conta das próprias visitas
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": cookieDoAdmin(true, 15552000) },
   });

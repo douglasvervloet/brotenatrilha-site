@@ -2,9 +2,11 @@
 // O Cloudflare chama scheduled() a cada meia hora (wrangler.toml) e aqui se vê quais robôs são daquele horário.
 // Segredo: GH_PAT_ROBOS (chave do GitHub só deste repositório, permissão "Actions: Read and write").
 // A agenda do GitHub (cron de cada workflow) continua como reserva.
-// Também manda por e-mail as respostas do formulário dos mapas (avisos.js).
+// Também manda por e-mail as respostas do formulário dos mapas (avisos.js) e cuida do contador do site (relatorio.js):
+// aviso de erro, resumo semanal e limpeza.
 
 import { avisarRelatos } from "./avisos.js";
+import { avisarErros, resumoSemanal, limparContador } from "./relatorio.js";
 
 const REPOSITORIO = "douglasvervloet/brotenatrilha-site";
 const SEGUNDA = 1;
@@ -50,7 +52,8 @@ export default {
   async scheduled(evento, env) {
     const data = new Date(evento.scheduledTime);
     const partidas = robosDoHorario(data).map((r) => darPartida(r, env.GH_PAT_ROBOS));
-    const resultados = await Promise.allSettled([...partidas, avisarRelatos(data, env)]);
+    const resultados = await Promise.allSettled([...partidas, avisarRelatos(data, env),
+      avisarErros(env), resumoSemanal(data, env), limparContador(data, env)]);
     const erros = resultados.filter((r) => r.status === "rejected").map((r) => r.reason.message);
     if (erros.length) throw new Error(erros.join("; "));   // a execução aparece com erro no painel do Cloudflare
   },

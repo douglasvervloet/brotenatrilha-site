@@ -243,9 +243,14 @@ def rodape():
             f'<span>© <span id="ano">{ANO}</span> Brote na Trilha</span><nav aria-label="Rodapé">{links}'
             # "Estatísticas" só aparece para as contas liberadas (a marca adm=1 vem do login; os números são conferidos no servidor).
             # Cada página aberta conta 1 no contador do próprio site (/api/evento, só o endereço da página); as visitas do dono não contam.
+            # Na primeira página da visita (veio de fora do site) vão também o nome do site de origem e o tipo de aparelho.
             '<a href="/estatisticas/" id="ns-estatisticas" hidden>Estatísticas</a></nav>'
             '<script>if (/(?:^|; )adm=1/.test(document.cookie)) document.getElementById("ns-estatisticas").hidden = false;'
-            ' else try { navigator.sendBeacon("/api/evento", "pagina:" + location.pathname.toLowerCase()); } catch (e) {}</script>'
+            ' else try { var nsR = ""; try { nsR = new URL(document.referrer).hostname; } catch (e) {}'
+            ' var nsC = "pagina:" + location.pathname.toLowerCase();'
+            ' if (!/brotenatrilha/.test(nsR)) nsC += "\\norigem:" + (nsR.replace(/^(www|m|l|lm|mobile)\\./, "") || "direto")'
+            ' + "\\naparelho:" + (matchMedia("(pointer: coarse)").matches ? (Math.min(screen.width, screen.height) < 600 ? "celular" : "tablet") : "pc");'
+            ' navigator.sendBeacon("/api/evento", nsC); } catch (e) {}</script>'
             '<a class="ns-strava" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/strava_powered_by.png" width="197" height="20" '
             'alt="Powered by Strava" loading="lazy" decoding="async"></a></div></footer><!--/ns:rodape-->')
 
