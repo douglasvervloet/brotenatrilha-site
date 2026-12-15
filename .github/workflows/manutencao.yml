@@ -1,7 +1,6 @@
 # Manutenção semanal do banco do site (D1 "brotenatrilha"), toda segunda às 3h de Brasília:
 # cópia do banco inteiro, comprimida, no bucket R2 PRIVADO "brotenatrilha-backup" (d1/AAAA-MM-DD.sql.gz; ficam 8 semanas).
 #    O bucket "brotenatrilha-dados" não serve: ele é público (dados.brotenatrilha.com.br) e o banco tem os e-mails das contas.
-# links quebrados: procura nas páginas (ferramentas/links_quebrados.py) e grava a lista no D1; ela vai no resumo semanal por e-mail (12h UTC).
 # Os erros das funções são avisados por e-mail pela agenda (.github/agenda/relatorio.js), na meia hora seguinte a cada um.
 # Nada do banco aparece no registro do workflow.
 name: Manutenção semanal
@@ -39,18 +38,3 @@ jobs:
           npx --yes wrangler@4 r2 object put "brotenatrilha-backup/d1/$hoje.sql.gz" --file "$RUNNER_TEMP/d1.sql.gz" --remote > /dev/null
           npx --yes wrangler@4 r2 object delete "brotenatrilha-backup/d1/$velha.sql.gz" --remote > /dev/null 2>&1 || true   # a de 8 semanas atrás
           echo "cópia d1/$hoje.sql.gz guardada: $(stat -c%s "$RUNNER_TEMP/d1.sql.gz") bytes"
-
-  links:
-    needs: conferir
-    if: needs.conferir.outputs.rodar == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Procurar links quebrados
-        run: python3 ferramentas/links_quebrados.py "$RUNNER_TEMP/links.sql"
-      - name: Gravar a lista no D1 (lida pelo resumo semanal)
-        run: npx --yes wrangler@4 d1 execute brotenatrilha --remote --file "$RUNNER_TEMP/links.sql" > /dev/null

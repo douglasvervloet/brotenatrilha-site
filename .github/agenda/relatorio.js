@@ -119,7 +119,6 @@ export async function resumoSemanal(data, env) {
   }
   let erros = 0;
   try { erros = await db.prepare("SELECT COUNT(*) AS n FROM erros WHERE quando >= ?").bind(inicio).first("n"); } catch { /* sem a tabela */ }
-  const links = await linksQuebrados(db, data);
 
   const texto = [
     `Semana de ${dataCurta(inicio)} a ${dataCurta(diaISO(data.getTime() - DIA))}`,
@@ -143,30 +142,9 @@ export async function resumoSemanal(data, env) {
     "",
     "Endereços não encontrados:", await ranking("naoachada:", 5),
     "",
-    links.texto,
-    "",
     `Todos os números: ${PAGINA}`,
   ].join("\n");
-  const aviso = links.quantos ? ` (${links.quantos} ${links.quantos === 1 ? "link quebrado" : "links quebrados"})` : "";
-  await enviar(env, `Site: resumo da semana de ${dataCurta(inicio)}${aviso}`, texto);
-}
-
-// a lista da procura de links quebrados (Manutenção semanal, segunda 6h UTC: ferramentas/links_quebrados.py)
-async function linksQuebrados(db, data) {
-  let quando = null, lista = [];
-  try {
-    quando = await db.prepare("SELECT valor FROM agenda_estado WHERE nome = 'links_verificados'").first("valor");
-    lista = (await db.prepare("SELECT endereco, problema, paginas FROM links_quebrados ORDER BY endereco LIMIT 30").all()).results;
-  } catch { /* a procura ainda não rodou */ }
-  if (!quando || data.getTime() - quando > 2 * DIA) return { quantos: 0, texto: "Links quebrados: a procura desta semana não rodou." };
-  if (!lista.length) return { quantos: 0, texto: "Links quebrados: nenhum." };
-  return {
-    quantos: lista.length,
-    texto: "Links quebrados:\n" + lista.map((l) => {
-      const onde = l.paginas.split(" ");
-      return `  ${l.endereco} (${l.problema})\n    ${onde.length > 1 ? "nas páginas" : "na página"} ${onde.slice(0, 3).join(", ")}${onde.length > 3 ? "…" : ""}`;
-    }).join("\n"),
-  };
+  await enviar(env, `Site: resumo da semana de ${dataCurta(inicio)}`, texto);
 }
 
 // ---------- limpeza ----------
