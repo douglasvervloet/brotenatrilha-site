@@ -265,7 +265,7 @@
       if (item[3]) { var ganho = somar(item[3]); c.appendChild(el("p", "compara", (ganho >= 0 ? "+" : "") + numero(ganho) + " " + d.textoPeriodo)); }
       numeros.appendChild(c);
     });
-    // tempo no ar: a agenda confere as páginas principais a cada meia hora (desde 15/12/2026)
+    // tempo no ar: a agenda confere as páginas principais, os dados e as funções a cada meia hora (desde 15/12/2026)
     var q = d.quedas || { lista: [], fora_ms: 0, vigiado_ms: 0 };
     if (q.vigiado_ms) {
       var noAr = Math.floor((1 - q.fora_ms / q.vigiado_ms) * 10000) / 100;    // para baixo: 99,996% não vira 100%
@@ -345,7 +345,7 @@
     var listaQuedas = q.lista.map(function (x) {
       return { inicio: dataHora(x.inicio), duracao: x.fim ? duracao(x.fim - x.inicio) : "fora do ar agora", problema: x.problema || "" };
     });
-    secao("Quedas do site", "Vezes em que as páginas principais pararam de responder " + d.textoPeriodo + " (horário de Brasília). Conferidas a cada meia hora desde 15/12/2026, então o início e a duração são aproximados.")
+    secao("Quedas do site", "Vezes em que as páginas principais, os dados do Planejar pedal ou as funções do site pararam de responder " + d.textoPeriodo + " (horário de Brasília). Conferidas a cada meia hora desde 15/12/2026, então o início e a duração são aproximados.")
       .appendChild(tabela([["Início", "inicio"], ["Duração", "duracao"], ["Problema", "problema"]], listaQuedas));
   }
 

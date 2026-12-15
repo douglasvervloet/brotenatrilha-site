@@ -2,7 +2,8 @@
 //   aviso de erro: e-mail na meia hora seguinte a cada erro novo das funções do site (tabela "erros");
 //   resumo semanal: e-mail toda segunda, 9h em Brasília, com os números da semana que passou;
 //   limpeza: todo dia 1º, as contagens diárias com mais de 2 anos viram uma linha por mês (o total não muda);
-//   site fora do ar: abre as páginas principais e avisa quando param de responder (e quando voltam);
+//   site fora do ar: abre as páginas principais, um arquivo de dados do Planejar pedal e uma função do site
+//     e avisa quando param de responder (e quando voltam);
 //     cada queda fica na tabela "quedas" (início e fim), mostrada na página de estatísticas.
 
 const PARA = "brotenatrilha@gmail.com";                  // o único destino liberado no Cloudflare (ver wrangler.toml)
@@ -49,28 +50,40 @@ export async function avisarErros(env) {
 
 // ---------- site fora do ar ----------
 
-const PAGINAS_VIGIADAS = ["https://brotenatrilha.com.br/", "https://brotenatrilha.com.br/planejar-pedal/", "https://brotenatrilha.com.br/mapas/"];
+// as páginas abrem mesmo com os dados (R2) ou as funções (servidor e banco D1) fora: por isso os dois também são conferidos,
+// e as respostas deles precisam ser JSON de verdade (não uma página de erro)
+const VIGIADOS = [
+  { endereco: "https://brotenatrilha.com.br/" },
+  { endereco: "https://brotenatrilha.com.br/planejar-pedal/" },
+  { endereco: "https://brotenatrilha.com.br/mapas/" },
+  { endereco: "https://dados.brotenatrilha.com.br/br/vias/indice.json", json: true },   // dados do Planejar pedal (R2)
+  { endereco: "https://brotenatrilha.com.br/api/relato", json: true },                  // função que lê o banco D1 (só leitura)
+];
 
-// devolve o problema da página, ou "" se ela respondeu bem
-async function problemaDa(endereco) {
+// devolve o problema do endereço, ou "" se ele respondeu bem
+async function problemaDe({ endereco, json }) {
   try {
     const r = await fetch(endereco, { headers: { "User-Agent": "brotenatrilha-agenda (vigia do site)" }, cf: { cacheTtl: 0 } });
-    return r.ok ? "" : `respondeu ${r.status}`;
+    if (!r.ok) return `respondeu ${r.status}`;
+    if (json) {
+      try { await r.json(); } catch { return "respondeu, mas não com JSON (página de erro?)"; }
+    }
+    return "";
   } catch (e) {
     return `não respondeu (${e.message})`;
   }
 }
 
-// a cada meia hora: se alguma página falhar duas vezes seguidas (com 20 s entre as tentativas), avisa uma vez; avisa de novo quando voltar
+// a cada meia hora: se algum endereço falhar duas vezes seguidas (com 20 s entre as tentativas), avisa uma vez; avisa de novo quando voltar
 export async function vigiarSite(env) {
   let problemas = [];
-  for (const endereco of PAGINAS_VIGIADAS) {
-    let problema = await problemaDa(endereco);
+  for (const vigiado of VIGIADOS) {
+    let problema = await problemaDe(vigiado);
     if (problema) {
       await new Promise((ok) => setTimeout(ok, 20000));
-      problema = await problemaDa(endereco);
+      problema = await problemaDe(vigiado);
     }
-    if (problema) problemas.push(`${endereco} ${problema}`);
+    if (problema) problemas.push(`${vigiado.endereco} ${problema}`);
   }
   await criarEstado(env);
   const estava = (await env.DB.prepare("SELECT valor FROM agenda_estado WHERE nome = 'site_fora'").first("valor")) || 0;
@@ -84,7 +97,7 @@ export async function vigiarSite(env) {
     await enviar(env, "Site fora do ar", problemas.join("\n") + "\n\nAvisarei de novo quando voltar.");
   } else {
     await env.DB.prepare("UPDATE quedas SET fim = ? WHERE fim IS NULL").bind(agora).run();
-    await enviar(env, "Site de volta ao ar", "As páginas principais voltaram a responder.");
+    await enviar(env, "Site de volta ao ar", "As páginas principais, os dados do Planejar pedal e as funções do site voltaram a responder.");
   }
   await env.DB.prepare("INSERT INTO agenda_estado (nome, valor) VALUES ('site_fora', ?) ON CONFLICT(nome) DO UPDATE SET valor = excluded.valor").bind(esta).run();
 }
