@@ -31,14 +31,28 @@
   .grafico { margin-top: 14px; }
   .painel { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--linha); }
   .painel.mini { height: 34px; margin-top: 0; }
-  .painel .guia { position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed var(--linha); pointer-events: none; }
-  .painel .max { position: absolute; right: 0; top: -1.4em; font-size: .78rem; color: var(--suave); }
+  .painel .guia { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--linha); pointer-events: none; }
+  .grafico .painel, .grafico .eixo { margin-right: 3.2em; }              /* os valores do eixo ficam à direita, fora das barras */
+  .painel .guia span { position: absolute; left: calc(100% + 6px); top: -.55em; font-size: .75rem; line-height: 1; color: var(--suave); white-space: nowrap; }
+  .painel .semcontagem { position: absolute; left: 0; bottom: 6px; text-align: center; font-size: .75rem; color: var(--suave); pointer-events: none; }
+  .coluna.semdado { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--linha) 5px 6px); }
+  .barra.parcial { opacity: .45; }
+  .painel svg.media { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .painel svg.media polyline { fill: none; stroke: var(--texto); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .78rem; color: var(--suave); margin: 6px 0 0; }
+  .legenda .amostra-media { margin-left: 12px; }
+  .amostra-hoje { width: 10px; height: 10px; border-radius: 2px; background: var(--serie); opacity: .45; }
+  .amostra-media { width: 16px; height: 2px; background: var(--texto); border-radius: 1px; }
   .coluna { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; }
   .barra { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; }
   .mini .barra { border-radius: 2px 2px 0 0; }
   .coluna:hover .barra, .coluna:focus-visible .barra { filter: brightness(1.15); }
   .coluna:focus-visible { box-shadow: inset 0 0 0 2px var(--ambar); border-radius: 4px; }
-  .eixo { display: flex; justify-content: space-between; font-size: .78rem; color: var(--suave); margin-top: 4px; }
+  .eixo { position: relative; height: 1.4em; font-size: .78rem; color: var(--suave); margin-top: 4px; }
+  .eixo span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .eixo span:first-child { transform: translateX(-30%); }
+  .eixo.duaslinhas { height: 2.8em; }
+  .eixo.duaslinhas span, .eixo.duaslinhas span:first-child { transform: translateX(-50%); white-space: pre; text-align: center; line-height: 1.35; }
   #dica { position: fixed; pointer-events: none; background: var(--texto); color: var(--fundo); font-size: .85rem; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 5; }
   /* lista das páginas mais vistas, cada uma com o seu gráfico pequeno */
   .pagina { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) minmax(90px, 40%); gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); }
@@ -64,7 +78,7 @@
   .faixa .pct { color: var(--suave); font-size: .85rem; }
   .faixa .trilho { grid-column: 1 / -1; height: 8px; }
   .faixa .trilho div { height: 100%; background: var(--serie); border-radius: 0 4px 4px 0; min-width: 4px; }
-  .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; align-items: start; }
 </style>
 </head>
 <body>
@@ -118,21 +132,95 @@
     dica.style.top = r.top + "px";
   }
 
-  // barras de um valor por ponto; "mini" é a versão pequena da lista de páginas
-  function barras(pontos, valores, mini) {
-    var maior = Math.max.apply(null, valores), painel = el("div", "painel" + (mini ? " mini" : ""));
-    if (maior > 0 && !mini) { painel.appendChild(el("div", "guia")); painel.appendChild(el("span", "max", numero(maior))); }
+  var DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  // "2026-12-14" → "seg 14/12" (o dia da semana ajuda a ver os fins de semana); mês fica "dez/26"
+  function dataComDia(iso) {
+    return iso.length === 7 ? dataCurta(iso) : DIAS_SEMANA[new Date(iso + "T00:00:00Z").getUTCDay()] + " " + dataCurta(iso);
+  }
+  // topo "redondo" do eixo, com a metade também inteira: 3 → 4, 37 → 40, 141 → 200, 889 → 1.000
+  function topoRedondo(maior) {
+    if (maior <= 10) return Math.max(2, Math.ceil(maior / 2) * 2);
+    var dez = Math.pow(10, Math.floor(Math.log10(maior)));
+    return [1, 2, 3, 4, 5, 6, 8, 10].map(function (f) { return f * dez; }).find(function (v) { return v >= maior; });
+  }
+  // média dos 7 dias até cada ponto (só com 7 dias contados; hoje, incompleto, fica de fora)
+  function mediaDe7(pontos, valores, contado, hoje) {
+    return valores.map(function (v, i) {
+      if (i < 6 || pontos[i] === hoje) return null;
+      for (var k = i - 6; k <= i; k++) if (!contado[k]) return null;
+      return somar(valores.slice(i - 6, i + 1)) / 7;
+    });
+  }
+
+  // barras de um valor por ponto; "mini" é a versão pequena da lista de páginas.
+  // opcoes (só no gráfico grande): inicio = primeiro dia contado (antes dele a área fica riscada, "sem contagem"),
+  // hoje = o dia de hoje (a barra fica mais clara: o dia ainda não acabou), media = linha da média de 7 dias
+  function barras(pontos, valores, mini, opcoes) {
+    opcoes = opcoes || {};
+    var painel = el("div", "painel" + (mini ? " mini" : ""));
+    var contado = pontos.map(function (p) { return !opcoes.inicio || p >= opcoes.inicio.slice(0, p.length); });
+    var maior = Math.max.apply(null, valores), topo = mini ? maior : topoRedondo(Math.max(maior, 1));
+    if (!mini) [topo, topo / 2].forEach(function (v) {         // duas linhas de referência, com o valor
+      var guia = el("div", "guia"); guia.style.bottom = (v / topo * 100) + "%";
+      guia.appendChild(el("span", null, numero(v)));
+      painel.appendChild(guia);
+    });
     pontos.forEach(function (ponto, i) {
-      var v = valores[i], texto = dataCurta(ponto) + ": " + numero(v);
-      var col = el("div", "coluna"); col.tabIndex = mini ? -1 : 0; col.setAttribute("role", "img"); col.setAttribute("aria-label", texto);
-      if (v > 0) { var b = el("div", "barra"); b.style.height = Math.max(v / maior * 100, 4) + "%"; col.appendChild(b); }
+      var v = valores[i], parcial = ponto === opcoes.hoje;
+      var texto = !contado[i] ? dataComDia(ponto) + ": ainda não era contado"
+        : (parcial ? "hoje, até agora: " : dataComDia(ponto) + ": ") + numero(v);
+      var col = el("div", "coluna" + (contado[i] ? "" : " semdado"));
+      col.tabIndex = mini ? -1 : 0; col.setAttribute("role", "img"); col.setAttribute("aria-label", texto);
+      if (v > 0 && contado[i]) {
+        var b = el("div", "barra" + (parcial ? " parcial" : "")); b.style.height = Math.max(v / (topo || 1) * 100, 3) + "%"; col.appendChild(b);
+      }
       col.addEventListener("pointerenter", function () { mostrarDica(col, texto); });
       col.addEventListener("focus", function () { mostrarDica(col, texto); });
       col.addEventListener("pointerleave", function () { dica.hidden = true; });
       col.addEventListener("blur", function () { dica.hidden = true; });
       painel.appendChild(col);
     });
+    // aviso dentro da área sem contagem, quando ela é larga o bastante
+    var semContagem = contado.indexOf(true);
+    if (!mini && semContagem > pontos.length / 5) {
+      var aviso = el("span", "semcontagem", "sem contagem"); aviso.style.width = (semContagem / pontos.length * 100) + "%";
+      painel.appendChild(aviso);
+    }
+    // linha da média de 7 dias, por cima das barras (mesma escala)
+    if (opcoes.media) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), trechos = [], atual = [];
+      svg.setAttribute("class", "media"); svg.setAttribute("viewBox", "0 0 " + pontos.length + " 100"); svg.setAttribute("preserveAspectRatio", "none");
+      opcoes.media.forEach(function (m, i) {
+        if (m == null) { if (atual.length) trechos.push(atual); atual = []; return; }
+        atual.push((i + 0.5) + "," + (100 - m / topo * 100));
+      });
+      if (atual.length) trechos.push(atual);
+      trechos.forEach(function (t) {
+        if (t.length < 2) return;
+        var linha = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        linha.setAttribute("points", t.join(" ")); linha.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.appendChild(linha);
+      });
+      painel.appendChild(svg);
+    }
     return painel;
+  }
+
+  // datas embaixo do gráfico, cada uma sob a sua barra: 7 dias, todos; 30 dias, as segundas; 90 dias, segunda sim, segunda não;
+  // por mês, todos os meses (ou um a cada 3, quando são muitos)
+  function eixoDeDatas(pontos, unidade) {
+    var eixo = el("div", "eixo" + (pontos.length <= 7 ? " duaslinhas" : "")), segundas = 0;
+    pontos.forEach(function (p, i) {
+      var mostrar;
+      if (unidade === "mes") mostrar = pontos.length <= 13 || i % 3 === 0;
+      else if (pontos.length <= 7) mostrar = true;
+      else if (new Date(p + "T00:00:00Z").getUTCDay() === 1) { mostrar = pontos.length <= 31 || segundas % 2 === 0; segundas++; }
+      if (!mostrar) return;
+      var rotulo = el("span", null, pontos.length <= 7 ? dataComDia(p).replace(" ", "\n") : dataCurta(p));   // 7 dias: "seg" em cima de "14/12"
+      rotulo.style.left = ((i + 0.5) / pontos.length * 100) + "%";
+      eixo.appendChild(rotulo);
+    });
+    return eixo;
   }
 
   // "+12% em relação aos 30 dias anteriores" (sem cor: setas e texto)
@@ -143,18 +231,28 @@
     return (pct > 0 ? "▲ +" : pct < 0 ? "▼ " : "= ") + pct + "% em relação aos " + nomeDoPeriodo + " anteriores (" + numero(antes) + ")";
   }
 
-  function cartaoGrafico(titulo, d, pontos, valores, comparacao) {
+  // cartão com um gráfico; opcoes: inicio (primeiro dia contado), nota (texto curto abaixo do total)
+  function cartaoGrafico(titulo, d, pontos, valores, comparacao, opcoes) {
+    opcoes = opcoes || {};
     var caixa = el("section", "cartao"), total = somar(valores);
     caixa.appendChild(el("h2", null, titulo));
     caixa.appendChild(el("p", "suave", total ? numero(total) + " " + d.textoPeriodo : "Nenhum " + d.textoPeriodo + "."));
     if (comparacao) caixa.appendChild(el("p", "compara", comparacao));
+    if (opcoes.nota) caixa.appendChild(el("p", "compara", opcoes.nota));
     if (!total) return caixa;                                // sem nenhum: só o aviso, sem um gráfico vazio
+    var contado = pontos.map(function (p) { return !opcoes.inicio || p >= opcoes.inicio.slice(0, p.length); });
+    // a média de 7 dias só nos períodos longos de dias (em 7 dias ela seria um ponto só)
+    var media = d.unidade === "dia" && pontos.length >= 30 ? mediaDe7(pontos, valores, contado, d.hoje) : null;
+    var temMedia = media && media.some(function (m) { return m != null; });
+    var hoje = d.unidade === "dia" ? d.hoje : d.hoje.slice(0, 7);
     var area = el("div", "grafico");
-    area.appendChild(barras(pontos, valores));
-    var eixo = el("div", "eixo"), ultimo = pontos.length - 1;
-    [dataCurta(pontos[0]), dataCurta(pontos[Math.floor(ultimo / 2)]), d.unidade === "dia" ? "hoje" : dataCurta(pontos[ultimo])]
-      .forEach(function (t) { eixo.appendChild(el("span", null, t)); });
-    area.appendChild(eixo);
+    area.appendChild(barras(pontos, valores, false, { inicio: opcoes.inicio, hoje: hoje, media: temMedia ? media : null }));
+    area.appendChild(eixoDeDatas(pontos, d.unidade));
+    // legenda: o que é a barra clara (hoje) e a linha
+    var legenda = el("p", "legenda");
+    legenda.appendChild(el("span", "amostra-hoje")); legenda.appendChild(document.createTextNode(d.unidade === "dia" ? "hoje (ainda não acabou)" : "este mês (ainda não acabou)"));
+    if (temMedia) { legenda.appendChild(el("span", "amostra-media")); legenda.appendChild(document.createTextNode("média de 7 dias")); }
+    area.appendChild(legenda);
     caixa.appendChild(area);
     return caixa;
   }
@@ -300,15 +398,21 @@
     conteudo.appendChild(numeros);
 
     // 2) os gráficos por dia (ou por mês)
-    var cartaoVisitas = cartaoGrafico("Visitas", d, pontos, visitas, comparacaoDe("visitas"));
-    cartaoVisitas.insertBefore(el("p", "compara", "Contadas desde 14/12/2026: cada visita é a primeira página aberta por quem chega de fora do site."), cartaoVisitas.children[2] || null);
-    conteudo.appendChild(cartaoVisitas);
-    conteudo.appendChild(cartaoGrafico("Páginas vistas", d, pontos, vistas, comparacaoDe("paginas")));
-    conteudo.appendChild(cartaoGrafico("Downloads de mapa", d, pontos, porPonto("downloads"), comparacaoDe("downloads")));
-    conteudo.appendChild(cartaoGrafico("Botões do Planejar pedal", d, pontos, porPonto("planejar"), comparacaoDe("planejar")));
-    conteudo.appendChild(cartaoGrafico("Compartilhar pedal", d, pontos, porPonto("compartilhar"), comparacaoDe("compartilhar")));
-    conteudo.appendChild(cartaoGrafico("Novos inscritos no canal", d, pontos, novosInscritos, null));
-    conteudo.appendChild(cartaoGrafico("Novas visualizações do canal", d, pontos, novasVisualizacoes, null));
+    // (antes do início de cada contagem a área fica riscada: não é zero, é falta de dado)
+    var INICIO_CONTADOR = "2026-10-12", INICIO_CANAL = canal.length > 1 ? canal[1].dia : null;
+    conteudo.appendChild(cartaoGrafico("Visitas", d, pontos, visitas, comparacaoDe("visitas"),
+      { inicio: "2026-12-14", nota: "Cada visita é a primeira página aberta por quem chega de fora do site." }));
+    conteudo.appendChild(cartaoGrafico("Páginas vistas", d, pontos, vistas, comparacaoDe("paginas"), { inicio: INICIO_CONTADOR }));
+    var menores = el("div", "duas"); conteudo.appendChild(menores);
+    [["Downloads de mapa", porPonto("downloads"), comparacaoDe("downloads"), INICIO_CONTADOR],
+     ["Botões do Planejar pedal", porPonto("planejar"), comparacaoDe("planejar"), INICIO_CONTADOR],
+     ["Compartilhar pedal", porPonto("compartilhar"), comparacaoDe("compartilhar"), INICIO_CONTADOR],
+     ["Novos inscritos no canal", novosInscritos, null, INICIO_CANAL],
+     ["Novas visualizações do canal", novasVisualizacoes, null, INICIO_CANAL]]
+      .sort(function (a, b) { return (somar(a[1]) ? 0 : 1) - (somar(b[1]) ? 0 : 1); })   // os vazios (só o aviso) por último
+      .forEach(function (g) {
+      menores.appendChild(cartaoGrafico(g[0], d, pontos, g[1], g[2], { inicio: g[3] }));
+    });
 
     // 3) de onde vêm, em que aparelho e de que estado ou país (contados na primeira página de cada visita, desde 14/12/2026)
     var duas = el("div", "duas"); conteudo.appendChild(duas);
