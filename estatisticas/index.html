@@ -177,6 +177,28 @@
   }
   var NOMES_ORIGEM = { "direto": "Direto (link salvo, app ou digitado)" };
   var NOMES_APARELHO = { celular: "Celular", tablet: "Tablet", pc: "Computador" };
+  // código do estado no nome do mapa (BR2400... = Espírito Santo), o mesmo das páginas mapas/igpsport-v1/ e -v3/
+  var ESTADO_DO_MAPA = { "01": "Distrito Federal", "02": "Goiás", "03": "Mato Grosso", "04": "Mato Grosso do Sul",
+    "05": "Acre", "06": "Amapá", "07": "Amazonas", "08": "Pará", "09": "Rondônia", "10": "Roraima", "11": "Tocantins",
+    "12": "Alagoas", "13": "Bahia", "14": "Ceará", "15": "Maranhão", "16": "Paraíba", "17": "Pernambuco", "18": "Piauí",
+    "19": "Rio Grande do Norte", "20": "Sergipe", "21": "Paraná", "22": "Rio Grande do Sul", "23": "Santa Catarina",
+    "24": "Espírito Santo", "25": "Minas Gerais", "26": "Rio de Janeiro", "27": "São Paulo" };
+  // "v3-BR2400....map" → { estado: "Espírito Santo", versao: "V3" }; "mapas-igpsport-v1-20261208.zip" → todos os estados, V1
+  function mapaDoArquivo(arquivo) {
+    var pacote = /^mapas-igpsport-v(\d)/.exec(arquivo);
+    if (pacote) return { estado: "Todos os estados (pacote .zip)", versao: "V" + pacote[1] };
+    var m = /^(v3-)?BR(\d\d)\d\d/.exec(arquivo);
+    if (!m) return { estado: arquivo, versao: "?" };
+    // o mapa do Brasil inteiro (BR0000..., até 08/12/2026) era o do BiNavi: V3, ainda sem o "v3-" no nome
+    if (m[2] === "00") return { estado: "Brasil inteiro (mapa antigo)", versao: "V3" };
+    return { estado: ESTADO_DO_MAPA[m[2]] || "Código BR" + m[2] + "00", versao: m[1] ? "V3" : "V1" };
+  }
+  // soma as quantidades por estado ou por versão: [{nome, n}] em ordem decrescente
+  function somarPor(linhas, campo) {
+    var soma = {};
+    linhas.forEach(function (l) { var k = mapaDoArquivo(l.arquivo)[campo]; soma[k] = (soma[k] || 0) + l.n; });
+    return Object.keys(soma).map(function (k) { return { nome: k, n: soma[k] }; }).sort(function (a, b) { return b.n - a.n; });
+  }
   var ESTADOS = { AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo",
     GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná",
     PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima",
@@ -330,11 +352,21 @@
     secao("Endereços não encontrados", "Páginas que não existem e foram abertas (link quebrado ou endereço antigo), " + d.textoPeriodo + ". Contados desde 15/12/2026.", outras)
       .appendChild(faixas(d.naoachadas || [], function (n) { return n; }));
 
-    // 6) cliques, downloads, relatos e erros
+    // 6) de que estado (e de que versão) são os mapas baixados no período
+    var baixados = d.totais.filter(function (x) { return x.nome.indexOf("download-") === 0 && x.periodo > 0; })
+      .map(function (x) { return { arquivo: x.nome.slice(9), n: x.periodo }; });
+    var mapas = el("div", "duas"); conteudo.appendChild(mapas);
+    secao("Downloads de mapa por estado", "Estado de cada mapa baixado, " + d.textoPeriodo + " (V1 e V3 somados).", mapas)
+      .appendChild(faixas(somarPor(baixados, "estado"), function (n) { return n; }));
+    secao("Downloads de mapa por versão", "V1: iGS630S, iGS630, BSC300T e BSC300. V3: BiNavi, BiNavi Air, iGS800 e BSC500.", mapas)
+      .appendChild(faixas(somarPor(baixados, "versao"), function (n) { return n; }));
+
+    // 7) cliques, downloads, relatos e erros
     secao("Cliques", "Cada botão contado, no período e no total (desde 12/10/2026, com o histórico do GoatCounter).")
       .appendChild(tabela([["Evento", "nome"], ["Período", "periodo", true], ["Total", "total", true]], d.totais));
-    secao("Downloads por arquivo de mapa", "Desde o início, contados no servidor.")
-      .appendChild(tabela([["Arquivo", "arquivo"], ["Downloads", "n", true]], r.downloads_por_arquivo || []));
+    secao("Downloads por arquivo de mapa", "Desde o início, contados no servidor (os 30 mais baixados).")
+      .appendChild(tabela([["Estado", "estado"], ["Versão", "versao"], ["Arquivo", "arquivo"], ["Downloads", "n", true]],
+        (r.downloads_por_arquivo || []).map(function (x) { var m = mapaDoArquivo(x.arquivo); return { estado: m.estado, versao: m.versao, arquivo: x.arquivo, n: x.n }; })));
     secao("Relatos de mapa", "Testes enviados por quem usou os mapas, por aparelho.")
       .appendChild(tabela([["Aparelho", "aparelho"], ["Resultado", "resultado"], ["Relatos", "n", true]], r.relatos || []));
     var erros = (r.ultimos_erros || []).map(function (e) {

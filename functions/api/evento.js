@@ -81,7 +81,7 @@ async function resumo(db) {
   return {
     rotas_criadas: await umNumero(db, "SELECT n FROM contadores WHERE nome = 'rotas-criadas'"),
     downloads: await umNumero(db, "SELECT SUM(n) AS n FROM downloads"),
-    downloads_por_arquivo: await linhas(db, "SELECT arquivo, n FROM downloads ORDER BY n DESC LIMIT 15"),
+    downloads_por_arquivo: await linhas(db, "SELECT arquivo, n FROM downloads ORDER BY n DESC LIMIT 30"),
     inscritos_avisos: await umNumero(db, "SELECT COUNT(*) AS n FROM avisos"),
     contas: await umNumero(db, "SELECT COUNT(*) AS n FROM usuarios"),
     rotas_guardadas: await umNumero(db, "SELECT COUNT(*) AS n FROM colecoes"),
