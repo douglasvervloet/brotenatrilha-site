@@ -17,9 +17,9 @@ async function enviar(env, assunto, texto) {
   await env.EMAIL.send({ to: PARA, from: DE, subject: assunto, text: texto + "\n" });
 }
 
-// o que já foi avisado (último erro, site fora do ar) fica na tabela "avisos_estado"
+// o que já foi avisado (último erro, site fora do ar) fica na tabela "agenda_estado" ("avisos_estado" é a do aviso de vídeo)
 async function criarEstado(env) {
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avisos_estado (nome TEXT PRIMARY KEY, valor INTEGER NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS agenda_estado (nome TEXT PRIMARY KEY, valor INTEGER NOT NULL)").run();
 }
 
 // ---------- aviso de erro ----------
@@ -29,9 +29,9 @@ export async function avisarErros(env) {
   await criarEstado(env);
   let maior;
   try { maior = (await env.DB.prepare("SELECT MAX(id) AS n FROM erros").first("n")) || 0; } catch { return; }   // sem a tabela: nenhum erro
-  const ultimo = await env.DB.prepare("SELECT valor FROM avisos_estado WHERE nome = 'erros'").first("valor");
+  const ultimo = await env.DB.prepare("SELECT valor FROM agenda_estado WHERE nome = 'erros'").first("valor");
   if (ultimo == null || maior <= ultimo) {
-    if (ultimo == null) await env.DB.prepare("INSERT INTO avisos_estado (nome, valor) VALUES ('erros', ?)").bind(maior).run();
+    if (ultimo == null) await env.DB.prepare("INSERT INTO agenda_estado (nome, valor) VALUES ('erros', ?)").bind(maior).run();
     return;
   }
   const { results } = await env.DB.prepare(
@@ -43,7 +43,7 @@ export async function avisarErros(env) {
   const novos = maior - ultimo;
   await enviar(env, `Site: ${novos} ${novos === 1 ? "erro novo" : "erros novos"}`,
     linhas.join("\n\n") + (novos > results.length ? `\n\n…e mais ${novos - results.length}.` : "") + `\n\nTodos os números: ${PAGINA}`);
-  await env.DB.prepare("UPDATE avisos_estado SET valor = ? WHERE nome = 'erros'").bind(maior).run();   // só depois de enviar
+  await env.DB.prepare("UPDATE agenda_estado SET valor = ? WHERE nome = 'erros'").bind(maior).run();   // só depois de enviar
 }
 
 // ---------- site fora do ar ----------
@@ -72,12 +72,12 @@ export async function vigiarSite(env) {
     if (problema) problemas.push(`${endereco} ${problema}`);
   }
   await criarEstado(env);
-  const estava = (await env.DB.prepare("SELECT valor FROM avisos_estado WHERE nome = 'site_fora'").first("valor")) || 0;
+  const estava = (await env.DB.prepare("SELECT valor FROM agenda_estado WHERE nome = 'site_fora'").first("valor")) || 0;
   const esta = problemas.length ? 1 : 0;
   if (esta === estava) return;
   if (esta) await enviar(env, "Site fora do ar", problemas.join("\n") + "\n\nAvisarei de novo quando voltar.");
   else await enviar(env, "Site de volta ao ar", "As páginas principais voltaram a responder.");
-  await env.DB.prepare("INSERT INTO avisos_estado (nome, valor) VALUES ('site_fora', ?) ON CONFLICT(nome) DO UPDATE SET valor = excluded.valor").bind(esta).run();
+  await env.DB.prepare("INSERT INTO agenda_estado (nome, valor) VALUES ('site_fora', ?) ON CONFLICT(nome) DO UPDATE SET valor = excluded.valor").bind(esta).run();
 }
 
 // ---------- resumo semanal ----------
