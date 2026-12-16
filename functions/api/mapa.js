@@ -6,6 +6,8 @@
 // A assinatura usa uma chave derivada do segredo TURNSTILE_SECRET (o mesmo do link curto): não precisa de segredo novo.
 // Vínculos do projeto do Pages: DB (D1 "brotenatrilha") e DADOS (R2 "brotenatrilha-dados").
 
+import { ehDoDono } from "./contagem.js";
+
 const VALIDADE = 6 * 3600;                    // segundos que o link assinado vale (dá para retomar um download lento)
 const POR_MINUTO = 5, POR_HORA = 10;          // pedidos de link por endereço (uma lista de estados conta como um)
 const MAX_LISTA = 27;                         // estados numa lista
@@ -92,10 +94,12 @@ export async function onRequestPost({ request, env }) {
   if (!(await turnstileOk(env, request, String(dados.t || "")))) return resposta({ erro: "verificação falhou: recarregue a página" }, 403);
   if ((await faltandoNoR2(env, arquivos)).length) return resposta({ erro: "arquivo não encontrado" }, 404);
 
-  // conta o download de cada arquivo (só o nome do arquivo e o total; nada de quem baixou)
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS downloads (arquivo TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
-  const contar = env.DB.prepare("INSERT INTO downloads (arquivo, n) VALUES (?, 1) ON CONFLICT(arquivo) DO UPDATE SET n = n + 1");
-  await env.DB.batch(arquivos.map((a) => contar.bind(a)));
+  // conta o download de cada arquivo (só o nome do arquivo e o total; nada de quem baixou); os do dono do site não contam
+  if (!ehDoDono(request)) {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS downloads (arquivo TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
+    const contar = env.DB.prepare("INSERT INTO downloads (arquivo, n) VALUES (?, 1) ON CONFLICT(arquivo) DO UPDATE SET n = n + 1");
+    await env.DB.batch(arquivos.map((a) => contar.bind(a)));
+  }
 
   const expira = Math.floor(Date.now() / 1000) + VALIDADE;
   const urls = await Promise.all(arquivos.map(async (a) => "/mapa/" + a + "?e=" + expira + "&s=" + (await assinar(env, a, expira))));

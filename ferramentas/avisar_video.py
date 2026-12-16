@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -23,8 +24,24 @@ CONTATO = "mailto:contato@brotenatrilha.com.br"     # o e-mail público do site,
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
 
+def com_novas_tentativas(funcao, vezes=3, espera=30):
+    """Repete a função quando ela falha: YouTube, npm e Cloudflare às vezes ficam fora por alguns segundos."""
+    for tentativa in range(1, vezes + 1):
+        try:
+            return funcao()
+        except Exception as erro:
+            if tentativa == vezes:
+                raise
+            print(f"tentativa {tentativa} falhou ({str(erro)[-200:]}); nova tentativa em {espera} s", flush=True)
+            time.sleep(espera)
+
+
 def sql(comando):
-    """Roda um comando no D1 do site e devolve as linhas."""
+    """Roda um comando no D1 do site e devolve as linhas (todos os comandos daqui podem ser repetidos sem efeito dobrado)."""
+    return com_novas_tentativas(lambda: rodar_sql(comando))
+
+
+def rodar_sql(comando):
     r = subprocess.run(["npx", "--yes", "wrangler@4", "d1", "execute", "brotenatrilha", "--remote", "--json", "--command", comando],
                        capture_output=True, text=True)
     if r.returncode != 0:
@@ -100,7 +117,7 @@ def main():
     sql("CREATE TABLE IF NOT EXISTS avisos (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, criado TEXT NOT NULL)")
     sql("CREATE TABLE IF NOT EXISTS avisos_estado (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)")
 
-    videos = videos_do_feed()
+    videos = com_novas_tentativas(videos_do_feed)
     if not videos:
         print("feed sem vídeos")
         return

@@ -4,7 +4,7 @@
 // no mesmo pedido (uma linha cada), o nome do site de onde a pessoa veio e o tipo de aparelho (celular, tablet ou pc).
 // GET (só para as contas liberadas) devolve os números do período pedido (?dias=7, 30, 90, 365 ou tudo) e do período anterior.
 
-import { passouDoLimite } from "./contagem.js";
+import { ehDoDono, passouDoLimite } from "./contagem.js";
 import { contaDaSessao, podeVerEstatisticas, cookieDoAdmin } from "./conta.js";      // quem pode ver os números: ver podeVerEstatisticas
 
 const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
@@ -25,6 +25,7 @@ export async function onRequestPost({ request, env }) {
   const params = new URL(request.url).searchParams;
   if (params.has("importar")) return importar(request, env, false);
   if (params.has("descontar")) return importar(request, env, true);
+  if (ehDoDono(request)) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   if (await passouDoLimite(env, request, "evento", 30)) return new Response(null, { status: 429 });
   // até 3 nomes, um por linha (página, origem e aparelho); os que não valem são ignorados
   const nomes = (await request.text()).split("\n").map((l) => l.trim()).filter((l) => NOME_VALIDO.test(l)).slice(0, 3);

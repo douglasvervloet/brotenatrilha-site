@@ -10,6 +10,10 @@ export async function hex256(texto) {                // SHA-256 em hexadecimal
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
 }
+// navegador do dono do site (a marca "adm=1" vem do login ou de abrir /estatisticas/): o uso dele não entra em nenhuma contagem
+export function ehDoDono(request) {
+  return /(?:^|; )adm=1(?:;|$)/.test(request.headers.get("Cookie") || "");
+}
 // limite por serviço: no máximo `maximo` pedidos por minuto de cada endereço (o endereço fica embaralhado e só por 5 minutos)
 export async function passouDoLimite(env, request, servico, maximo) {
   const minuto = Math.floor(Date.now() / 60000);
@@ -55,6 +59,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
 export async function onRequestPost({ request, env }) {
   if (!ORIGENS.test(request.headers.get("Origin") || "")) return new Response(null, { status: 403 });
+  if (ehDoDono(request)) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   if (await passouDoLimite(env, request, "contagem", 10)) return new Response(null, { status: 429 });
   let passe = "";
   try { passe = String((await request.json()).t || ""); } catch { /* sem corpo */ }
