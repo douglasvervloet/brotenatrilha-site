@@ -34,7 +34,8 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.indexOf("/planejar-pedal/") === 0) {
     e.respondWith(daRedeOuGuardado(e, PAGINA, req));
-  } else if (url.hostname === "dados.brotenatrilha.com.br" || (url.hostname === "s3.amazonaws.com" && url.pathname.indexOf("/elevation-tiles-prod/") === 0)) {
+  } else if (url.hostname === "dados.brotenatrilha.com.br" || (url.hostname === "s3.amazonaws.com" && url.pathname.indexOf("/elevation-tiles-prod/") === 0)
+             || (url.origin === self.location.origin && (url.pathname === "/ferramentas/cache_piso.json" || url.pathname === "/ferramentas/tracos_pedais.json"))) {
     e.respondWith(daRedeOuGuardado(e, DADOS, req, MAX_DADOS));
   } else if (/(^|\.)tile\.openstreetmap\.org$|(^|\.)opentopomap\.org$/.test(url.hostname)) {
     e.respondWith(daRedeOuGuardado(e, QUADROS, req, MAX_QUADROS));    // só os pedaços que a pessoa já viu: baixar áreas inteiras é proibido pelos servidores

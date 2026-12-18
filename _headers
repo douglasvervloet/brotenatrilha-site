@@ -20,6 +20,19 @@
   Cache-Control: public, max-age=604800
 /sw.js
   Cache-Control: no-cache
+/planejar-pedal/sw.js
+  Cache-Control: no-cache
+# Estáticos que quase nunca mudam (GPX, imagens de compartilhar, capas e fotos das análises): 7 dias. HTML continua sem cache.
+/pedais/gpx/*
+  Cache-Control: public, max-age=604800
+/pedais/compartilhar/*
+  Cache-Control: public, max-age=604800
+/bnteditor/*.webp
+  Cache-Control: public, max-age=604800
+/bnteditor/*.jpg
+  Cache-Control: public, max-age=604800
+/analises/*/fotos/*
+  Cache-Control: public, max-age=604800
 /fontes/*
   Cache-Control: public, max-age=31536000, immutable
 # Segurança em todas as páginas (2026-11-22): o site não pode ser posto dentro de outro (contra clique enganado no login e no
