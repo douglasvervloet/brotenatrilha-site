@@ -102,7 +102,11 @@ function dizerNoBotao(botao, texto) {
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok || !d.urls) throw new Error(d.erro || "o servidor não respondeu");
-        try { arquivos.forEach(function (a) { navigator.sendBeacon("/api/evento", "download-" + a); }); } catch (x) { /* o contador é opcional */ }
+        try {                                              // o servidor aceita até 3 nomes (um por linha) por pedido
+          for (var i = 0; i < arquivos.length; i += 3) {
+            navigator.sendBeacon("/api/evento", arquivos.slice(i, i + 3).map(function (a) { return "download-" + a; }).join("\n"));
+          }
+        } catch (x) { /* o contador é opcional */ }
         if (d.urls.length > 1) aviso.textContent = "Se o navegador perguntar, permita vários downloads.";
         return baixarTodos(d.urls);
       });
