@@ -4,10 +4,9 @@
 // no mesmo pedido (uma linha cada), o nome do site de onde a pessoa veio e o tipo de aparelho (celular, tablet ou pc).
 // GET (só para as contas liberadas) devolve os números do período pedido (?dias=7, 30, 90, 365 ou tudo) e do período anterior.
 
-import { ehDoDono, passouDoLimite } from "./contagem.js";
+import { ORIGENS, ehDoDono, passouDoLimite } from "./contagem.js";
 import { contaDaSessao, podeVerEstatisticas, cookieDoAdmin } from "./conta.js";      // quem pode ver os números: ver podeVerEstatisticas
 
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // nomes aceitos: os que o site manda hoje (ex.: "download-BR0000.img", "uso/planejar-pedal/exemplo", "uso/pedal/compartilhar")
 // (o "local:BR-ES" não vem do navegador: o servidor acrescenta, ver onRequestPost)
 // e as páginas abertas ("pagina:/pedais/", enviado pelo rodapé de todas as páginas), com "origem:google.com" e "aparelho:celular";

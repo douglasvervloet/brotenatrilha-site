@@ -2,17 +2,13 @@
 // do Google de quem está conectado. Só a sessão (o cookie HttpOnly criado por /api/conta) dá acesso: o servidor acha a conta
 // pela sessão e usa o código dela; nenhum código vem do navegador. Coleções sem uso há um ano são apagadas.
 
+import { ORIGENS, hex256 } from "./contagem.js";
+
 const MAX_DADOS = 1900000;                    // bytes (o limite de uma linha do D1 é 2 MB; 50 rotas longas ficam bem abaixo)
 const UM_ANO = 365 * 24 * 3600 * 1000;
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 
 function resposta(dados, status = 200) {
   return new Response(JSON.stringify(dados), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-}
-
-async function hex256(texto) {                // SHA-256 em hexadecimal
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 async function codigoDaSessao(env, request) {  // o código da coleção da conta conectada (null sem sessão válida)

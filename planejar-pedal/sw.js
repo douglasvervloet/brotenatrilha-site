@@ -10,16 +10,17 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 
 function aparar(cache, limite) {
-  cache.keys().then(function (chaves) {
-    for (var i = 0; i < chaves.length - limite; i++) cache.delete(chaves[i]);
+  return cache.keys().then(function (chaves) {
+    return Promise.all(chaves.slice(0, Math.max(0, chaves.length - limite)).map(function (k) { return cache.delete(k); }));
   });
 }
 
-function daRedeOuGuardado(nome, req, limite) {                     // a rede primeiro; sem rede, a cópia guardada
+function daRedeOuGuardado(e, nome, req, limite) {                  // a rede primeiro; sem rede, a cópia guardada
   return fetch(req).then(function (r) {
     if (r && (r.ok || r.type === "opaque")) {
       var copia = r.clone();
-      caches.open(nome).then(function (c) { return c.put(req, copia).then(function () { if (limite) aparar(c, limite); }); });
+      // waitUntil: o navegador não encerra o service worker antes de a cópia ser gravada
+      e.waitUntil(caches.open(nome).then(function (c) { return c.put(req, copia).then(function () { if (limite) return aparar(c, limite); }); }));
     }
     return r;
   }).catch(function () {
@@ -32,10 +33,10 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.indexOf("/planejar-pedal/") === 0) {
-    e.respondWith(daRedeOuGuardado(PAGINA, req));
+    e.respondWith(daRedeOuGuardado(e, PAGINA, req));
   } else if (url.hostname === "dados.brotenatrilha.com.br" || (url.hostname === "s3.amazonaws.com" && url.pathname.indexOf("/elevation-tiles-prod/") === 0)) {
-    e.respondWith(daRedeOuGuardado(DADOS, req, MAX_DADOS));
+    e.respondWith(daRedeOuGuardado(e, DADOS, req, MAX_DADOS));
   } else if (/(^|\.)tile\.openstreetmap\.org$|(^|\.)opentopomap\.org$/.test(url.hostname)) {
-    e.respondWith(daRedeOuGuardado(QUADROS, req, MAX_QUADROS));    // só os pedaços que a pessoa já viu: baixar áreas inteiras é proibido pelos servidores
+    e.respondWith(daRedeOuGuardado(e, QUADROS, req, MAX_QUADROS));    // só os pedaços que a pessoa já viu: baixar áreas inteiras é proibido pelos servidores
   }
 });

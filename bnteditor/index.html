@@ -293,7 +293,7 @@
     <div class="miolo">
       <h2 class="titulo">Edição</h2>
       <p class="lead">Tudo o que entra no vídeo, na timeline e no player, como vai sair no final.</p>
-      <div class="destaques"><div class="destaque"><div class="foto"><picture><source srcset="item-gps.webp" type="image/webp"><img decoding="async" loading="lazy" src="item-gps.jpg" width="1255" height="706" alt="Painel de GPS no BNT Editor"></picture></div><div><h3>Painel de GPS</h3><p>Velocidade, altimetria, percurso, frequência cardíaca, potência e clima sobre o vídeo.</p></div></div>
+      <div class="destaques"><div class="destaque"><div class="foto"><picture><source srcset="item-gps.webp" type="image/webp"><img decoding="async" loading="lazy" src="item-gps.jpg" width="1255" height="706" alt="Painel de GPS no BNT Editor"></picture></div><div><h3>Painel de GPS</h3><p>Velocidade, altimetria, percurso, minimapa colorido (inclinação ou velocidade), hora do dia, frequência cardíaca, potência e clima sobre o vídeo.</p></div></div>
 <div class="destaque"><div class="foto"><picture><source srcset="item-pessoas.webp" type="image/webp"><img decoding="async" loading="lazy" src="item-pessoas.jpg" width="1255" height="706" alt="Pessoas no BNT Editor"></picture></div><div><h3>Pessoas</h3><p>Nomes que acompanham cada ciclista, com reconhecimento e procura em todo o vídeo.</p></div></div>
 <div class="destaque largo"><div class="foto"><picture><source srcset="item-pontos.webp" type="image/webp"><img decoding="async" loading="lazy" src="item-pontos.jpg" width="1575" height="485" alt="Pontos de interesse no BNT Editor"></picture></div><div><h3>Pontos de interesse</h3><p>Lugares próprios marcados no mapa, com o raio de cada um. Mapa © OpenStreetMap contributors.</p></div></div>
 <div class="destaque"><div class="foto"><picture><source srcset="item-brilho.webp" type="image/webp"><img decoding="async" loading="lazy" src="item-brilho.jpg" width="1858" height="1048" alt="Editor de brilho no BNT Editor"></picture></div><div><h3>Editor de brilho</h3><p>Curva, saturação, temperatura e ajuste automático, com o antes e depois.</p></div></div>
@@ -392,7 +392,7 @@
         <article class="cartao">
           <picture><source srcset="item-integracao.webp" type="image/webp"><img decoding="async" loading="lazy" src="item-integracao.jpg" width="910" height="512" alt="Integração no BNT Editor"></picture>
           <h3>Integração</h3>
-          <p>Atividades do Strava, resumo do pedal e municípios do percurso preenchidos sozinhos.</p>
+          <p>Atividades do Strava, do iGPSPORT e arquivos .fit, resumo do pedal e municípios do percurso preenchidos sozinhos.</p>
         </article>
 </div>
     </div>
@@ -465,7 +465,7 @@
   const janela = document.getElementById("ampliar"), grande = janela.querySelector("img");
   document.querySelectorAll("main section img").forEach(i => {
     i.classList.add("ampliavel");
-    i.onclick = () => { grande.src = i.currentSrc || i.src; janela.showModal(); };
+    i.onclick = () => { grande.src = i.currentSrc || i.src; grande.alt = i.alt || ""; janela.showModal(); };
   });
   janela.onclick = () => janela.close();
   // O menu marca a seção que está na tela

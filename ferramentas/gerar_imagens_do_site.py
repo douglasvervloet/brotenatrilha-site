@@ -3,7 +3,8 @@
     python ferramentas/gerar_imagens_do_site.py
 
 Grava: compartilhar.jpg (início e páginas gerais), planejar-pedal/compartilhar.jpg (imagem padrão dos links de rota /r/; 1200x630, JPEG 4:4:4 para as bordas
-do logo não ficarem borradas), icone-512.png e favicon.ico (a partir do logo.png). As imagens de cada pedal vêm do gerar_pedais.py.
+do logo não ficarem borradas), logo.webp, favicon.png, favicon.ico, icone-192.png, icone-512.png e apple-touch-icon.png (a partir do logo.png).
+As imagens de cada pedal vêm do gerar_pedais.py.
 """
 import os
 import sys
@@ -62,7 +63,8 @@ def rodape(tela, x, largura_max, logo):
 
 def imagem_inicial(logo):
     tela = Image.new("RGB", (L, A), VERDE)
-    tela.paste(logo, ((L - 512) // 2, (A - 512) // 2), logo)           # o logo no tamanho original (512 px), sem ampliar
+    marca = logo.resize((512, 512), Image.LANCZOS)                     # o logo em 512 px, qualquer que seja o tamanho do logo.png
+    tela.paste(marca, ((L - 512) // 2, (A - 512) // 2), marca)
     salvar(tela, os.path.join(RAIZ, "compartilhar.jpg"))
 
 
@@ -90,10 +92,20 @@ def imagem_planejar(logo):
 
 
 def icones(logo):
-    base = Image.open(os.path.join(RAIZ, "logo.png")).convert("RGBA")
-    base.resize((512, 512), Image.LANCZOS).quantize(colors=256, method=Image.FASTOCTREE).save(os.path.join(RAIZ, "icone-512.png"), optimize=True)
-    print(f"  icone-512.png: {round(os.path.getsize(os.path.join(RAIZ, 'icone-512.png')) / 1024)} KB")
-    base.save(os.path.join(RAIZ, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+    def pasta(nome):
+        return os.path.join(RAIZ, nome)
+
+    def tamanho_kb(nome):
+        return round(os.path.getsize(pasta(nome)) / 1024)
+
+    logo.resize((512, 512), Image.LANCZOS).save(pasta("logo.webp"), "WEBP", quality=92, method=6)    # mantém a transparência
+    print(f"  logo.webp: {tamanho_kb('logo.webp')} KB")
+    logo.resize((512, 512), Image.LANCZOS).quantize(colors=256, method=Image.FASTOCTREE).save(pasta("icone-512.png"), optimize=True)
+    print(f"  icone-512.png: {tamanho_kb('icone-512.png')} KB")
+    for nome, lado in (("icone-192.png", 192), ("apple-touch-icon.png", 180), ("favicon.png", 48)):    # RGBA, com fundo transparente
+        logo.resize((lado, lado), Image.LANCZOS).save(pasta(nome), optimize=True)
+        print(f"  {nome}: {tamanho_kb(nome)} KB")
+    logo.save(pasta("favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
     print("  favicon.ico: ok")
 
 

@@ -3,3 +3,5 @@ __pycache__/
 novo_refresh.txt
 # as vias do Planejar ficam só no R2 (dados.brotenatrilha.com.br/vias/), enviadas pelo workflow vias.yml
 ferramentas/vias/
+# planilhas de trabalho (ficam só no disco)
+*.xlsx

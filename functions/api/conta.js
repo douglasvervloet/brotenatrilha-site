@@ -3,31 +3,17 @@
 // A sessão é um cookie HttpOnly com um sorteio; o banco D1 guarda só o hash dele (quem lê o banco não consegue entrar com ele).
 // O login leva um "nonce" (um sorteio num cookie de curta duração): a credencial do Google só vale para aquele pedido.
 
+import { ORIGENS, hex256, passouDoLimite } from "./contagem.js";
+
 // o "ID do cliente" OAuth (tipo Aplicativo da Web) do Google Cloud; é público (vai na página). Vazio: o botão não aparece.
 const CLIENTE_GOOGLE = "664891742333-ub1136g60bslou0kj5or4c6p4v9mv4pt.apps.googleusercontent.com";      // projeto "Brote na Trilha site" (conta brotenatrilha@gmail.com)
 const SEIS_MESES = 182 * 24 * 3600;           // segundos
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 const ALFA_CODIGO = "abcdefghijkmnpqrstuvwxyz23456789";       // o mesmo alfabeto do código da página (sem l, o, 0 e 1)
 
 function resposta(dados, status = 200, ...cookies) {
   const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
   for (const c of cookies) if (c) headers.append("Set-Cookie", c);
   return new Response(JSON.stringify(dados), { status, headers });
-}
-
-async function hex256(texto) {                // SHA-256 em hexadecimal
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-// limite por serviço: no máximo `maximo` pedidos por minuto de cada endereço (o endereço fica embaralhado e só por 5 minutos)
-async function passouDoLimite(env, request, servico, maximo) {
-  const minuto = Math.floor(Date.now() / 60000);
-  const chave = servico + ":" + (await hex256(request.headers.get("CF-Connecting-IP") || "?")).slice(0, 24) + ":" + minuto;
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS limites (chave TEXT PRIMARY KEY, n INTEGER NOT NULL, minuto INTEGER NOT NULL)").run();
-  const n = await env.DB.prepare("INSERT INTO limites (chave, n, minuto) VALUES (?, 1, ?) ON CONFLICT(chave) DO UPDATE SET n = n + 1 RETURNING n")
-    .bind(chave, minuto).first("n");
-  if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM limites WHERE minuto < ?").bind(minuto - 5).run();
-  return n > maximo;
 }
 
 function sortear(n, alfabeto) {
@@ -130,7 +116,8 @@ export async function onRequestDelete({ request, env }) {
   if (token) {
     await criarTabelas(env.DB);
     if (new URL(request.url).searchParams.get("apagar") === "tudo") {     // "Apagar conta": a conta, as rotas guardadas e todas as sessões dela
-      const conta = await env.DB.prepare("SELECT u.sub, u.codigo FROM sessoes s JOIN usuarios u ON u.sub = s.sub WHERE s.token = ?").bind(await hex256(token)).first();
+      const conta = await env.DB.prepare("SELECT u.sub, u.codigo FROM sessoes s JOIN usuarios u ON u.sub = s.sub WHERE s.token = ? AND s.expira > ?")
+        .bind(await hex256(token), Date.now()).first();
       if (!conta) return resposta({ erro: "sessão vencida" }, 401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS colecoes (codigo TEXT PRIMARY KEY, dados TEXT NOT NULL, alterado INTEGER NOT NULL)").run();
       await env.DB.batch([

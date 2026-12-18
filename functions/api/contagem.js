@@ -4,7 +4,7 @@
 
 const CINCO_MINUTOS = 300;
 const NOME = "rotas-criadas";
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
+export const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 
 export async function hex256(texto) {                // SHA-256 em hexadecimal
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));

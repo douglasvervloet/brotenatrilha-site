@@ -4,14 +4,13 @@
 // Não pede nome nem e-mail. As respostas chegam por e-mail (.github/agenda/avisos.js).
 // Para ler: painel da Cloudflare → D1 → brotenatrilha → Console:  SELECT * FROM relatos ORDER BY quando DESC LIMIT 50;
 
-import { hex256, passouDoLimite, turnstileOk } from "./contagem.js";
+import { ORIGENS, hex256, passouDoLimite, turnstileOk } from "./contagem.js";
 
 const APARELHOS = ["iGS630S", "iGS630", "BSC300T", "BSC300", "BiNavi", "BiNavi Air", "iGS800", "BSC500"];
 const RESULTADOS = ["funcionou", "com problema", "não funcionou"];
 const MINIMO_PARA_MOSTRAR = 2;                // testes do aparelho para a tabela mostrar o número
 const POR_DIA = 3;                            // respostas por endereço
 const MAIOR_COMENTARIO = 500, MAIOR_FIRMWARE = 30;
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 function resposta(dados, status = 200) {
   return new Response(JSON.stringify(dados), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });

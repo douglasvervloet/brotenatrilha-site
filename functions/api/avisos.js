@@ -2,9 +2,8 @@
 // notificações: POST guarda, DELETE apaga. Fica só o endereço de entrega do navegador e as duas chaves dele (sem nome, e-mail
 // ou endereço IP). Quem envia os avisos é o robô ferramentas/avisar_video.py, que lê a tabela "avisos" do D1.
 
-import { passouDoLimite } from "./contagem.js";
+import { ORIGENS, passouDoLimite } from "./contagem.js";
 
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$/;
 // só os serviços de notificação dos navegadores (Chrome, Firefox, Safari, Edge)
 const SERVICOS = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 const MAXIMO = 20000;                                   // teto da tabela, contra abuso

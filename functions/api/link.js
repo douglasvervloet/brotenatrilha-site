@@ -4,11 +4,12 @@
 // A mesma rota com o mesmo nome sempre ganha o mesmo código. As imagens de links sem uso há 6 meses são apagadas (o link continua).
 // Vínculos do projeto do Pages: DB (D1 "brotenatrilha") e DADOS (R2 "brotenatrilha-dados").
 
+import { ORIGENS, hex256, passouDoLimite, turnstileOk } from "./contagem.js";
+
 const ALFABETO = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // sem l, I, O, 0 e 1, que se confundem
 const MAX_ROTA = 30000;                       // caracteres do "#r=..." (uma rota longa, cheia de pontos, fica bem abaixo)
 const MAX_IMAGEM = 150 * 1024;                // decisão do usuário (2026-11-20): 150 KB por imagem
 const SEIS_MESES = 182 * 24 * 3600 * 1000;
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 function resposta(dados, status = 200) {
   return new Response(JSON.stringify(dados), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -17,34 +18,6 @@ function resposta(dados, status = 200) {
 function sortear(tamanho) {
   const bytes = crypto.getRandomValues(new Uint8Array(tamanho));
   return Array.from(bytes, (b) => ALFABETO[b % ALFABETO.length]).join("");
-}
-
-async function hex256(texto) {                // SHA-256 em hexadecimal
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-// limite por serviço: no máximo `maximo` pedidos por minuto de cada endereço (o endereço fica embaralhado e só por 5 minutos)
-async function passouDoLimite(env, request, servico, maximo) {
-  const minuto = Math.floor(Date.now() / 60000);
-  const chave = servico + ":" + (await hex256(request.headers.get("CF-Connecting-IP") || "?")).slice(0, 24) + ":" + minuto;
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS limites (chave TEXT PRIMARY KEY, n INTEGER NOT NULL, minuto INTEGER NOT NULL)").run();
-  const n = await env.DB.prepare("INSERT INTO limites (chave, n, minuto) VALUES (?, 1, ?) ON CONFLICT(chave) DO UPDATE SET n = n + 1 RETURNING n")
-    .bind(chave, minuto).first("n");
-  if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM limites WHERE minuto < ?").bind(minuto - 5).run();
-  return n > maximo;
-}
-// Turnstile (o verificador invisível do Cloudflare): com o segredo TURNSTILE_SECRET nas variáveis do Pages, o pedido precisa
-// trazer um passe válido; sem o segredo, não verifica (o site funciona como antes)
-async function turnstileOk(env, request, passe) {
-  if (!env.TURNSTILE_SECRET) return true;
-  if (!passe) return false;
-  const corpo = new FormData();
-  corpo.append("secret", env.TURNSTILE_SECRET); corpo.append("response", passe);
-  corpo.append("remoteip", request.headers.get("CF-Connecting-IP") || "");
-  try {
-    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: corpo });
-    return !!(await r.json()).success;
-  } catch { return false; }
 }
 
 async function resumo(texto) {                // SHA-256: acha o mesmo link já guardado sem comparar o texto inteiro

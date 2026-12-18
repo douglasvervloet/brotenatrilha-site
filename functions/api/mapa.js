@@ -6,24 +6,18 @@
 // A assinatura usa uma chave derivada do segredo TURNSTILE_SECRET (o mesmo do link curto): não precisa de segredo novo.
 // Vínculos do projeto do Pages: DB (D1 "brotenatrilha") e DADOS (R2 "brotenatrilha-dados").
 
-import { ehDoDono } from "./contagem.js";
+import { ORIGENS, hex256, ehDoDono } from "./contagem.js";
 
 const VALIDADE = 6 * 3600;                    // segundos que o link assinado vale (dá para retomar um download lento)
 const POR_MINUTO = 5, POR_HORA = 10;          // pedidos de link por endereço (uma lista de estados conta como um)
 const MAX_LISTA = 27;                         // estados numa lista
 export const NOME_VALIDO = /^[A-Za-z0-9_-]{6,60}\.(map|zip)$/;   // um mapa (.map) ou um pacote de mapas por estado (.zip)
-const ORIGENS = /^https:\/\/(brotenatrilha\.com\.br|[a-z0-9-]+\.brotenatrilha\.pages\.dev|brotenatrilha\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 function resposta(dados, status = 200) {
   return new Response(JSON.stringify(dados), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
-async function hex256(texto) {                // SHA-256 em hexadecimal
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-// Limite de links por endereço, por minuto e por hora (o endereço fica embaralhado e só pelo tempo da janela)
+// Limite de links por endereço, por minuto e por hora (próprio deste serviço: não é o passouDoLimite de contagem.js) (o endereço fica embaralhado e só pelo tempo da janela)
 async function passouDoLimite(env, request) {
   const agora = Date.now(), minuto = Math.floor(agora / 60000), hora = Math.floor(agora / 3600000);
   const ip = (await hex256(request.headers.get("CF-Connecting-IP") || "?")).slice(0, 24);
@@ -35,7 +29,7 @@ async function passouDoLimite(env, request) {
   return nMinuto > POR_MINUTO || nHora > POR_HORA;
 }
 
-// Turnstile (o verificador invisível do Cloudflare): sem passe válido, não sai link
+// Turnstile (o verificador invisível do Cloudflare): sem passe válido, não sai link (aqui o segredo é obrigatório, ao contrário de contagem.js)
 async function turnstileOk(env, request, passe) {
   if (!passe) return false;
   const corpo = new FormData();
