@@ -22,7 +22,7 @@ RODAPE_LINKS = [("/pedais/", "Pedais"), ("/subidas/", "Subidas"), ("/analises/",
                 ("/ferramentas/", "Ferramentas"), ("/sobre/", "Sobre"), ("/bnteditor/", "BNT Editor"), ("/privacidade/", "Privacidade"),
                 ("https://www.youtube.com/@BroteNaTrilha", "Canal no YouTube")]
 
-# A serra no pé da faixa verde de cada página (montanhas, morros e pinheiros em branco translúcido) e o "easter egg":
+# A serra no pé da faixa verde de cada página (montanhas, morros, árvores nativas e palmeiras em branco translúcido) e o "easter egg":
 # um ciclista que atravessa a serra de vez em quando. Desenhos em SVG, sem arquivo a mais.
 def _svg(conteudo, largura, altura):
     import urllib.parse
@@ -36,22 +36,40 @@ def _morro(x):
     return 37 - 4 * math.sin(2 * math.pi * x / 300) - 2.5 * math.sin(2 * math.pi * x / 120 + 1)
 
 
-def _pinheiro(x, base, alto):
-    """Um pinheiro de três andares (triângulos que se sobrepõem) e o tronco, com o pé em (x, base)."""
-    partes = [f"<rect x='{x - .8:.1f}' y='{base - alto * .15:.1f}' width='1.6' height='{alto * .15:.1f}'/>"]
-    for andar in range(3):
-        topo = base - alto + andar * alto * .24
-        pe = topo + alto * .42
-        meio = alto * (.16 + .07 * andar)
-        partes.append(f"<path d='M{x} {topo:.1f} L{x + meio:.1f} {pe:.1f} L{x - meio:.1f} {pe:.1f} Z'/>")
+def _arvore_nativa(x, base, alto):
+    """Uma árvore nativa da Mata Atlântica (jequitibá, ipê): tronco curto e copa larga de três círculos sobrepostos, com o pé em (x, base)."""
+    tronco = alto * .4
+    r, lado = alto * .3, alto * .22
+    centro = base - alto * .62
+    return (f"<rect x='{x - .9:.1f}' y='{base - tronco:.1f}' width='1.8' height='{tronco:.1f}'/>"
+            f"<circle cx='{x:.1f}' cy='{centro:.1f}' r='{r:.1f}'/>"
+            f"<circle cx='{x - lado:.1f}' cy='{centro + alto * .12:.1f}' r='{alto * .22:.1f}'/>"
+            f"<circle cx='{x + lado:.1f}' cy='{centro + alto * .12:.1f}' r='{alto * .22:.1f}'/>")
+
+
+def _palmeira(x, base, alto):
+    """Uma palmeira (juçara, jerivá): tronco fino e levemente curvo e a copa em leque de folhas arqueadas, com o pé em (x, base)."""
+    import math
+    cx, cy = x + alto * .12, base - alto * .8                      # o alto do tronco, curvado um pouco para a direita
+    partes = [f"<path d='M{x:.1f} {base} Q{x - alto * .1:.1f} {base - alto * .45:.1f} {cx:.1f} {cy:.1f}' fill='none' stroke='white' stroke-width='1.5'/>"]
+    comp = alto * .4
+    for graus in (-165, -135, -105, -75, -45, -15):                # as folhas abrem em leque e caem nas pontas
+        dx, dy = math.cos(math.radians(graus)), math.sin(math.radians(graus))
+        ponta = (cx + comp * dx, cy + comp * dy + comp * .3 * abs(dx))
+        meio = (cx + comp * .5 * dx, cy + comp * .5 * dy - comp * .12)
+        w = comp * .2                                              # a folha é uma lente fina: duas curvas do pé até a ponta
+        c1, c2 = (meio[0] - dy * w, meio[1] + dx * w), (meio[0] + dy * w, meio[1] - dx * w)
+        partes.append(f"<path d='M{cx:.1f} {cy:.1f} Q{c1[0]:.1f} {c1[1]:.1f} {ponta[0]:.1f} {ponta[1]:.1f} Q{c2[0]:.1f} {c2[1]:.1f} {cx:.1f} {cy:.1f}Z'/>")
     return "".join(partes)
 
 
 SERRA = _svg(
     "<path fill='white' fill-opacity='.07' d='M0 48 L0 30 L40 18 L85 26 L130 8 L175 22 L215 14 L260 27 L310 6 L355 20 L400 12 L450 25 L500 10 L550 21 L600 30 L600 48 Z'/>"
     "<path fill='white' fill-opacity='.10' d='M0 48 " + " ".join(f"L{x} {_morro(x):.1f}" for x in range(0, 601, 6)) + " L600 48 Z'/>"
-    "<g fill='white' fill-opacity='.14'>" + "".join(_pinheiro(x, 46, a) for x, a in
-                                                  ((34, 18), (46, 13), (150, 15), (290, 20), (303, 14), (316, 17), (430, 14), (522, 19), (536, 13))) + "</g>",
+    # a opacidade fica no grupo (e não em cada peça): onde a copa e o tronco se sobrepõem, o branco não escurece
+    "<g fill='white' opacity='.14'>"
+    + "".join(_arvore_nativa(x, 46, a) for x, a in ((34, 19), (150, 16), (290, 20), (316, 15), (430, 15), (522, 20)))
+    + "".join(_palmeira(x, 46, a) for x, a in ((50, 16), (303, 18), (536, 15))) + "</g>",
     600, 48)
 def _pneu(cx, cy):
     """O pneu cheio de uma roda do ícone (parado; quem gira são os raios, em RAIOS)."""
@@ -77,7 +95,7 @@ RAIOS = _svg(
     + "<circle cx='4' cy='4' r='.9'/></g>",
     8, 8).replace("width='8' height='8'", "width='12' height='12'")
 
-def _caminho_do_ciclista(distancia=2600, passo=10, fracao=.45):
+def _caminho_do_ciclista(distancia=2600, passo=30, fracao=.45):
     """Os quadros da animação: a roda sempre na linha dos morros (translate) e a bike inclinada como o morro (rotate).
     O ciclista anda `distancia` px na `fracao` do ciclo e fica fora da tela no resto (passa de novo no ciclo seguinte)."""
     import math
@@ -136,7 +154,12 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
     .ns-menu { order: 3; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; gap: 4px; overflow: visible; }
     .ns-menu a { padding: 4px 10px; }
   }
-  @media (min-width: 900px) { .ns-barra .ns-miolo { justify-content: center; } }      /* tela larga: o logo e o menu juntos, no meio */
+  @media (min-width: 900px) {      /* tela larga: o logo e o menu juntos, no meio; e a barra acompanha a rolagem (no celular fica parada, para não roubar altura) */
+    .ns-barra .ns-miolo { justify-content: center; }
+    .ns-barra { position: sticky; top: 0; z-index: 40; background: rgba(15, 26, 19, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    html { scroll-padding-top: 52px; }      /* um link #âncora não para escondido atrás da barra */
+    body:has(.mapa.maximizado) .ns-barra { z-index: 30; }      /* Planejar pedal: o mapa em tela cheia (z-index 40) fica sempre por cima da barra */
+  }
   /* o cabeçalho verde de cada página fica mais baixo: o menu já está em cima (a inicial tem o cabeçalho dela e fica como está) */
   .ns-barra ~ header { padding-top: 12px !important; padding-bottom: 18px !important; }
   .ns-barra ~ header h1 { margin-top: 6px !important; }
@@ -162,6 +185,15 @@ ESTILO = """<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type=
   html[data-tema="escuro"] .ns-tema .ns-sol { display: block; } html[data-tema="escuro"] .ns-tema .ns-lua { display: none; }
   @media (prefers-color-scheme: dark) { html:not([data-tema="claro"]) .ns-tema .ns-sol { display: block; } html:not([data-tema="claro"]) .ns-tema .ns-lua { display: none; } }
   html[data-tema="escuro"] { color-scheme: dark; } html[data-tema="claro"] { color-scheme: light; }
+  /* o botão "voltar ao topo": escondido até a página rolar além de 600 px (ns-visivel); nunca entra no Planejar pedal */
+  .ns-topo { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 35; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.18); border-radius: 50%;
+             background: #1f8448; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s, background .15s; }
+  .ns-topo.ns-visivel { opacity: .92; visibility: visible; pointer-events: auto; }
+  .ns-topo:hover { opacity: 1; background: #176a39; }
+  .ns-topo svg { width: 20px; height: 20px; }
+  html[data-tema="escuro"] .ns-topo { background: #172a1e; color: #7fcf9d; border-color: rgba(127,207,157,.35); } html[data-tema="escuro"] .ns-topo:hover { background: #1f3a29; }
+  @media (prefers-color-scheme: dark) { html:not([data-tema="claro"]) .ns-topo { background: #172a1e; color: #7fcf9d; border-color: rgba(127,207,157,.35); } html:not([data-tema="claro"]) .ns-topo:hover { background: #1f3a29; } }
+  @media (prefers-reduced-motion: reduce) { .ns-topo { transition: none; } }
 </style>
 <script id="ns-tema">try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "escuro") document.documentElement.setAttribute("data-tema", t); } catch (e) {}
 window.nsCorDaBarra = function () {
@@ -185,6 +217,14 @@ BOTAO_TEMA = ('<button class="ns-tema" type="button" aria-label="Modo claro ou e
               " var escuro = t === 'escuro' || (t !== 'claro' &amp;&amp; matchMedia('(prefers-color-scheme: dark)').matches);"
               " var novo = escuro ? 'claro' : 'escuro'; h.setAttribute('data-tema', novo); try { localStorage.setItem('tema', novo); } catch (e) {} nsCorDaBarra(); })()\">"
               + SOL + LUA + '</button>')
+
+# o botão "voltar ao topo" (vai dentro do bloco do rodapé, nas páginas normais): aparece depois de 600 px de rolagem; quem pede menos movimento sobe direto
+TOPO = ('<button class="ns-topo" id="ns-topo" type="button" aria-label="Voltar ao topo" title="Voltar ao topo">'
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>'
+        '<script>(function () { var b = document.getElementById("ns-topo"); if (!b) return;'
+        ' var mostra = function () { b.classList.toggle("ns-visivel", window.scrollY > 600); };'
+        ' addEventListener("scroll", mostra, { passive: true }); mostra();'
+        ' b.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); })();</script>')
 
 
 def com_escolha(seletores, marca):
@@ -237,7 +277,7 @@ def barra(atual):
             '<!--/ns:menu-->')
 
 
-def rodape():
+def rodape(topo=True):
     links = " ".join(f'<a href="{h}"' + (' target="_blank" rel="noopener"' if h.startswith("http") else "") + f">{t}</a>" for h, t in RODAPE_LINKS)
     return ('<!--ns:rodape--><footer class="ns-rodape"><div class="ns-miolo">'
             f'<span>© <span id="ano">{ANO}</span> Brote na Trilha</span><nav aria-label="Rodapé">{links}'
@@ -258,7 +298,7 @@ def rodape():
             ' navigator.sendBeacon("/api/evento", "saida:" + u.hostname.replace(/^www\\./, "") + c.replace(/[^A-Za-z0-9\\/_.-]/g, "").replace(/\\/+$/, "").slice(0, 100));'
             ' } catch (x) {} });</script>'
             '<a class="ns-strava" href="https://www.strava.com" target="_blank" rel="noopener"><img src="/strava_powered_by.png" width="197" height="20" '
-            'alt="Powered by Strava" loading="lazy" decoding="async"></a></div></footer><!--/ns:rodape-->')
+            'alt="Powered by Strava" loading="lazy" decoding="async"></a></div></footer>' + (TOPO if topo else "") + '<!--/ns:rodape-->')
 
 
 def trilha_html(itens):
@@ -338,11 +378,11 @@ def aplicar(doc, atual, trilha):
             doc = doc.replace(cab.group(0), novo, 1)
     # o rodapé
     if "<!--ns:rodape-->" in doc:
-        doc = re.sub(r"<!--ns:rodape-->.*?<!--/ns:rodape-->", lambda m: rodape(), doc, count=1, flags=re.S)
+        doc = re.sub(r"<!--ns:rodape-->.*?<!--/ns:rodape-->", lambda m: rodape(atual != "planejar-pedal"), doc, count=1, flags=re.S)
     elif re.search(r"<footer[^>]*>.*?</footer>", doc, re.S):
-        doc = re.sub(r"<footer[^>]*>.*?</footer>", lambda m: rodape(), doc, count=1, flags=re.S)
+        doc = re.sub(r"<footer[^>]*>.*?</footer>", lambda m: rodape(atual != "planejar-pedal"), doc, count=1, flags=re.S)
     else:
-        doc = doc.replace("</body>", rodape() + "\n</body>", 1)
+        doc = doc.replace("</body>", rodape(atual != "planejar-pedal") + "\n</body>", 1)
     return doc
 
 
