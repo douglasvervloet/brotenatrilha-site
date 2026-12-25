@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidade do BNT Editor</title>
-<meta name="description" content="Como o aplicativo BNT Editor trata o acesso à conta do YouTube e do Strava: sem servidor próprio, com os dados protegidos no seu computador.">
+<meta name="description" content="Como o aplicativo BNT Editor trata o acesso à conta do YouTube e do Strava: dados das contas protegidos no seu computador e diagnóstico opcional, desligado por padrão.">
 <link rel="canonical" href="https://brotenatrilha.com.br/bnteditor/privacidade/">
 <meta name="theme-color" content="#161616">
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon.png?v=8">
@@ -75,7 +75,7 @@
   <div class="miolo">
     <img class="icone" src="../icone.png" alt="">
     <h1>Política de privacidade do BNT Editor</h1>
-    <p class="subtitulo">Última atualização: 26 de novembro de 2026. <a href="#english">English version below</a>.</p>
+    <p class="subtitulo">Última atualização: 25 de dezembro de 2026. <a href="#english">English version below</a>.</p>
   </div>
 </div>
 
@@ -107,7 +107,17 @@
 <p>O aplicativo não altera nem publica nada na conta do Strava e não lê atividades de outras pessoas. Os dados do Strava ficam no computador do usuário, não são enviados ao desenvolvedor, não são vendidos, não são usados para publicidade e não são usados para treinar modelos de inteligência artificial. Para mostrar o mapa e dar nome aos lugares, o aplicativo consulta serviços abertos de mapas com as coordenadas da área do percurso (veja <a href="#mapas">Mapas e serviços abertos</a>). O que aparece no vídeo (mapa, velocidade, altitude) é decisão do usuário, que publica o vídeo no próprio canal.</p>
 
 <h2>Onde os dados ficam</h2>
-<p>O aplicativo <strong>não tem servidor próprio</strong> e não envia nenhum dado do usuário ao desenvolvedor. As informações trocadas com o YouTube vão diretamente do computador do usuário para o Google. Os tokens de acesso (YouTube e Strava), os projetos e os caches ficam guardados somente no computador do usuário, na pasta <code>%LocalAppData%\BNTEditor</code> (no Linux, <code>~/.local/share/BNTEditor</code>). Para mapas e nomes de lugares, o aplicativo consulta serviços abertos, descritos a seguir.</p>
+<p>O aplicativo não envia ao desenvolvedor os dados das contas, os projetos nem os vídeos do usuário; só o <a href="#diagnostico">diagnóstico opcional</a>, se o usuário quiser. As informações trocadas com o YouTube vão diretamente do computador do usuário para o Google. Os tokens de acesso (YouTube e Strava), os projetos e os caches ficam guardados somente no computador do usuário, na pasta <code>%LocalAppData%\BNTEditor</code> (no Linux, <code>~/.local/share/BNTEditor</code>). Para mapas e nomes de lugares, o aplicativo consulta serviços abertos, descritos a seguir.</p>
+
+<h2 id="diagnostico">Diagnóstico (opcional)</h2>
+<p>O diagnóstico vem <strong>desligado</strong>. O aplicativo só o envia se o usuário ligar "Enviar diagnósticos anônimos" nas Configurações ou clicar em "Enviar diagnóstico agora". Vão apenas dados técnicos:</p>
+<ul>
+<li>a versão do aplicativo, o sistema operacional, a placa de vídeo, a memória RAM e o número de núcleos do processador;</li>
+<li>as quedas para o modo de reserva (qual recurso falhou, quando e a mensagem de erro);</li>
+<li>medidas de desempenho, como o tempo de abertura do aplicativo e de análise.</li>
+</ul>
+<p>Antes de enviar, o aplicativo limpa as mensagens de erro para retirar caminhos de arquivo, o nome do usuário do computador, nomes de arquivos de projetos e vídeos, e-mails, tokens e chaves. Não vão nome, e-mail nem dados das contas do YouTube ou do Strava.</p>
+<p>Os dados vão para o site brotenatrilha.com.br, ficam num banco de dados na Cloudflare (até 20.000 registros; os mais antigos são apagados) e servem só para corrigir falhas e melhorar o desempenho. O endereço IP não é guardado junto com o diagnóstico: ele é usado apenas, embaralhado e temporariamente, para limitar o número de envios. Para parar de enviar, basta desligar a opção e não usar o botão.</p>
 
 <h2 id="mapas">Mapas e serviços abertos</h2>
 <p>Estes serviços são de terceiros, não passam pelo desenvolvedor e cada um recebe o endereço IP do computador do usuário. Os pedidos se identificam só como "BNTEditor", com a versão do aplicativo. O que o aplicativo envia:</p>
@@ -149,7 +159,7 @@
 <hr>
 
 <h1 class="ingles" id="english">BNT Editor privacy policy</h1>
-<p>Last updated: November 26, 2026.</p>
+<p>Last updated: December 25, 2026.</p>
 
 <h2>What it is</h2>
 <p>BNT Editor is a Windows and Linux app for editing cycling videos, used by content creators. It runs on each user's own computer.</p>
@@ -176,7 +186,17 @@
 <p>The app does not change or publish anything on the Strava account and does not read other people's activities. Strava data stays on the user's computer, is not sent to the developer, is not sold, is not used for advertising and is not used to train artificial intelligence models. To show the map and name places, the app queries open map services with the coordinates of the ride area (see <a href="#maps">Maps and open services</a>). What appears in the video (map, speed, altitude) is the user's decision, who publishes the video on their own channel.</p>
 
 <h2>Where the data stays</h2>
-<p>The app <strong>has no server of its own</strong> and does not send any user data to the developer. The information exchanged with YouTube goes directly from the user's computer to Google. The access tokens (YouTube and Strava), the projects and the caches are stored only on the user's computer, in the folder <code>%LocalAppData%\BNTEditor</code> (on Linux, <code>~/.local/share/BNTEditor</code>). For maps and place names, the app queries open services, described below.</p>
+<p>The app does not send the developer the user's account data, projects or videos; only the <a href="#diagnostics">optional diagnostics</a>, if the user chooses to. The information exchanged with YouTube goes directly from the user's computer to Google. The access tokens (YouTube and Strava), the projects and the caches are stored only on the user's computer, in the folder <code>%LocalAppData%\BNTEditor</code> (on Linux, <code>~/.local/share/BNTEditor</code>). For maps and place names, the app queries open services, described below.</p>
+
+<h2 id="diagnostics">Diagnostics (optional)</h2>
+<p>Diagnostics are <strong>off by default</strong>. The app only sends them if the user turns on the anonymous diagnostics option ("Enviar diagnósticos anônimos") in Settings or clicks the send button ("Enviar diagnóstico agora"). Only technical data is sent:</p>
+<ul>
+<li>the app version, operating system, graphics card, RAM and number of processor cores;</li>
+<li>fallbacks to the backup mode (which feature failed, when, and the error message);</li>
+<li>performance measurements, such as the time to open the app and to run an analysis.</li>
+</ul>
+<p>Before sending, the app cleans the error messages to remove file paths, the computer user name, file names of projects and videos, e-mail addresses, tokens and keys. No name, e-mail or YouTube or Strava account data is sent.</p>
+<p>The data goes to the brotenatrilha.com.br website, is kept in a database on Cloudflare (up to 20,000 records; the oldest are deleted) and is used only to fix failures and improve performance. The IP address is not stored with the diagnostics: it is only used, scrambled and temporarily, to limit the number of requests. To stop sending, just turn the option off and do not use the button.</p>
 
 <h2 id="maps">Maps and open services</h2>
 <p>These services belong to third parties, do not go through the developer, and each one receives the IP address of the user's computer. The requests identify themselves only as "BNTEditor", with the app version. What the app sends:</p>
