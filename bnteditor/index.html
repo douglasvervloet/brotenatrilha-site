@@ -187,6 +187,7 @@
       <a href="#cortes">Corte</a>
       <a href="#edicao">Edição</a>
       <a href="#entrega">Entrega</a>
+      <a href="#configuracoes">Configurações</a>
       <a href="#geral">Geral</a>
     </nav>
   </div>
@@ -198,7 +199,7 @@
       <h1>BNT Editor</h1>
       <p class="subtitulo">Editor de vídeos de ciclismo: do material bruto da câmera ao vídeo publicado no YouTube.</p>
     </div>
-    <div class="janela"><picture><source srcset="pedal-edicao.webp" type="image/webp"><img src="pedal-edicao.jpg" width="1488" height="864" alt="Aba Edição do BNT Editor com um pedal aberto"></picture></div>
+    <div class="janela"><picture><source srcset="tela-edicao.webp" type="image/webp"><img src="tela-edicao.jpg" width="1440" height="900" alt="Aba Edição do BNT Editor"></picture></div>
   </div>
 
   <div class="etapas">
@@ -207,82 +208,90 @@
     <a href="#entrega"><strong><span>3</span>Entrega</strong><small>Renderize e envie ao YouTube.</small></a>
   </div>
 
-  <section id="pedal">
-    <div class="miolo">
-      <h2 class="titulo">Um pedal de verdade</h2>
-      <p class="lead">As telas desta página são do <strong>Chuta Balde 2026 versão Peba</strong>: 89,2 km e 1.215 m de subida, da gravação ao YouTube.</p>
-      <ul class="numeros">
-        <li><strong>~45 min</strong> de vídeo em 4K60</li>
-        <li><strong>49</strong> cortes no Principal</li>
-        <li><strong>GPX</strong> no painel e no mapa</li>
-        <li><strong>12</strong> localizações</li>
-        <li><strong>6</strong> informações</li>
-      </ul>
-    </div>
-  </section>
   <section id="cortes">
     <div class="miolo">
       <h2 class="titulo">Corte</h2>
-      <p class="lead">Dos arquivos da câmera a 49 cortes no Principal, mais o Teaser e o Encerramento.</p>
+      <p class="lead">Dos arquivos da câmera à sequência do vídeo, com a linha do tempo embaixo do player.</p>
       <figure class="tela">
-        <picture><source srcset="pedal-corte.webp" type="image/webp"><img decoding="async" loading="lazy" src="pedal-corte.jpg" width="1488" height="864" alt="Aba Corte com o pedal Chuta Balde: player, onda do som e a lista de cortes"></picture>
+        <picture><source srcset="tela-corte.webp" type="image/webp"><img decoding="async" loading="lazy" src="tela-corte.jpg" width="1440" height="900" alt="Aba Corte: player, onda do som, lista de cortes à direita e linha do tempo embaixo"></picture>
       </figure>
       <ul class="lista">
-        <li><strong>Importação:</strong> direto da GoPro ou do celular, com o tamanho de cada cópia conferido; a cópia interrompida de um cartão ou pasta continua de onde parou</li>
-        <li><strong>Cópias leves:</strong> geradas sozinhas em segundo plano para o 4K tocar liso</li>
-        <li><strong>Brutos:</strong> aviso de arquivo com problema antes que ele atrapalhe</li>
-        <li><strong>Decupagem:</strong> onda do som e marcas de fala para achar o trecho certo, com corte no quadro exato</li>
-        <li><strong>Organização:</strong> Teaser, Principal e Encerramento, com a duração final sempre à vista</li>
+        <li><strong>Importação:</strong> da GoPro, do celular, de cartão ou de pasta</li>
+        <li><strong>Decupagem:</strong> onda do som, marcas de fala e corte no quadro exato</li>
+        <li><strong>Marcação automática:</strong> cada trecho mostra sozinho se foi cortado ou ficou fora do vídeo</li>
+        <li><strong>Etiquetas coloridas:</strong> Revisado, Ajustar e Dúvida, com filtro</li>
+        <li><strong>Partes:</strong> Teaser, Principal e Encerramento, com a duração final à vista</li>
       </ul>
     </div>
   </section>
   <section id="edicao" class="fundo-claro">
     <div class="miolo">
       <h2 class="titulo">Edição</h2>
-      <p class="lead">O GPX do pedal vira painel na tela, e entram 12 localizações e 6 informações ao longo do caminho.</p>
+      <p class="lead">O vídeo inteiro numa linha do tempo, com o ajuste do que está selecionado ao lado.</p>
       <figure class="tela">
-        <picture><source srcset="pedal-percurso.webp" type="image/webp"><img decoding="async" loading="lazy" src="pedal-percurso.jpg" width="1920" height="1080" alt="Quadro do vídeo pronto, com o painel GPS e o minimapa do percurso com os municípios"></picture>
-        <figcaption>Um quadro como sai no vídeo.</figcaption>
+        <picture><source srcset="tela-inspetor.webp" type="image/webp"><img decoding="async" loading="lazy" src="tela-inspetor.jpg" width="1440" height="900" alt="Aba Edição com o Inspetor de um clipe: volume, velocidade, horizonte, zoom digital e cor"></picture>
+        <figcaption>Inspetor: os ajustes mudam conforme o que está selecionado.</figcaption>
+      </figure>
+      <figure class="tela">
+        <picture><source srcset="tela-inspetor-varios.webp" type="image/webp"><img decoding="async" loading="lazy" src="tela-inspetor-varios.jpg" width="1440" height="900" alt="Aba Edição com três clipes selecionados e o Inspetor ajustando todos"></picture>
+        <figcaption>Vários clipes marcados: um ajuste vale para todos.</figcaption>
       </figure>
       <ul class="lista">
-        <li><strong>AutoPilot:</strong> GPS, brilho, cor, áudio, Teaser, locais, capítulos e capa aplicados de uma vez, para depois ajustar</li>
-        <li><strong>Painel GPS:</strong> velocidade, altimetria, batimentos, cadência, potência e mais, direto do GPX</li>
-        <li><strong>Minimapa:</strong> percurso com as divisas e os nomes dos municípios, com zoom automático nas localizações</li>
-        <li><strong>Textos:</strong> localizações detectadas pelo GPS, informações, capítulos e lembrete de Curtir e Inscrever</li>
-        <li><strong>Imagem:</strong> brilho e cor com curva e forma de onda (Luma ou RGB) e horizonte nivelado pelo sensor da GoPro</li>
-        <li><strong>Efeitos:</strong> zoom, câmera lenta e hyperlapse, desfoque, quadro parado, replay e transições</li>
-        <li><strong>Som:</strong> música que abaixa na fala, narração, voz uniforme e redução de vento e ruído por IA</li>
-        <li><strong>Pessoas:</strong> nomes que acompanham cada ciclista, com rastreio pela placa de vídeo</li>
+        <li><strong>Marcadores:</strong> anotações na régua com a tecla M, que não saem no vídeo</li>
+        <li><strong>Zoom digital:</strong> aproximação fixa ou em movimento, por clipe</li>
+        <li><strong>Horizonte:</strong> nivelamento manual ou automático pelo sensor da GoPro</li>
+        <li><strong>Textos:</strong> locais, informações, capítulos e lembrete de Curtir e Inscrever</li>
+        <li><strong>Imagem e efeitos:</strong> cor e brilho, velocidades, desfoque, replay e transições</li>
+        <li><strong>Som:</strong> música que abaixa na fala, narração e redução de vento</li>
+        <li><strong>AutoPilot:</strong> aplica os ajustes de uma vez, para depois conferir</li>
       </ul>
+      <figure class="tela">
+        <picture><source srcset="tela-percurso.webp" type="image/webp"><img decoding="async" loading="lazy" src="tela-percurso.jpg" width="1920" height="1080" alt="Quadro de um vídeo pronto, com o painel GPS e o minimapa do percurso"></picture>
+        <figcaption>Painel GPS e minimapa como saem no vídeo.</figcaption>
+      </figure>
     </div>
   </section>
   <section id="entrega">
     <div class="miolo">
       <h2 class="titulo">Entrega</h2>
-      <p class="lead">Cerca de 45 minutos em 4K60, do render ao YouTube, sem sair do programa.</p>
+      <p class="lead">Do render ao YouTube sem sair do programa.</p>
       <figure class="tela">
-        <picture><source srcset="pedal-entrega.webp" type="image/webp"><img decoding="async" loading="lazy" src="pedal-entrega.jpg" width="1488" height="864" alt="Aba Entrega com as partes do render, os dados do YouTube e a capa do pedal Chuta Balde"></picture>
+        <picture><source srcset="tela-entrega.webp" type="image/webp"><img decoding="async" loading="lazy" src="tela-entrega.jpg" width="1440" height="900" alt="Aba Entrega: saída do render, temporários, partes do vídeo e dados do YouTube"></picture>
       </figure>
       <ul class="lista">
-        <li><strong>Render:</strong> motor próprio na placa de vídeo, em 4K60 10 bits; os clipes de 30 quadros ganham os quadros do meio</li>
-        <li><strong>Render longo protegido:</strong> reinicia peça travada, pausa com a placa quente ou o disco cheio e refaz só o que mudou</li>
-        <li><strong>Conferência:</strong> o vídeo final é checado sozinho: duração, imagem, som e sincronismo</li>
-        <li><strong>Legendas:</strong> geradas na placa de vídeo e revisadas no editor</li>
-        <li><strong>Capa:</strong> editor próprio e cartão do passeio para feed e stories</li>
-        <li><strong>YouTube:</strong> envio direto, com capítulos, resumo do pedal, tags, playlist e agendamento</li>
+        <li><strong>Motor na placa de vídeo:</strong> motor próprio para placas NVIDIA, até 4K60, com as bibliotecas do FFmpeg dentro do aplicativo</li>
+        <li><strong>Só o que mudou:</strong> as peças que não mudaram são reaproveitadas</li>
+        <li><strong>Conferência:</strong> duração, imagem, som e sincronismo do vídeo final</li>
+        <li><strong>Temporários:</strong> o espaço ocupado à vista e um botão para limpar</li>
+        <li><strong>Legendas e capa:</strong> legendas automáticas com revisão e editor de capa</li>
+        <li><strong>YouTube:</strong> envio direto, com capítulos, tags, playlist e agendamento</li>
       </ul>
     </div>
   </section>
-  <section id="geral" class="fundo-claro">
+  <section id="configuracoes" class="fundo-claro">
+    <div class="miolo">
+      <h2 class="titulo">Configurações</h2>
+      <p class="lead">Organizadas em quatro grupos no menu lateral.</p>
+      <figure class="tela">
+        <picture><source srcset="tela-configuracoes.webp" type="image/webp"><img decoding="async" loading="lazy" src="tela-configuracoes.jpg" width="1280" height="820" alt="Configurações: menu lateral em grupos, busca de opções e escala da interface"></picture>
+      </figure>
+      <ul class="lista">
+        <li><strong>Grupos:</strong> Produção, Mapa e GPS, Conexões e Sistema</li>
+        <li><strong>Busca:</strong> encontra a opção pelo nome</li>
+        <li><strong>Escala:</strong> tamanho da interface ajustável</li>
+        <li><strong>Padrões:</strong> marca no que foi alterado e restauração por campo ou aba</li>
+      </ul>
+    </div>
+  </section>
+  <section id="geral">
     <div class="miolo">
       <h2 class="titulo">Geral</h2>
       <ul class="lista">
-        <li><strong>Windows e Linux:</strong> no Linux, sem a importação por cabo</li>
-        <li><strong>Projetos:</strong> salvam sozinhos, com versões anteriores e recuperação depois de uma queda</li>
+        <li><strong>Windows e Linux:</strong> no Linux em AppImage, sem a importação por cabo</li>
+        <li><strong>Projetos:</strong> salvam sozinhos, com versões anteriores</li>
         <li><strong>Histórico:</strong> desfazer e refazer, mesmo depois de reabrir</li>
-        <li><strong>Integrações:</strong> Strava, arquivos .fit e YouTube</li>
+        <li><strong>Integrações:</strong> Strava, arquivos .gpx e .fit e YouTube</li>
         <li><strong>Atalhos:</strong> paleta de comandos e teclas de player</li>
-        <li><strong>Espaço em disco:</strong> limpeza de temporários e dos originais depois da entrega</li>
       </ul>
     </div>
   </section>
